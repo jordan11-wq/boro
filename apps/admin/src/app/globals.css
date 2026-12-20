@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    @apply bg-surface text-ink-950 font-sans antialiased;
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.turbo
+dist
+coverage
+pnpm-lock.yaml
+android
+ios
+backend/supabase/.temp
+backend/supabase/.branches

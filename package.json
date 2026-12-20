@@ -1,0 +1,49 @@
+{
+  "name": "boro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bôrô – plateforme de livraison de colis à la demande (Côte d'Ivoire)",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:client": "pnpm --filter @boro/client dev",
+    "dev:livreur": "pnpm --filter @boro/livreur dev",
+    "dev:admin": "pnpm --filter @boro/admin dev",
+    "dev:site": "pnpm --filter @boro/site dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "audit:security": "node scripts/security-audit.mjs",
+    "sim:drivers": "node scripts/sim-drivers.mjs",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,css,yaml,yml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,css,yaml,yml}\"",
+    "db:start": "supabase --workdir backend start",
+    "db:stop": "supabase --workdir backend stop",
+    "db:reset": "supabase --workdir backend db reset",
+    "db:test": "supabase --workdir backend test db",
+    "db:types": "supabase --workdir backend gen types typescript --local > packages/core/src/types/database.ts",
+    "gen:pricing-tests": "node scripts/gen-pricing-tests.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react": "^7.37.2",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.18.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": ">=8.5.23",
+      "esbuild": ">=0.25.0"
+    }
+  }
+}

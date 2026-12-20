@@ -1,0 +1,43 @@
+name: Deploy – Supabase Migrations & Edge Functions
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/supabase/**'
+
+jobs:
+  deploy-supabase:
+    name: Push DB Migrations & Deploy Edge Functions
+    runs-on: ubuntu-latest
+    if: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' && secrets.SUPABASE_PROJECT_REF != '' }}
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Lier le projet Supabase de production
+        working-directory: backend
+        run: supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+
+      - name: Appliquer les migrations SQL
+        working-directory: backend
+        run: supabase db push
+
+      - name: Déployer les 11 Edge Functions
+        working-directory: backend
+        run: |
+          for fn in quote create-order offer-respond order-action verify-delivery upload-url notify payments-init payments-webhook payout-request admin-action; do
+            echo "Deploying $fn..."
+            if [ "$fn" = "payments-webhook" ] || [ "$fn" = "notify" ]; then
+              supabase functions deploy "$fn" --no-verify-jwt
+            else
+              supabase functions deploy "$fn"
+            fi
+          done

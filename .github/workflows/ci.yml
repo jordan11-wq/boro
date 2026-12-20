@@ -1,0 +1,84 @@
+name: CI – Bôrô Monorepo & Supabase
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, Typecheck, Tests, Build & Audit Sécurité
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint (inclut anti-import inter-applis)
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Tests unitaires (core, ui, applis)
+        run: pnpm test
+
+      - name: Build complet (client, livreur, admin, site)
+        env:
+          NEXT_PUBLIC_DATA_SOURCE: mock
+        run: pnpm build
+
+      - name: Audit sécurité (RLS, search_path, zéro fuite secrets)
+        run: pnpm audit:security
+
+      - name: Test simulateur livreurs (dry-run)
+        run: pnpm sim:drivers -- --dry-run --ticks 2
+
+  deno-functions:
+    name: Tests Edge Functions (Deno)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Deno test _shared
+        working-directory: backend/supabase/functions
+        run: deno test --allow-env _shared/schemas_test.ts
+
+  supabase-pgtap:
+    name: Migrations & Tests pgTAP Supabase
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Démarrer Supabase local
+        working-directory: backend
+        run: supabase start
+
+      - name: Appliquer les migrations & lancer pgTAP
+        working-directory: backend
+        run: |
+          supabase db reset
+          supabase test db

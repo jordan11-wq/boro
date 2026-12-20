@@ -1,0 +1,399 @@
+'use client';
+
+import {
+  DEFAULT_PRICING,
+  DRIVER_BOOST_OPTIONS,
+  VEHICLE_META,
+  computeOrderPrice,
+  formatFcfa,
+} from '@boro/core';
+import type { Payer, PaymentMethod } from '@boro/core/data';
+import { BigButton, Card, PriceTag } from '@boro/ui';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, Banknote, CalendarClock, Smartphone, Wallet } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+import { ClientAuthGate, useClientSession } from '@/components/ClientAuthGate';
+import { ClientWebShell } from '@/components/ClientChrome';
+import { useClientData } from '@/providers/ClientProviders';
+import { useToast } from '@/providers/ToastProvider';
+import { useOrderDraftStore } from '@/stores/useOrderDraftStore';
+
+const PAYMENT_CHOICES: ReadonlyArray<{
+  value: PaymentMethod;
+  label: string;
+  tag: string;
+  icon: typeof Banknote;
+}> = [
+  { value: 'especes', label: 'Espèces au livreur', tag: 'Paiement à la remise', icon: Banknote },
+  { value: 'wave', label: 'Wave Côte d’Ivoire', tag: 'Mobile Money', icon: Smartphone },
+  { value: 'orange_money', label: 'Orange Money', tag: 'Mobile Money', icon: Smartphone },
+  { value: 'mtn_momo', label: 'MTN MoMo', tag: 'Mobile Money', icon: Smartphone },
+  { value: 'moov_money', label: 'Moov Money', tag: 'Mobile Money', icon: Smartphone },
+  { value: 'portefeuille', label: 'Portefeuille Bôrô', tag: 'Solde prépayé', icon: Wallet },
+];
+
+export default function ClientSummaryPage() {
+  const router = useRouter();
+  const data = useClientData();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const { data: session } = useClientSession();
+  const clientId = session?.user.id ?? '';
+
+  const {
+    pickup,
+    extraStops,
+    dropoff,
+    distanceMeters,
+    durationSeconds,
+    vehicleType,
+    scheduleMode,
+    scheduledSlot,
+    category,
+    loadingHelp,
+    roundTrip,
+    thermalBag,
+    codAmountFcfa,
+    driverBoostFcfa,
+    note,
+    paymentMethod,
+    payer,
+    setDriverBoostFcfa,
+    setPaymentMethod,
+    setPayer,
+  } = useOrderDraftStore();
+
+  const [error, setError] = useState<string | null>(null);
+
+  const pricingRule = DEFAULT_PRICING[vehicleType];
+  const quote = computeOrderPrice({
+    vehicleType,
+    distanceMeters,
+    options: {
+      extraStops: extraStops.length,
+      loadingHelp,
+      roundTrip,
+      codAmountFcfa,
+      driverBoostFcfa,
+    },
+    at: new Date(),
+  });
+
+  const rawWithNight = quote.isNight
+    ? Math.round(quote.subtotalFcfa * quote.nightMultiplier)
+    : quote.subtotalFcfa;
+  const roundingDeltaFcfa = quote.serviceTotalFcfa - rawWithNight;
+  const foldRoundingIntoDistance =
+    roundingDeltaFcfa > 0 &&
+    quote.extraKm > 0 &&
+    quote.optionsFcfa === 0 &&
+    quote.extraStopsFcfa === 0 &&
+    !quote.isNight;
+  const displayedDistanceFcfa = foldRoundingIntoDistance
+    ? quote.distanceFcfa + roundingDeltaFcfa
+    : quote.distanceFcfa;
+  const separateRoundingFcfa = foldRoundingIntoDistance ? 0 : roundingDeltaFcfa;
+
+  const extraNoteParts: string[] = [];
+  if (scheduleMode === 'later') extraNoteParts.push(`Programmé : ${scheduledSlot}`);
+  if (extraStops.length > 0) {
+    extraNoteParts.push(
+      `Arrêts intermédiaires : ${extraStops.map((s) => `${s.commune} (${s.landmarkText})`).join(' · ')}`,
+    );
+  }
+  if (thermalBag) extraNoteParts.push('Sac isotherme demandé');
+  if (note.trim()) extraNoteParts.push(note.trim());
+  const fullNote = extraNoteParts.join(' | ') || undefined;
+
+  const createOrderMutation = useMutation({
+    mutationFn: () =>
+      data.orders.createOrder({
+        clientId,
+        vehicleType,
+        distanceMeters,
+        durationSeconds,
+        pickup,
+        dropoff,
+        category,
+        note: fullNote,
+        paymentMethod,
+        payer,
+        options: {
+          extraStops: extraStops.length,
+          loadingHelp,
+          roundTrip,
+          codAmountFcfa,
+          driverBoostFcfa,
+        },
+      }),
+    onSuccess: (created) => {
+      void queryClient.invalidateQueries({ queryKey: ['client-orders'] });
+      void queryClient.invalidateQueries({ queryKey: ['orders'] });
+      toast.success(
+        `Commande #${created.publicRef} créée`,
+        'Recherche d’un livreur proche en cours…',
+      );
+      router.push(`/recherche?id=${created.publicRef}`);
+    },
+    onError: (err) => {
+      const msg = err instanceof Error ? err.message : 'Impossible de créer la commande.';
+      setError(msg);
+      toast.error('Création refusée', msg);
+    },
+  });
+
+  return (
+    <ClientAuthGate requireAuth redirectTo="/inscription?next=/recapitulatif">
+      <ClientWebShell
+        active="accueil"
+        pageTitle="Récapitulatif de la commande"
+        pageSubtitle="Vérifiez votre itinéraire, le tarif fixe garanti et votre moyen de paiement."
+        backHref="/accueil"
+      >
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_420px]">
+          <div className="space-y-5">
+            <Card padding="lg" className="space-y-4">
+              <h2 className="text-base font-extrabold text-ink-950">Mode de paiement</h2>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {PAYMENT_CHOICES.map((item) => {
+                  const Icon = item.icon;
+                  const selected = paymentMethod === item.value;
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => setPaymentMethod(item.value)}
+                      className={
+                        selected
+                          ? 'flex items-center justify-between rounded-2xl border-2 border-ink-950 bg-ink-950 px-4 py-3.5 text-left text-sm font-bold text-white'
+                          : 'flex items-center justify-between rounded-2xl border border-surface-border bg-surface-muted px-4 py-3.5 text-left text-sm font-medium text-ink-700 hover:bg-ink-100'
+                      }
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon
+                          className={selected ? 'h-4 w-4 text-brand-400' : 'h-4 w-4 text-ink-500'}
+                        />
+                        <span>{item.label}</span>
+                      </span>
+                      <span className={selected ? 'text-[11px] text-brand-300' : 'text-[11px] text-ink-500'}>
+                        {item.tag}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="pt-2">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink-500">
+                  Qui paie la livraison ?
+                </p>
+                <div className="grid max-w-sm grid-cols-2 gap-3">
+                  {(['expediteur', 'destinataire'] as readonly Payer[]).map((choice) => {
+                    const selected = payer === choice;
+                    return (
+                      <button
+                        key={choice}
+                        type="button"
+                        onClick={() => setPayer(choice)}
+                        className={
+                          selected
+                            ? 'rounded-pill bg-ink-950 py-2.5 text-center text-sm font-semibold text-white'
+                            : 'rounded-pill border border-surface-border bg-surface-muted py-2.5 text-center text-sm font-semibold text-ink-700 hover:bg-ink-100'
+                        }
+                      >
+                        {choice === 'expediteur' ? 'Expéditeur' : 'Destinataire'}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </Card>
+
+            <Card padding="lg" className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-extrabold text-ink-950">Itinéraire &amp; contacts</h2>
+                <span className="inline-flex items-center gap-1.5 rounded-pill bg-[#FAF8F5] px-3 py-1 text-xs font-bold text-ink-700">
+                  <CalendarClock className="h-3.5 w-3.5 text-brand-500" />
+                  <span>{scheduleMode === 'later' ? scheduledSlot : 'Ramassage immédiat'}</span>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl bg-surface-muted p-3.5">
+                  <p className="text-xs font-bold uppercase text-brand-600">
+                    Départ · {pickup.commune}
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-ink-950">{pickup.landmarkText}</p>
+                  <p className="mt-1 text-xs text-ink-500">{pickup.contactName}</p>
+                </div>
+
+                {extraStops.map((stop, idx) => (
+                  <div key={`${stop.commune}-${idx}`} className="rounded-2xl bg-brand-50/40 p-3.5">
+                    <p className="text-xs font-bold uppercase text-brand-700">
+                      Arrêt #{idx + 1} · {stop.commune}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-ink-950">{stop.landmarkText}</p>
+                    <p className="mt-1 text-xs text-ink-500">{stop.contactName}</p>
+                  </div>
+                ))}
+
+                <div className="rounded-2xl bg-surface-muted p-3.5">
+                  <p className="text-xs font-bold uppercase text-ink-700">
+                    Arrivée · {dropoff.commune}
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-ink-950">{dropoff.landmarkText}</p>
+                  <p className="mt-1 text-xs text-ink-500">{dropoff.contactName}</p>
+                </div>
+              </div>
+
+              <p className="text-xs text-ink-500">
+                Catégorie : <strong className="text-ink-950">{category}</strong>
+                {thermalBag ? ' · Sac isotherme' : ''}
+                {note ? ` · Note : ${note}` : ''}
+              </p>
+            </Card>
+
+            <div className="flex gap-3 rounded-2xl bg-status-warning-bg p-4 text-sm text-status-warning-fg">
+              <AlertTriangle className="h-5 w-5 shrink-0" />
+              <p className="font-medium leading-relaxed">
+                <strong>Objets interdits :</strong> espèces non déclarées, produits illicites,
+                matières inflammables ou armes. Prix fixe garanti sans négociation.
+              </p>
+            </div>
+          </div>
+
+          <Card variant="elevated" padding="lg" className="h-fit space-y-4">
+            <h2 className="text-base font-extrabold text-ink-950">Détail du prix fixe</h2>
+            <div className="space-y-2.5 text-sm">
+              <div className="flex justify-between">
+                <span className="text-ink-500">Trajet</span>
+                <span className="font-bold">
+                  {pickup.commune} → {dropoff.commune} ({quote.billedKm} km)
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-ink-500">
+                  Forfait {VEHICLE_META[vehicleType].label} ({pricingRule.includedKm} km inclus)
+                </span>
+                <span className="font-mono font-semibold tabular-nums">
+                  {formatFcfa(quote.baseFcfa)}
+                </span>
+              </div>
+              {displayedDistanceFcfa > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-500">Distance supplémentaire ({quote.extraKm} km)</span>
+                  <span className="font-mono font-semibold tabular-nums">
+                    {formatFcfa(displayedDistanceFcfa)}
+                  </span>
+                </div>
+              )}
+              {quote.extraStopsFcfa > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-500">
+                    Arrêts supplémentaires ({extraStops.length})
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums">
+                    +{formatFcfa(quote.extraStopsFcfa)}
+                  </span>
+                </div>
+              )}
+              {quote.optionsFcfa > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-500">Options (chargement / aller-retour)</span>
+                  <span className="font-mono font-semibold tabular-nums">
+                    {formatFcfa(quote.optionsFcfa)}
+                  </span>
+                </div>
+              )}
+              {quote.codFeeFcfa > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-500">
+                    Frais d&apos;encaissement ({formatFcfa(codAmountFcfa)})
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums">
+                    {formatFcfa(quote.codFeeFcfa)}
+                  </span>
+                </div>
+              )}
+              {quote.isNight && (
+                <div className="flex justify-between text-brand-600">
+                  <span>Majoration nuit (dès 21 h · × {quote.nightMultiplier})</span>
+                  <span className="font-mono font-bold tabular-nums">
+                    +{formatFcfa(quote.nightSurchargeFcfa)}
+                  </span>
+                </div>
+              )}
+              {separateRoundingFcfa > 0 && (
+                <div className="flex justify-between text-ink-500">
+                  <span>Arrondi tarifaire (palier 100 F)</span>
+                  <span className="font-mono font-semibold tabular-nums">
+                    +{formatFcfa(separateRoundingFcfa)}
+                  </span>
+                </div>
+              )}
+              {quote.driverBoostFcfa > 0 && (
+                <div className="flex justify-between text-status-success-fg">
+                  <span>Bonus livreur (100 % livreur)</span>
+                  <span className="font-mono font-bold tabular-nums">
+                    +{formatFcfa(quote.driverBoostFcfa)}
+                  </span>
+                </div>
+              )}
+
+              <div className="rounded-2xl bg-surface-muted p-3">
+                <p className="text-xs font-bold text-ink-700">
+                  Arranger le livreur (optionnel · 100 % livreur)
+                </p>
+                <div className="mt-2 grid grid-cols-4 gap-1.5">
+                  {DRIVER_BOOST_OPTIONS.map((boost) => {
+                    const active = driverBoostFcfa === boost;
+                    return (
+                      <button
+                        key={boost}
+                        type="button"
+                        onClick={() => setDriverBoostFcfa(boost)}
+                        className={
+                          active
+                            ? 'rounded-xl bg-ink-950 py-1.5 font-mono text-xs font-bold text-white'
+                            : 'rounded-xl border border-surface-border bg-white py-1.5 font-mono text-xs font-semibold text-ink-700 hover:border-brand-300'
+                        }
+                      >
+                        {boost === 0 ? 'Base' : `+${boost} F`}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex justify-between border-t border-surface-border pt-3 text-base">
+                <span className="font-extrabold text-ink-950">Total à payer</span>
+                <PriceTag amountFcfa={quote.totalFcfa} size="lg" accent />
+              </div>
+            </div>
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-xl bg-status-danger-bg px-3 py-2 text-xs font-semibold text-status-danger-fg"
+              >
+                {error}
+              </p>
+            )}
+
+            <div className="pt-2">
+              <BigButton
+                variant="primary"
+                loading={createOrderMutation.isPending}
+                onClick={() => createOrderMutation.mutate()}
+              >
+                Confirmer et trouver un livreur · {formatFcfa(quote.totalFcfa)}
+              </BigButton>
+            </div>
+          </Card>
+        </div>
+      </ClientWebShell>
+    </ClientAuthGate>
+  );
+}

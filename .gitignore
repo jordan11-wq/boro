@@ -1,0 +1,41 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node / Next / Turbo
+node_modules/
+.next/
+out/
+.turbo/
+.vercel/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+npm-debug.log*
+pnpm-debug.log*
+
+# Capacitor / Android / iOS
+**/android/.gradle/
+**/android/build/
+**/android/app/build/
+**/android/local.properties
+**/android/key.properties
+**/android/app/google-services.json
+**/android/app/src/main/assets/public/
+**/ios/App/Pods/
+**/ios/App/App/public/
+**/ios/App/App/GoogleService-Info.plist
+*.jks
+*.keystore
+
+# Supabase
+backend/supabase/.branches/
+backend/supabase/.temp/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store

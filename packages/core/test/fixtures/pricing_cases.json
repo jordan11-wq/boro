@@ -1,0 +1,171 @@
+[
+  {
+    "name": "Moto même commune (Yopougon Siporex → Niangon Nord, 4 km = 1 000 FCFA)",
+    "vehicleType": "moto",
+    "distanceMeters": 4000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": {},
+    "expected": {
+      "billedKm": 4,
+      "extraKm": 0,
+      "totalFcfa": 1000,
+      "commissionFcfa": 180,
+      "driverEarningFcfa": 820,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Moto dans le forfait de 5 km exact",
+    "vehicleType": "moto",
+    "distanceMeters": 5000,
+    "at": "2026-12-11T10:00:00Z",
+    "options": {},
+    "expected": {
+      "billedKm": 5,
+      "extraKm": 0,
+      "totalFcfa": 1000,
+      "commissionFcfa": 180,
+      "driverEarningFcfa": 820,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Moto 5,001 km arrondi au km supérieur (6 km → 1 100 FCFA)",
+    "vehicleType": "moto",
+    "distanceMeters": 5001,
+    "at": "2026-12-11T10:00:00Z",
+    "options": {},
+    "expected": {
+      "billedKm": 6,
+      "extraKm": 1,
+      "totalFcfa": 1100,
+      "commissionFcfa": 198,
+      "driverEarningFcfa": 902,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Moto commune voisine (Yopougon → Adjamé, 8 km = 1 200 FCFA)",
+    "vehicleType": "moto",
+    "distanceMeters": 8000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": {},
+    "expected": {
+      "billedKm": 8,
+      "extraKm": 3,
+      "totalFcfa": 1200,
+      "commissionFcfa": 216,
+      "driverEarningFcfa": 984,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Moto 10 km en journée (Marcory → Cocody Angré = 1 300 FCFA)",
+    "vehicleType": "moto",
+    "distanceMeters": 10000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": {},
+    "expected": {
+      "billedKm": 10,
+      "extraKm": 5,
+      "totalFcfa": 1300,
+      "commissionFcfa": 234,
+      "driverEarningFcfa": 1066,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Moto Yopougon → Adjamé (8 km) avec bonus volontaire +200 FCFA (100 % livreur)",
+    "vehicleType": "moto",
+    "distanceMeters": 8000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": {
+      "driverBoostFcfa": 200
+    },
+    "expected": {
+      "billedKm": 8,
+      "extraKm": 3,
+      "totalFcfa": 1400,
+      "commissionFcfa": 216,
+      "driverEarningFcfa": 1184,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Moto 10 km de nuit après 21h (× 1,2)",
+    "vehicleType": "moto",
+    "distanceMeters": 10000,
+    "at": "2026-12-11T21:30:00Z",
+    "options": {},
+    "expected": {
+      "billedKm": 10,
+      "extraKm": 5,
+      "totalFcfa": 1500,
+      "commissionFcfa": 270,
+      "driverEarningFcfa": 1230,
+      "isNight": true,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Moto 6 km avec 2 arrêts supplémentaires et encaissement",
+    "vehicleType": "moto",
+    "distanceMeters": 5400,
+    "at": "2026-12-11T15:00:00Z",
+    "options": {
+      "extraStops": 2,
+      "codAmountFcfa": 25000
+    },
+    "expected": {
+      "billedKm": 6,
+      "extraKm": 1,
+      "totalFcfa": 1700,
+      "commissionFcfa": 306,
+      "driverEarningFcfa": 1394,
+      "isNight": false,
+      "codFeeFcfa": 200
+    }
+  },
+  {
+    "name": "Tricycle 8 km avec aide au chargement",
+    "vehicleType": "tricycle",
+    "distanceMeters": 8000,
+    "at": "2026-12-11T11:00:00Z",
+    "options": {
+      "loadingHelp": true
+    },
+    "expected": {
+      "billedKm": 8,
+      "extraKm": 5,
+      "totalFcfa": 5750,
+      "commissionFcfa": 1035,
+      "driverEarningFcfa": 4715,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Voiture 10 km aller-retour (+60%)",
+    "vehicleType": "voiture",
+    "distanceMeters": 10000,
+    "at": "2026-12-11T16:00:00Z",
+    "options": {
+      "roundTrip": true
+    },
+    "expected": {
+      "billedKm": 10,
+      "extraKm": 7,
+      "totalFcfa": 8160,
+      "commissionFcfa": 1469,
+      "driverEarningFcfa": 6691,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  }
+]

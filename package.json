@@ -19,6 +19,7 @@
     "typecheck": "turbo run typecheck",
     "audit:security": "node scripts/security-audit.mjs",
     "sim:drivers": "node scripts/sim-drivers.mjs",
+    "preview:static": "node scripts/serve-static-apps.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,css,yaml,yml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,css,yaml,yml}\"",
     "db:start": "supabase --workdir backend start",

@@ -8,6 +8,7 @@ Le plan produit est dans [docs/plan.md](docs/plan.md), le plan d'implémentation
 | `apps/client` | Appli Client (`ci.boro.client`), export statique + Capacitor |
 | `apps/livreur` | Appli Livreur (`ci.boro.livreur`), export statique + Capacitor |
 | `apps/admin` | Back-office web (Vercel) |
+| `apps/site` | Landing page clients & « Devenir livreur » (export statique Vercel) |
 | `packages/core` | Types, statuts, rôles, calcul du prix, accès aux données |
 | `packages/ui` | Composants Tailwind communs |
 | `backend/supabase` | Migrations SQL, tests pgTAP, Edge Functions |

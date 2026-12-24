@@ -1,9 +1,10 @@
-import { sendSms, timingSafeEqualStr } from '../_shared/notifications.ts';
+import { normalizePhoneE164, sendSms, timingSafeEqualStr } from '../_shared/notifications.ts';
 
 interface SendSmsHookPayload {
   user?: {
     id?: string;
     phone?: string;
+    phone_confirmed_at?: string | null;
   };
   sms?: {
     otp?: string;
@@ -132,6 +133,23 @@ Deno.serve(async (req) => {
       }),
       { status: 502, headers: { 'Content-Type': 'application/json' } },
     );
+  }
+
+  // Alerte SMS optionnelle vers le téléphone de l'administrateur lors d'une nouvelle inscription
+  const rawAdminPhone = Deno.env.get('ADMIN_ALERT_PHONE')?.trim();
+  if (rawAdminPhone && !payload.user?.phone_confirmed_at) {
+    const normalizedUserPhone = normalizePhoneE164(phone);
+    const normalizedAdminPhone = normalizePhoneE164(rawAdminPhone);
+    if (normalizedUserPhone !== normalizedAdminPhone) {
+      try {
+        await sendSms(
+          normalizedAdminPhone,
+          `Bôrô Admin : nouvelle demande d'inscription de ${normalizedUserPhone}. Code OTP envoyé.`,
+        );
+      } catch {
+        // Ne jamais bloquer l'envoi du code OTP utilisateur si l'alerte admin échoue
+      }
+    }
   }
 
   return new Response(JSON.stringify({ ok: true, provider: result.provider, sid: result.sid }), {

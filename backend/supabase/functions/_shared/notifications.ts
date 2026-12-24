@@ -108,12 +108,13 @@ async function sendOrangeCiSms(toPhone: string, message: string): Promise<SmsRes
  * Infobip SMS API (forte délivrabilité Côte d'Ivoire / Afrique de l'Ouest).
  */
 async function sendInfobipSms(toPhone: string, message: string): Promise<SmsResult> {
-  const baseUrl = Deno.env.get('INFOBIP_BASE_URL')?.trim().replace(/\/+$/, '');
+  const rawBaseUrl = Deno.env.get('INFOBIP_BASE_URL')?.trim().replace(/\/+$/, '');
   const apiKey = Deno.env.get('INFOBIP_API_KEY')?.trim();
-  const sender = Deno.env.get('INFOBIP_SENDER')?.trim() || 'Boro';
-  if (!baseUrl || !apiKey) {
+  const sender = Deno.env.get('INFOBIP_SENDER')?.trim() || 'ServiceSMS';
+  if (!rawBaseUrl || !apiKey) {
     return { ok: false, skipped: true, reason: 'INFOBIP_NOT_CONFIGURED' };
   }
+  const baseUrl = /^https?:\/\//i.test(rawBaseUrl) ? rawBaseUrl : `https://${rawBaseUrl}`;
 
   try {
     const res = await fetch(`${baseUrl}/sms/2/text/advanced`, {
@@ -121,6 +122,7 @@ async function sendInfobipSms(toPhone: string, message: string): Promise<SmsResu
       headers: {
         Authorization: `App ${apiKey}`,
         'Content-Type': 'application/json',
+        Accept: 'application/json',
       },
       body: JSON.stringify({
         messages: [

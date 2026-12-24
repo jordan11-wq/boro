@@ -16,7 +16,7 @@ import { useOrderDraftStore } from '@/stores/useOrderDraftStore';
 function HistoryDetailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const orderId = searchParams.get('id') ?? 'BR-240812';
+  const orderId = searchParams.get('id') ?? '';
   const data = useClientData();
   const toast = useToast();
   const { data: session } = useClientSession();
@@ -25,6 +25,7 @@ function HistoryDetailContent() {
   const { data: order, isLoading } = useQuery({
     queryKey: ['order', orderId],
     queryFn: () => data.orders.getOrder(orderId),
+    enabled: Boolean(orderId),
   });
 
   const handleReorder = () => {

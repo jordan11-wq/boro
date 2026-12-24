@@ -1,3 +1,4 @@
+import { createMockDataClient } from '@boro/core/data';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -16,22 +17,44 @@ import DriverAndroidSpikePage from '../src/app/spike/page';
 import { DriverProviders } from '../src/providers/DriverProviders';
 import { useDriverStore } from '../src/stores/useDriverStore';
 
-describe('apps/livreur Web-first cockpit & Phase 2 interactive mock flow', () => {
+async function signInTestDriver() {
+  const client = createMockDataClient({ latencyRangeMs: [0, 0] });
+  const session = await client.auth.verifyOtp('+2250779341208', '123456', 'livreur');
+  useDriverStore.getState().setActiveDriverId(session.user.id);
+}
+
+describe('apps/livreur Web-first cockpit & authenticated flow', () => {
   beforeEach(() => {
     pushMock.mockReset();
     localStorage.clear();
-    useDriverStore.getState().setActiveDriverId('DRV-001');
+    useDriverStore.getState().setActiveDriverId('');
   });
 
-  it('loads pending Abidjan offers from @boro/core/data and accepts an offer into /course', async () => {
+  it('blocks unauthenticated access to cockpit via fail-closed DriverAuthGate', async () => {
     render(
       <DriverProviders>
         <DriverHomePage />
       </DriverProviders>,
     );
 
-    expect(screen.getAllByLabelText('Bôrô Livreur').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('112 800 FCFA')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Connexion livreur requise')).toBeInTheDocument();
+    });
+  });
+
+  it('loads pending Abidjan offers once signed in and accepts an offer into /course', async () => {
+    await signInTestDriver();
+
+    render(
+      <DriverProviders>
+        <DriverHomePage />
+      </DriverProviders>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByLabelText('Bôrô Livreur').length).toBeGreaterThanOrEqual(1);
+    });
+    expect(screen.getByText('Revenus hebdomadaires')).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText(/Nouvelle course disponible #BR-/i)).toBeInTheDocument();
@@ -44,13 +67,17 @@ describe('apps/livreur Web-first cockpit & Phase 2 interactive mock flow', () =>
   });
 
   it('renders live driver wallet and processes a payout mutation', async () => {
+    await signInTestDriver();
+
     render(
       <DriverProviders>
         <DriverEarningsPage />
       </DriverProviders>,
     );
 
-    expect(screen.getByText('Mes gains & retraits')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Mes gains & retraits')).toBeInTheDocument();
+    });
     await waitFor(() => {
       expect(screen.getAllByText('34 200 FCFA').length).toBeGreaterThanOrEqual(1);
     });

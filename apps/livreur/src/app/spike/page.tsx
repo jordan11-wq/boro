@@ -139,6 +139,7 @@ export default function DriverAndroidSpikePage() {
   return (
     <DriverWebShell
       active="profil"
+      requireAuth={false}
       pageTitle="Spike Android · Phase 0.7"
       pageSubtitle="Validation sur vrai téléphone : GPS arrière-plan 15 min écran éteint + sonnerie plein écran verrouillé."
       rightAction={

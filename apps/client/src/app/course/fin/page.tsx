@@ -17,7 +17,7 @@ const TIP_AMOUNTS = [0, 200, 500, 1000] as const;
 function OrderFinishContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const orderId = searchParams.get('id') ?? 'BR-240801';
+  const orderId = searchParams.get('id') ?? '';
   const data = useClientData();
   const queryClient = useQueryClient();
 
@@ -28,6 +28,7 @@ function OrderFinishContent() {
   const { data: order } = useQuery({
     queryKey: ['order', orderId],
     queryFn: () => data.orders.getOrder(orderId),
+    enabled: Boolean(orderId),
   });
 
   const submitMutation = useMutation({

@@ -24,22 +24,23 @@ interface DriverStoreState {
   setActiveDriverId: (driverId: string) => void;
   updateOnboarding: (patch: Partial<DriverOnboardingDraft>) => void;
   toggleDocument: (docKey: string) => void;
+  resetOnboarding: () => void;
 }
 
 const INITIAL_ONBOARDING: DriverOnboardingDraft = {
-  fullName: 'Kouassi Konan',
-  phone: '07 79 34 12 08',
+  fullName: '',
+  phone: '',
   commune: 'Marcory',
   vehicleType: 'moto',
-  vehicleBrand: 'Yamaha Crux',
-  plate: '4821 CI 01',
+  vehicleBrand: '',
+  plate: '',
   momoOperator: 'Wave',
-  momoNumber: '07 79 34 12 08',
-  emergencyName: 'Konan Ahou (Sœur)',
-  emergencyPhone: '05 11 22 33 44',
+  momoNumber: '',
+  emergencyName: '',
+  emergencyPhone: '',
   capturedDocs: {
     selfie: false,
-    cniRecto: true,
+    cniRecto: false,
     cniVerso: false,
     permisRecto: false,
     permisVerso: false,
@@ -50,8 +51,8 @@ const INITIAL_ONBOARDING: DriverOnboardingDraft = {
 };
 
 export const useDriverStore = create<DriverStoreState>((set) => ({
-  activeDriverId: 'DRV-001',
-  onboarding: { ...INITIAL_ONBOARDING },
+  activeDriverId: '',
+  onboarding: { ...INITIAL_ONBOARDING, capturedDocs: { ...INITIAL_ONBOARDING.capturedDocs } },
 
   setActiveDriverId: (activeDriverId) => set({ activeDriverId }),
 
@@ -73,4 +74,12 @@ export const useDriverStore = create<DriverStoreState>((set) => ({
         },
       },
     })),
+
+  resetOnboarding: () =>
+    set({
+      onboarding: {
+        ...INITIAL_ONBOARDING,
+        capturedDocs: { ...INITIAL_ONBOARDING.capturedDocs },
+      },
+    }),
 }));

@@ -150,6 +150,13 @@ describe('apps/client Lalamove flow, mandatory signup gate & Abidjan pricing', (
     expect(screen.getByText('Moov Money')).toBeInTheDocument();
     expect(screen.getByText(/5 km inclus/i)).toBeInTheDocument();
 
+    fireEvent.change(screen.getByLabelText('Nom du destinataire'), {
+      target: { value: 'Yao Serge' },
+    });
+    fireEvent.change(screen.getByLabelText('Téléphone du destinataire'), {
+      target: { value: '05 44 12 89 33' },
+    });
+
     fireEvent.click(screen.getByRole('button', { name: /Confirmer et trouver un livreur ·/i }));
     await waitFor(() => {
       expect(pushMock).toHaveBeenCalledWith(expect.stringMatching(/^\/recherche\?id=BR-/));

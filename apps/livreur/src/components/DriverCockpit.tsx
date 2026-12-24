@@ -15,27 +15,22 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Banknote, Package, Power, RefreshCw, Star, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
+import { useDriverSession } from '@/components/DriverAuthGate';
 import { useLiveDriverGps } from '@/hooks/useLiveDriverGps';
 import { useDriverData } from '@/providers/DriverProviders';
 import { useDriverStore } from '@/stores/useDriverStore';
 
-const WEEKLY_DATA = [
-  { label: 'Lun', amountFcfa: 15200 },
-  { label: 'Mar', amountFcfa: 24800 },
-  { label: 'Mer', amountFcfa: 13400 },
-  { label: 'Jeu', amountFcfa: 20500 },
-  { label: 'Ven', amountFcfa: 28900, highlight: true },
-  { label: 'Sam', amountFcfa: 18400 },
-  { label: 'Dim', amountFcfa: 21600 },
-];
+const DAY_LABELS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'] as const;
 
 export function DriverCockpit() {
   const router = useRouter();
   const data = useDriverData();
   const queryClient = useQueryClient();
-  const activeDriverId = useDriverStore((s) => s.activeDriverId);
+  const { data: session } = useDriverSession();
+  const storeDriverId = useDriverStore((s) => s.activeDriverId);
+  const activeDriverId = session?.user.id ?? storeDriverId;
 
   const [secondsLeft, setSecondsLeft] = useState(20);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -43,23 +38,55 @@ export function DriverCockpit() {
   const { data: driver } = useQuery({
     queryKey: ['driver', activeDriverId],
     queryFn: () => data.drivers.getDriver(activeDriverId),
+    enabled: Boolean(activeDriverId),
   });
 
   const { data: offers = [], refetch: refetchOffers } = useQuery({
     queryKey: ['driver-offers', activeDriverId],
     queryFn: () => data.drivers.listPendingOffers(activeDriverId),
+    enabled: Boolean(activeDriverId),
   });
 
   const { data: driverOrders = [] } = useQuery({
     queryKey: ['driver-orders', activeDriverId],
     queryFn: () => data.orders.listOrders({ driverId: activeDriverId }),
+    enabled: Boolean(activeDriverId),
   });
 
   const currentOffer = offers[0];
   const activeOrder = driverOrders.find((o) => !isTerminalOrderStatus(o.status));
   const completedOrders = driverOrders.filter((o) => o.status === 'livre');
-  const todayEarnings =
-    18450 + completedOrders.reduce((sum, o) => sum + o.driverEarningFcfa, 0);
+  const todayEarnings = completedOrders.reduce((sum, o) => sum + o.driverEarningFcfa, 0);
+
+  const weeklyData = useMemo(() => {
+    const today = new Date();
+    const buckets: Array<{ key: string; label: string; amountFcfa: number }> = [];
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - offset);
+      const key = d.toISOString().slice(0, 10);
+      buckets.push({ key, label: DAY_LABELS[d.getDay()] ?? 'Jour', amountFcfa: 0 });
+    }
+    const byKey = new Map(buckets.map((b) => [b.key, b]));
+    for (const order of completedOrders) {
+      const key = (order.deliveredAt ?? order.createdAt).slice(0, 10);
+      const bucket = byKey.get(key);
+      if (bucket) {
+        bucket.amountFcfa += order.driverEarningFcfa;
+      }
+    }
+    const maxAmount = Math.max(...buckets.map((b) => b.amountFcfa));
+    return buckets.map((b) => ({
+      label: b.label,
+      amountFcfa: b.amountFcfa,
+      highlight: maxAmount > 0 && b.amountFcfa === maxAmount,
+    }));
+  }, [completedOrders]);
+
+  const weeklyTotalFcfa = useMemo(
+    () => weeklyData.reduce((sum, d) => sum + d.amountFcfa, 0),
+    [weeklyData],
+  );
 
   const currentOfferId = currentOffer?.id;
   useEffect(() => {
@@ -101,11 +128,11 @@ export function DriverCockpit() {
     },
   });
 
-  const isOnline = driver?.isOnline ?? true;
-  const isValidated = (driver?.status ?? 'valide') === 'valide';
+  const isOnline = driver?.isOnline ?? false;
+  const isValidated = driver?.status === 'valide';
   const { lastPing, gpsError } = useLiveDriverGps({
     driverId: activeDriverId,
-    enabled: isOnline && isValidated,
+    enabled: Boolean(activeDriverId) && isOnline && isValidated,
   });
 
   return (
@@ -115,28 +142,33 @@ export function DriverCockpit() {
         {/* Bandeau 3 KPI */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Card padding="md" className="space-y-1">
-            <p className="text-xs font-semibold text-ink-500">Gains du jour</p>
+            <p className="text-xs font-semibold text-ink-500">Gains livrés</p>
             <PriceTag amountFcfa={todayEarnings} size="lg" />
-            <p className="text-xs font-bold text-status-success-fg">+12 % vs hier</p>
+            <p className="text-xs font-medium text-ink-500">
+              {completedOrders.length} course{completedOrders.length > 1 ? 's' : ''} réglée
+              {completedOrders.length > 1 ? 's' : ''}
+            </p>
           </Card>
 
           <Card padding="md" className="space-y-1">
             <p className="text-xs font-semibold text-ink-500">Courses terminées</p>
             <p className="text-xl font-extrabold text-ink-950 tabular-nums">
-              {driver?.deliveriesCount ?? 48}
+              {driver?.deliveriesCount ?? completedOrders.length}
             </p>
             <p className="text-xs font-medium text-ink-500">
-              Taux d&apos;acceptation : {driver?.acceptanceRate ?? 96} %
+              Taux d&apos;acceptation : {driver?.acceptanceRate ?? 100} %
             </p>
           </Card>
 
           <Card padding="md" className="space-y-1">
             <p className="text-xs font-semibold text-ink-500">Note conducteur</p>
             <p className="inline-flex items-center gap-1.5 text-xl font-extrabold text-ink-950 tabular-nums">
-              <span>{(driver?.ratingAvg ?? 4.9).toFixed(1).replace('.', ',')}</span>
+              <span>{driver ? driver.ratingAvg.toFixed(1).replace('.', ',') : '—'}</span>
               <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
             </p>
-            <p className="text-xs font-medium text-ink-500">Abidjan · {driver?.commune ?? 'Marcory'}</p>
+            <p className="text-xs font-medium text-ink-500">
+              Abidjan · {driver?.commune ?? 'Zone active'}
+            </p>
           </Card>
         </div>
 
@@ -335,14 +367,15 @@ export function DriverCockpit() {
             <div>
               <p className="text-sm font-bold text-ink-950">Revenus hebdomadaires</p>
               <p className="mt-0.5 text-xl font-extrabold text-ink-950 tabular-nums">
-                112 800 FCFA <span className="text-sm font-medium text-ink-500">cette semaine</span>
+                {formatFcfa(weeklyTotalFcfa)}{' '}
+                <span className="text-sm font-medium text-ink-500">7 derniers jours</span>
               </p>
             </div>
             <span className="rounded-xl border border-surface-border bg-surface-subtle px-3 py-1.5 text-xs font-semibold text-ink-700">
               7 derniers jours
             </span>
           </div>
-          <WeeklyBarChart data={WEEKLY_DATA} />
+          <WeeklyBarChart data={weeklyData} />
         </Card>
       </div>
 

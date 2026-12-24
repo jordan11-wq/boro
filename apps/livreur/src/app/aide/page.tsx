@@ -8,6 +8,7 @@ export default function DriverHelpPage() {
   return (
     <DriverWebShell
       active="profil"
+      requireAuth={false}
       pageTitle="Aide livreur & réglages Android"
       pageSubtitle="Conseils pour ne manquer aucune proposition de course sur le terrain."
     >

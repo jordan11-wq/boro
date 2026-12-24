@@ -13,16 +13,17 @@ import { useDriverData } from '@/providers/DriverProviders';
 
 function DriverCourseEndContent() {
   const searchParams = useSearchParams();
-  const orderId = searchParams.get('id') ?? 'BR-240801';
+  const orderId = searchParams.get('id') ?? '';
   const data = useDriverData();
 
   const { data: order } = useQuery({
     queryKey: ['order', orderId],
     queryFn: () => data.orders.getOrder(orderId),
+    enabled: Boolean(orderId),
   });
 
-  const driverEarning = order?.driverEarningFcfa ?? 1681;
-  const commission = order?.commissionFcfa ?? 369;
+  const driverEarning = order?.driverEarningFcfa ?? 0;
+  const commission = order?.commissionFcfa ?? 0;
 
   return (
     <DriverWebShell
@@ -53,8 +54,11 @@ function DriverCourseEndContent() {
         <Card padding="lg" className="flex flex-col justify-between space-y-5 text-center">
           <div className="flex flex-col items-center space-y-2 pt-4">
             <p className="text-base font-extrabold text-ink-950">Note reçue du client</p>
-            <StarRating value={order?.clientRating ?? 5} readOnly />
-            <p className="text-sm text-ink-500">« Très rapide et courtois ! »</p>
+            {order?.clientRating ? (
+              <StarRating value={order.clientRating} readOnly />
+            ) : (
+              <p className="text-sm text-ink-500">En attente d&apos;évaluation par le client.</p>
+            )}
           </div>
 
           <Link href="/" className="block">

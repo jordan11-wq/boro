@@ -13,14 +13,15 @@ const PUBLIC_FLOW: readonly OrderStatus[] = ['colis_recupere', 'en_route', 'livr
 
 function PublicTrackingContent() {
   const searchParams = useSearchParams();
-  const token = searchParams.get('t') ?? 'demo-BR-240801';
+  const token = searchParams.get('t')?.trim() ?? '';
   const data = useClientData();
 
   const [liveTick, setLiveTick] = useState(0);
 
-  const { data: order } = useQuery({
+  const { data: order, isLoading } = useQuery({
     queryKey: ['public-tracking', token],
     queryFn: () => data.orders.getOrderByTrackingToken(token),
+    enabled: Boolean(token),
     refetchInterval: 2500,
   });
 
@@ -71,6 +72,30 @@ function PublicTrackingContent() {
       state,
     };
   });
+
+  if (!token || (!isLoading && !order)) {
+    return (
+      <div className="flex min-h-screen flex-col bg-surface-muted">
+        <header className="border-b border-surface-border bg-surface px-4 py-3.5 sm:px-6">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between">
+            <Logo size="md" subtitle="Suivi public" />
+          </div>
+        </header>
+        <main className="flex flex-1 items-center justify-center p-6">
+          <Card variant="elevated" padding="lg" className="w-full max-w-md space-y-3 text-center">
+            <h1 className="text-xl font-extrabold text-ink-950">
+              {token ? 'Livraison introuvable' : 'Lien de suivi requis'}
+            </h1>
+            <p className="text-sm text-ink-500">
+              {token
+                ? 'Ce lien de suivi est invalide ou la course n’est plus accessible.'
+                : 'Ouvrez le lien de suivi complet partagé par WhatsApp ou SMS pour suivre votre colis en direct.'}
+            </p>
+          </Card>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-surface-muted">

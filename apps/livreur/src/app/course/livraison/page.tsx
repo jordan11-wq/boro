@@ -3,7 +3,7 @@
 import { formatFcfa } from '@boro/core';
 import { BigButton, Card, OtpInput, PhotoCapture, PriceTag, StatusBadge } from '@boro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Banknote, KeyRound } from 'lucide-react';
+import { AlertTriangle, Banknote } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
@@ -14,7 +14,7 @@ import { useDriverStore } from '@/stores/useDriverStore';
 function DeliveryProofContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const orderId = searchParams.get('id') ?? 'BR-240801';
+  const orderId = searchParams.get('id') ?? '';
   const data = useDriverData();
   const queryClient = useQueryClient();
   const activeDriverId = useDriverStore((s) => s.activeDriverId);
@@ -27,6 +27,7 @@ function DeliveryProofContent() {
   const { data: order, isLoading } = useQuery({
     queryKey: ['order', orderId],
     queryFn: () => data.orders.getOrder(orderId),
+    enabled: Boolean(orderId),
   });
 
   const verifyMutation = useMutation({
@@ -91,20 +92,6 @@ function DeliveryProofContent() {
             Demandez le <strong className="text-ink-950">code à 4 chiffres</strong> reçu par SMS par
             le destinataire (<strong className="text-ink-950">{order.dropoff.contactName}</strong>).
           </p>
-
-          <div className="flex items-center justify-between rounded-2xl bg-brand-50 px-3.5 py-2.5 text-xs">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-brand-700">
-              <KeyRound className="h-3.5 w-3.5" />
-              Code SMS démo (pour tester)
-            </span>
-            <button
-              type="button"
-              onClick={() => setCode(order.deliveryCode)}
-              className="rounded-lg bg-white px-2.5 py-1 font-extrabold tracking-widest text-ink-950 shadow-card tabular-nums hover:bg-brand-100"
-            >
-              {order.deliveryCode} · Remplir
-            </button>
-          </div>
 
           <OtpInput
             length={4}

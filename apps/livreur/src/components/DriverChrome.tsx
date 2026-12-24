@@ -18,8 +18,9 @@ import {
   Zap,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
+import { DriverAuthGate, useDriverSession } from '@/components/DriverAuthGate';
 import { useDriverData } from '@/providers/DriverProviders';
 import { useDriverStore } from '@/stores/useDriverStore';
 
@@ -50,6 +51,7 @@ export interface DriverWebShellProps {
   pageTitle?: string;
   pageSubtitle?: string;
   rightAction?: ReactNode;
+  requireAuth?: boolean;
   children: ReactNode;
 }
 
@@ -63,42 +65,56 @@ export function DriverWebShell({
   pageTitle,
   pageSubtitle,
   rightAction,
+  requireAuth = true,
   children,
 }: DriverWebShellProps) {
   const data = useDriverData();
   const queryClient = useQueryClient();
-  const activeDriverId = useDriverStore((s) => s.activeDriverId);
+  const { data: session } = useDriverSession();
+  const { activeDriverId, setActiveDriverId } = useDriverStore();
   const [toggleError, setToggleError] = useState<string | null>(null);
 
+  const effectiveDriverId = session?.user.id ?? activeDriverId;
+
+  useEffect(() => {
+    if (session?.user.id && session.user.id !== activeDriverId) {
+      setActiveDriverId(session.user.id);
+    }
+  }, [session?.user.id, activeDriverId, setActiveDriverId]);
+
   const { data: driver } = useQuery({
-    queryKey: ['driver', activeDriverId],
-    queryFn: () => data.drivers.getDriver(activeDriverId),
+    queryKey: ['driver', effectiveDriverId],
+    queryFn: () => data.drivers.getDriver(effectiveDriverId),
+    enabled: Boolean(effectiveDriverId),
   });
 
   const { data: wallet } = useQuery({
-    queryKey: ['wallet', activeDriverId],
-    queryFn: () => data.wallet.getWallet(activeDriverId),
+    queryKey: ['wallet', effectiveDriverId],
+    queryFn: () => data.wallet.getWallet(effectiveDriverId),
+    enabled: Boolean(effectiveDriverId),
   });
 
   const { data: pendingOffers = [] } = useQuery({
-    queryKey: ['driver-offers', activeDriverId],
-    queryFn: () => data.drivers.listPendingOffers(activeDriverId),
+    queryKey: ['driver-offers', effectiveDriverId],
+    queryFn: () => data.drivers.listPendingOffers(effectiveDriverId),
+    enabled: Boolean(effectiveDriverId),
   });
 
   const { data: driverOrders = [] } = useQuery({
-    queryKey: ['driver-orders', activeDriverId],
-    queryFn: () => data.orders.listOrders({ driverId: activeDriverId }),
+    queryKey: ['driver-orders', effectiveDriverId],
+    queryFn: () => data.orders.listOrders({ driverId: effectiveDriverId }),
+    enabled: Boolean(effectiveDriverId),
   });
 
   const activeOrder = driverOrders.find((o) => !isTerminalOrderStatus(o.status));
   const firstOffer = pendingOffers[0];
 
   const toggleOnlineMutation = useMutation({
-    mutationFn: (next: boolean) => data.drivers.setOnline(activeDriverId, next),
+    mutationFn: (next: boolean) => data.drivers.setOnline(effectiveDriverId, next),
     onSuccess: () => {
       setToggleError(null);
-      void queryClient.invalidateQueries({ queryKey: ['driver', activeDriverId] });
-      void queryClient.invalidateQueries({ queryKey: ['driver-offers', activeDriverId] });
+      void queryClient.invalidateQueries({ queryKey: ['driver', effectiveDriverId] });
+      void queryClient.invalidateQueries({ queryKey: ['driver-offers', effectiveDriverId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-drivers'] });
     },
     onError: (err) => {
@@ -106,13 +122,15 @@ export function DriverWebShell({
     },
   });
 
-  const isOnline = driver?.isOnline ?? true;
-  const driverName = driver?.fullName ?? 'Kouassi Konan';
-  const driverInitials = driverName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
+  const isOnline = driver?.isOnline ?? false;
+  const driverName = driver?.fullName ?? session?.user.fullName ?? 'Mon compte';
+  const driverInitials =
+    driverName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? '')
+      .join('') || 'BL';
 
   const sidebarNav: ReadonlyArray<{
     key: DriverNavKey;
@@ -132,7 +150,7 @@ export function DriverWebShell({
     {
       key: 'course',
       label: 'Course active',
-      href: activeOrder ? `/course?id=${activeOrder.publicRef}` : '/course?id=BR-240801',
+      href: activeOrder ? `/course?id=${activeOrder.publicRef}` : '/historique',
       icon: Zap,
     },
     { key: 'gains', label: 'Mes gains', href: '/gains', icon: Wallet },
@@ -147,7 +165,8 @@ export function DriverWebShell({
   ];
 
   return (
-    <div className="flex min-h-screen w-full bg-surface-muted text-ink-950">
+    <DriverAuthGate requireAuth={requireAuth}>
+      <div className="flex min-h-screen w-full bg-surface-muted text-ink-950">
       {/* Sidebar carbone sombre (Desktop >= 1024px) */}
       <aside className="hidden w-64 shrink-0 flex-col justify-between bg-ink-950 p-5 text-white lg:flex">
         <div className="space-y-8">
@@ -340,7 +359,8 @@ export function DriverWebShell({
           })}
         </nav>
       </footer>
-    </div>
+      </div>
+    </DriverAuthGate>
   );
 }
 

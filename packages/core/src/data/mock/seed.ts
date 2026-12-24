@@ -678,8 +678,8 @@ export function createInitialMockDatabase(): MockDatabaseState {
     refusedOfferOrderIds: {},
     sessions: {
       client: null,
-      livreur: 'DRV-001',
-      admin: 'ADM-001',
+      livreur: null,
+      admin: null,
     },
   };
 }

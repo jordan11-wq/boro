@@ -11,7 +11,7 @@ import { useDriverData } from '@/providers/DriverProviders';
 export default function DriverLoginPage() {
   const router = useRouter();
   const data = useDriverData();
-  const [phone, setPhone] = useState('07 79 34 12 08');
+  const [phone, setPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const sendOtpMutation = useMutation({

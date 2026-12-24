@@ -15,7 +15,7 @@ const TIP_OPTIONS = [200, 500, 1000] as const;
 function SearchOrderContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const orderId = searchParams.get('id') ?? 'BR-240804';
+  const orderId = searchParams.get('id') ?? '';
   const data = useClientData();
   const queryClient = useQueryClient();
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -24,6 +24,7 @@ function SearchOrderContent() {
   const { data: order, isLoading } = useQuery({
     queryKey: ['order', orderId],
     queryFn: () => data.orders.getOrder(orderId),
+    enabled: Boolean(orderId),
     refetchInterval: 2000,
   });
 

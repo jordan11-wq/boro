@@ -38,7 +38,7 @@ const DRIVER_FLOW: readonly OrderStatus[] = [
 function DriverActiveCourseContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const orderId = searchParams.get('id') ?? 'BR-240801';
+  const orderId = searchParams.get('id') ?? '';
   const data = useDriverData();
   const queryClient = useQueryClient();
   const activeDriverId = useDriverStore((s) => s.activeDriverId);
@@ -49,6 +49,7 @@ function DriverActiveCourseContent() {
   const { data: order, isLoading } = useQuery({
     queryKey: ['order', orderId],
     queryFn: () => data.orders.getOrder(orderId),
+    enabled: Boolean(orderId),
   });
 
   const isCourseLive = Boolean(

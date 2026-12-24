@@ -60,6 +60,7 @@ export default function ClientSummaryPage() {
     note,
     paymentMethod,
     payer,
+    updateStop,
     setDriverBoostFcfa,
     setPaymentMethod,
     setPayer,
@@ -107,15 +108,30 @@ export default function ClientSummaryPage() {
   if (note.trim()) extraNoteParts.push(note.trim());
   const fullNote = extraNoteParts.join(' | ') || undefined;
 
+  const resolvedPickup = {
+    ...pickup,
+    contactName: pickup.contactName.trim() || session?.user.fullName?.trim() || 'Expéditeur',
+    contactPhone: pickup.contactPhone.trim() || session?.user.phone?.trim() || '',
+  };
+
   const createOrderMutation = useMutation({
-    mutationFn: () =>
-      data.orders.createOrder({
+    mutationFn: () => {
+      if (!dropoff.contactName.trim() || !dropoff.contactPhone.trim()) {
+        throw new Error(
+          'Renseignez le nom et le numéro +225 du destinataire pour recevoir le code SMS de remise.',
+        );
+      }
+      return data.orders.createOrder({
         clientId,
         vehicleType,
         distanceMeters,
         durationSeconds,
-        pickup,
-        dropoff,
+        pickup: resolvedPickup,
+        dropoff: {
+          ...dropoff,
+          contactName: dropoff.contactName.trim(),
+          contactPhone: dropoff.contactPhone.trim(),
+        },
         category,
         note: fullNote,
         paymentMethod,
@@ -127,7 +143,8 @@ export default function ClientSummaryPage() {
           codAmountFcfa,
           driverBoostFcfa,
         },
-      }),
+      });
+    },
     onSuccess: (created) => {
       void queryClient.invalidateQueries({ queryKey: ['client-orders'] });
       void queryClient.invalidateQueries({ queryKey: ['orders'] });
@@ -226,7 +243,10 @@ export default function ClientSummaryPage() {
                     Départ · {pickup.commune}
                   </p>
                   <p className="mt-1 text-sm font-bold text-ink-950">{pickup.landmarkText}</p>
-                  <p className="mt-1 text-xs text-ink-500">{pickup.contactName}</p>
+                  <p className="mt-1 text-xs text-ink-500">
+                    {resolvedPickup.contactName}
+                    {resolvedPickup.contactPhone ? ` · ${resolvedPickup.contactPhone}` : ''}
+                  </p>
                 </div>
 
                 {extraStops.map((stop, idx) => (
@@ -235,16 +255,41 @@ export default function ClientSummaryPage() {
                       Arrêt #{idx + 1} · {stop.commune}
                     </p>
                     <p className="mt-1 text-sm font-bold text-ink-950">{stop.landmarkText}</p>
-                    <p className="mt-1 text-xs text-ink-500">{stop.contactName}</p>
+                    {stop.contactName && (
+                      <p className="mt-1 text-xs text-ink-500">{stop.contactName}</p>
+                    )}
                   </div>
                 ))}
 
-                <div className="rounded-2xl bg-surface-muted p-3.5">
+                <div className="space-y-2 rounded-2xl bg-surface-muted p-3.5">
                   <p className="text-xs font-bold uppercase text-ink-700">
                     Arrivée · {dropoff.commune}
                   </p>
-                  <p className="mt-1 text-sm font-bold text-ink-950">{dropoff.landmarkText}</p>
-                  <p className="mt-1 text-xs text-ink-500">{dropoff.contactName}</p>
+                  <p className="text-sm font-bold text-ink-950">{dropoff.landmarkText}</p>
+                  <div className="grid grid-cols-1 gap-2 pt-1">
+                    <input
+                      type="text"
+                      aria-label="Nom du destinataire"
+                      placeholder="Nom du destinataire"
+                      value={dropoff.contactName}
+                      onChange={(e) => {
+                        setError(null);
+                        updateStop('dropoff', { contactName: e.target.value });
+                      }}
+                      className="w-full rounded-xl border border-[#DCD7CF] bg-white px-3 py-2 text-xs font-semibold text-ink-950 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none"
+                    />
+                    <input
+                      type="tel"
+                      aria-label="Téléphone du destinataire"
+                      placeholder="Numéro +225 du destinataire (ex. 07 01 02 03 04)"
+                      value={dropoff.contactPhone}
+                      onChange={(e) => {
+                        setError(null);
+                        updateStop('dropoff', { contactPhone: e.target.value });
+                      }}
+                      className="w-full rounded-xl border border-[#DCD7CF] bg-white px-3 py-2 text-xs font-semibold text-ink-950 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none"
+                    />
+                  </div>
                 </div>
               </div>
 

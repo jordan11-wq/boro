@@ -1,7 +1,7 @@
 'use client';
 
 import { Card, Logo } from '@boro/ui';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BarChart3,
   Bell,
@@ -18,10 +18,18 @@ import {
   Wallet,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { AdminAuthGate } from '@/components/AdminAuthGate';
+import { AdminAuthGate, useAdminSession } from '@/components/AdminAuthGate';
 import { useAdminData } from '@/providers/AdminProviders';
+
+const PERMISSION_LABELS: Record<string, string> = {
+  super_admin: 'Super-admin',
+  dispatch: 'Dispatch',
+  support: 'Support',
+  comptable: 'Comptable',
+};
 
 export type AdminNavKey =
   | 'dashboard'
@@ -60,7 +68,10 @@ export function AdminShell({
   headerAction,
   children,
 }: AdminShellProps) {
+  const router = useRouter();
   const data = useAdminData();
+  const queryClient = useQueryClient();
+  const { data: session } = useAdminSession();
 
   const { data: drivers = [] } = useQuery({
     queryKey: ['admin-drivers'],
@@ -71,6 +82,26 @@ export function AdminShell({
     queryKey: ['admin-reports'],
     queryFn: () => data.admin.listReports(),
   });
+
+  const signOutMutation = useMutation({
+    mutationFn: () => data.auth.signOut('admin'),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin-session'] });
+      router.push('/login');
+    },
+  });
+
+  const adminName = session?.user.fullName?.trim() || 'Administrateur Bôrô';
+  const adminRoleLabel =
+    (session?.user.staffPermission && PERMISSION_LABELS[session.user.staffPermission]) ||
+    'Équipe Bôrô';
+  const adminInitials =
+    adminName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? '')
+      .join('') || 'AD';
 
   const pendingDriversCount = drivers.filter((d) => d.status === 'en_attente').length;
   const openReportsCount = reports.filter((r) => r.status !== 'resolu').length;
@@ -148,20 +179,22 @@ export function AdminShell({
         <div className="flex items-center justify-between border-t border-surface-border pt-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-950 text-xs font-extrabold text-white">
-              KN
+              {adminInitials}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-ink-950">Koffi N&apos;Guessan</p>
-              <p className="truncate text-xs text-ink-500">Superviseur</p>
+              <p className="truncate text-sm font-bold text-ink-950">{adminName}</p>
+              <p className="truncate text-xs text-ink-500">{adminRoleLabel}</p>
             </div>
           </div>
-          <Link
-            href="/login"
+          <button
+            type="button"
             aria-label="Déconnexion"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 hover:bg-surface-muted hover:text-ink-950"
+            disabled={signOutMutation.isPending}
+            onClick={() => signOutMutation.mutate()}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 hover:bg-surface-muted hover:text-ink-950 disabled:opacity-50"
           >
             <LogOut className="h-4 w-4" />
-          </Link>
+          </button>
         </div>
       </aside>
 
@@ -214,13 +247,15 @@ export function AdminShell({
                 <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-brand-500" />
               )}
             </Link>
-            <Link
-              href="/login"
+            <button
+              type="button"
               aria-label="Profil administrateur"
+              title={`${adminName} · ${adminRoleLabel}`}
+              onClick={() => signOutMutation.mutate()}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-ink-950 text-xs font-extrabold text-white"
             >
-              KN
-            </Link>
+              {adminInitials}
+            </button>
           </div>
         </header>
 

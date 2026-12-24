@@ -58,7 +58,6 @@ function DriverOnboardingContent() {
     onSuccess: (created) => {
       setActiveDriverId(created.id);
       void queryClient.invalidateQueries({ queryKey: ['driver'] });
-      void queryClient.invalidateQueries({ queryKey: ['demo-drivers-list'] });
       router.push('/attente');
     },
     onError: (err) => {
@@ -78,6 +77,7 @@ function DriverOnboardingContent() {
   return (
     <DriverWebShell
       active="dossier"
+      requireAuth={false}
       pageTitle={`Mon dossier livreur · Étape ${step}/7`}
       pageSubtitle={currentMeta.subtitle}
       rightAction={

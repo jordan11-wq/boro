@@ -22,6 +22,11 @@ import AdminPricingPage from '../src/app/tarifs/page';
 import { sanitizeCsvCell } from '../src/lib/csv';
 import { AdminProviders } from '../src/providers/AdminProviders';
 
+async function signInTestAdmin() {
+  const client = createMockDataClient({ latencyRangeMs: [0, 0] });
+  await client.auth.verifyOtp('+2250700112233', '123456', 'admin');
+}
+
 describe('apps/admin Web-first command center & Phase 2 interactive operations', () => {
   beforeEach(() => {
     pushMock.mockReset();
@@ -32,6 +37,8 @@ describe('apps/admin Web-first command center & Phase 2 interactive operations',
   it(
     'renders live command center KPIs, alert banner, chart, map and interactive filter tabs',
     async () => {
+      await signInTestAdmin();
+
       render(
         <AdminProviders>
           <AdminDashboardPage />
@@ -61,6 +68,8 @@ describe('apps/admin Web-first command center & Phase 2 interactive operations',
   it(
     'supports manual driver assignment on /commandes/[id] and driver KYC validation on /livreurs/[id]',
     async () => {
+      await signInTestAdmin();
+
       const { rerender } = render(
         <AdminProviders>
           <AdminOrdersPage />

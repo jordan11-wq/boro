@@ -8,17 +8,20 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState, type FormEvent } from 'react';
 
 import { useDriverData } from '@/providers/DriverProviders';
+import { useDriverStore } from '@/stores/useDriverStore';
 
 function DriverOtpContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const phone = searchParams.get('tel') ?? '+2250779341208';
+  const phone = searchParams.get('tel') ?? '';
   const data = useDriverData();
   const queryClient = useQueryClient();
+  const setActiveDriverId = useDriverStore((s) => s.setActiveDriverId);
 
-  const [code, setCode] = useState('123456');
+  const [code, setCode] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [error, setError] = useState<string | null>(null);
+  const [resendInfo, setResendInfo] = useState<string | null>(null);
 
   useEffect(() => {
     if (secondsLeft <= 0) return;
@@ -26,9 +29,26 @@ function DriverOtpContent() {
     return () => clearInterval(timer);
   }, [secondsLeft]);
 
-  const verifyMutation = useMutation({
-    mutationFn: () => data.auth.verifyOtp(phone, code, 'livreur'),
+  const resendMutation = useMutation({
+    mutationFn: () => data.auth.sendOtp(phone),
     onSuccess: () => {
+      setSecondsLeft(60);
+      setResendInfo('Un nouveau code SMS vient d’être envoyé.');
+    },
+    onError: (err) => {
+      setError(err instanceof Error ? err.message : 'Impossible de renvoyer le code SMS.');
+    },
+  });
+
+  const verifyMutation = useMutation({
+    mutationFn: async () => {
+      if (!phone) {
+        throw new Error('Numéro de téléphone manquant. Veuillez recommencer.');
+      }
+      return data.auth.verifyOtp(phone, code, 'livreur');
+    },
+    onSuccess: (session) => {
+      setActiveDriverId(session.user.id);
       void queryClient.invalidateQueries({ queryKey: ['driver-session'] });
       router.push('/');
     },
@@ -40,6 +60,10 @@ function DriverOtpContent() {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (code.trim().length !== 6) {
+      setError('Veuillez saisir les 6 chiffres du code reçu par SMS.');
+      return;
+    }
     verifyMutation.mutate();
   };
 
@@ -56,8 +80,10 @@ function DriverOtpContent() {
               Vérifiez votre numéro
             </h1>
             <p className="text-base text-ink-400">
-              Code SMS envoyé au <strong className="text-white">{formatCiPhone(phone)}</strong>{' '}
-              <span className="text-xs text-brand-400">(démo : 123456)</span>
+              Code SMS à 6 chiffres envoyé au{' '}
+              <strong className="text-white">
+                {phone ? formatCiPhone(phone) : 'votre numéro'}
+              </strong>
             </p>
           </div>
 
@@ -71,9 +97,27 @@ function DriverOtpContent() {
                 error={error ?? undefined}
               />
               <div className="flex items-center justify-between rounded-2xl bg-surface-muted px-4 py-3">
-                <span className="text-sm font-medium text-ink-700">
-                  {secondsLeft > 0 ? `Renvoi du SMS dans ${secondsLeft} s` : 'Code expiré ?'}
-                </span>
+                <div className="text-sm">
+                  {secondsLeft > 0 ? (
+                    <span className="font-medium text-ink-700">
+                      Renvoi du SMS dans {secondsLeft} s
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={resendMutation.isPending || !phone}
+                      onClick={() => resendMutation.mutate()}
+                      className="font-bold text-brand-600 hover:underline disabled:opacity-50"
+                    >
+                      {resendMutation.isPending ? 'Envoi…' : 'Renvoyer le code SMS'}
+                    </button>
+                  )}
+                  {resendInfo && (
+                    <p className="mt-1 text-xs font-semibold text-status-success-fg">
+                      {resendInfo}
+                    </p>
+                  )}
+                </div>
                 <Countdown seconds={secondsLeft} totalSeconds={60} size={54} />
               </div>
               <BigButton type="submit" variant="primary" loading={verifyMutation.isPending}>
@@ -81,6 +125,13 @@ function DriverOtpContent() {
               </BigButton>
             </form>
           </Card>
+
+          <p className="text-center text-xs text-ink-400">
+            Mauvais numéro ?{' '}
+            <Link href="/connexion" className="font-bold text-brand-400 hover:underline">
+              Modifier le numéro
+            </Link>
+          </p>
         </div>
 
         <p className="text-xs text-ink-500">Sécurité SMS · Bôrô Livreur</p>

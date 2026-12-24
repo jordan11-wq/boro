@@ -20,7 +20,7 @@ const REPORT_CATEGORIES = [
 
 function ReportContent() {
   const searchParams = useSearchParams();
-  const orderId = searchParams.get('id') ?? 'BR-240801';
+  const orderId = searchParams.get('id') ?? '';
   const data = useClientData();
   const queryClient = useQueryClient();
   const { data: session } = useClientSession();

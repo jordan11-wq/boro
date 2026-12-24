@@ -8,10 +8,11 @@ import {
 } from '@boro/core';
 import { BigButton, Card, StarRating, StatusBadge } from '@boro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bike, HelpCircle, LogOut, ShieldCheck, Users } from 'lucide-react';
+import { Bike, HelpCircle, LogOut, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+import { useDriverSession } from '@/components/DriverAuthGate';
 import { DriverWebShell } from '@/components/DriverChrome';
 import { useDriverData } from '@/providers/DriverProviders';
 import { useDriverStore } from '@/stores/useDriverStore';
@@ -27,32 +28,34 @@ export default function DriverProfilePage() {
   const router = useRouter();
   const data = useDriverData();
   const queryClient = useQueryClient();
+  const { data: session } = useDriverSession();
   const { activeDriverId, setActiveDriverId } = useDriverStore();
+  const effectiveDriverId = session?.user.id ?? activeDriverId;
 
   const { data: driver } = useQuery({
-    queryKey: ['driver', activeDriverId],
-    queryFn: () => data.drivers.getDriver(activeDriverId),
-  });
-
-  const { data: allDrivers = [] } = useQuery({
-    queryKey: ['demo-drivers-list'],
-    queryFn: () => data.drivers.listDrivers(),
+    queryKey: ['driver', effectiveDriverId],
+    queryFn: () => data.drivers.getDriver(effectiveDriverId),
+    enabled: Boolean(effectiveDriverId),
   });
 
   const signOutMutation = useMutation({
     mutationFn: () => data.auth.signOut('livreur'),
     onSuccess: () => {
+      setActiveDriverId('');
       void queryClient.invalidateQueries({ queryKey: ['driver-session'] });
       router.push('/connexion');
     },
   });
 
-  const driverName = driver?.fullName ?? 'Kouassi Konan';
-  const initials = driverName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
+  const driverName = driver?.fullName ?? session?.user.fullName ?? 'Mon compte livreur';
+  const driverPhone = driver?.phone ?? session?.user.phone ?? '';
+  const initials =
+    driverName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? '')
+      .join('') || 'BL';
 
   return (
     <DriverWebShell
@@ -69,17 +72,21 @@ export default function DriverProfilePage() {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <p className="truncate text-lg font-extrabold text-ink-950">{driverName}</p>
-                <StarRating value={driver?.ratingAvg ?? 4.9} variant="pill" readOnly />
+                {driver && (
+                  <StarRating value={driver.ratingAvg} variant="pill" readOnly />
+                )}
               </div>
               <p className="text-sm text-ink-500">
-                {formatCiPhone(driver?.phone ?? '+2250779341208')}
+                {driverPhone ? formatCiPhone(driverPhone) : '—'}
               </p>
-              <div className="mt-1.5">
-                <StatusBadge
-                  label={DRIVER_STATUS_LABELS[driver?.status ?? 'valide']}
-                  tone={STATUS_TONE[driver?.status ?? 'valide']}
-                />
-              </div>
+              {driver && (
+                <div className="mt-1.5">
+                  <StatusBadge
+                    label={DRIVER_STATUS_LABELS[driver.status]}
+                    tone={STATUS_TONE[driver.status]}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
@@ -89,11 +96,11 @@ export default function DriverProfilePage() {
             </span>
             <div>
               <p className="text-sm font-extrabold text-ink-950">
-                {driver?.vehicleBrand ?? 'Yamaha Crux'} ·{' '}
+                {driver?.vehicleBrand || 'Véhicule non renseigné'} ·{' '}
                 {VEHICLE_META[driver?.vehicleType ?? 'moto'].label}
               </p>
               <p className="text-xs text-ink-500">
-                Plaque {driver?.plate ?? '4821 CI 01'} · Commune {driver?.commune ?? 'Marcory'}
+                Plaque {driver?.plate || '—'} · Commune {driver?.commune || 'Abidjan'}
               </p>
             </div>
           </div>
@@ -101,35 +108,10 @@ export default function DriverProfilePage() {
           <p className="flex items-center gap-2 text-xs font-semibold text-status-success-fg">
             <ShieldCheck className="h-4 w-4" />
             <span>
-              Taux d&apos;acceptation : {driver?.acceptanceRate ?? 96} % · Caution :{' '}
-              {formatFcfa(driver?.depositFcfa ?? 15000)}
+              Taux d&apos;acceptation : {driver?.acceptanceRate ?? 0} % · Caution :{' '}
+              {formatFcfa(driver?.depositFcfa ?? 0)}
             </span>
           </p>
-
-          {data.mode === 'mock' && allDrivers.length > 0 && (
-            <div className="space-y-2 border-t border-surface-border pt-4">
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-ink-500">
-                <Users className="h-3.5 w-3.5" />
-                Changer de livreur (mode démo)
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {allDrivers.slice(0, 6).map((d) => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    onClick={() => setActiveDriverId(d.id)}
-                    className={
-                      d.id === activeDriverId
-                        ? 'rounded-pill bg-ink-950 px-3 py-1.5 text-xs font-bold text-white'
-                        : 'rounded-pill border border-surface-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-100'
-                    }
-                  >
-                    {d.fullName.split(' ')[0]} ({DRIVER_STATUS_LABELS[d.status]})
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </Card>
 
         <Card padding="lg" className="flex flex-col justify-between gap-4">

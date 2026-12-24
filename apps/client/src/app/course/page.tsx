@@ -85,7 +85,7 @@ function buildTimelineSteps(order: OrderRecord): TimelineStep[] {
 function LiveOrderContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const orderId = searchParams.get('id') ?? 'BR-240801';
+  const orderId = searchParams.get('id') ?? '';
   const data = useClientData();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -98,6 +98,7 @@ function LiveOrderContent() {
   const { data: order, isLoading } = useQuery({
     queryKey: ['order', orderId],
     queryFn: () => data.orders.getOrder(orderId),
+    enabled: Boolean(orderId),
     refetchInterval: 2000,
   });
 

@@ -12,20 +12,12 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Bike, Clock, Package, Wallet } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { AdminKpiStrip } from '@/components/AdminShell';
 import { useAdminData } from '@/providers/AdminProviders';
 
-const SEVEN_DAY_SERIES = [
-  { label: 'Lun', orders: 102, revenueFcfa: 215000 },
-  { label: 'Mar', orders: 124, revenueFcfa: 258000 },
-  { label: 'Mer', orders: 112, revenueFcfa: 232000 },
-  { label: 'Jeu', orders: 138, revenueFcfa: 289000 },
-  { label: 'Ven', orders: 145, revenueFcfa: 304000 },
-  { label: 'Sam', orders: 131, revenueFcfa: 274000 },
-  { label: 'Dim', orders: 148, revenueFcfa: 312400 },
-];
+const DAY_LABELS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'] as const;
 
 type FilterTab = 'all' | 'en_route' | 'en_attente' | 'livre';
 
@@ -66,13 +58,48 @@ export function AdminDashboardClient() {
     filter === 'all' ? orders : orders.filter((o) => o.status === filter)
   ).slice(0, 8);
 
+  const deliveredOrders = orders.filter((o) => o.status === 'livre');
+  const activeOrders = orders.filter(
+    (o) => o.status !== 'livre' && o.status !== 'annule' && o.status !== 'echec',
+  );
+
+  const sevenDaySeries = useMemo(() => {
+    const today = new Date();
+    const buckets: Array<{ key: string; label: string; orders: number; revenueFcfa: number }> = [];
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - offset);
+      buckets.push({
+        key: d.toISOString().slice(0, 10),
+        label: DAY_LABELS[d.getDay()] ?? 'Jour',
+        orders: 0,
+        revenueFcfa: 0,
+      });
+    }
+    const byKey = new Map(buckets.map((b) => [b.key, b]));
+    for (const order of orders) {
+      if (order.status === 'annule' || order.status === 'echec') continue;
+      const key = order.createdAt.slice(0, 10);
+      const bucket = byKey.get(key);
+      if (bucket) {
+        bucket.orders += 1;
+        bucket.revenueFcfa += order.priceFcfa;
+      }
+    }
+    return buckets.map(({ label, orders: count, revenueFcfa }) => ({
+      label,
+      orders: count,
+      revenueFcfa,
+    }));
+  }, [orders]);
+
   const dashboardKpis = [
     {
-      label: "Courses aujourd'hui",
-      value: `${orders.length || 20} courses`,
-      delta: '+12 % vs hier',
+      label: 'Courses totales',
+      value: `${orders.length} course${orders.length > 1 ? 's' : ''}`,
+      delta: `${deliveredOrders.length} livrée${deliveredOrders.length > 1 ? 's' : ''}`,
       deltaPositive: true,
-      sublabel: 'Abidjan · 4 communes pilotes',
+      sublabel: 'Abidjan · Temps réel',
       icon: <Package className="h-5 w-5" />,
     },
     {
@@ -84,19 +111,19 @@ export function AdminDashboardClient() {
       icon: <Bike className="h-5 w-5" />,
     },
     {
-      label: 'CA jour',
-      value: formatFcfa(totalRevenue || 44250),
-      delta: '+18 %',
+      label: 'CA cumulé',
+      value: formatFcfa(totalRevenue),
+      delta: `${orders.filter((o) => o.status !== 'annule' && o.status !== 'echec').length} actives/livrées`,
       deltaPositive: true,
-      sublabel: `Commissions nettes : ${formatFcfa(totalCommission || 7965)}`,
+      sublabel: `Commissions nettes : ${formatFcfa(totalCommission)}`,
       icon: <Wallet className="h-5 w-5" />,
     },
     {
-      label: "Délai moyen d'attribution",
-      value: '1 min 34 s',
-      delta: '-14 s',
-      deltaPositive: true,
-      sublabel: 'Objectif < 2 min',
+      label: 'Courses en cours',
+      value: `${activeOrders.length}`,
+      delta: urgentOrders.length > 0 ? `${urgentOrders.length} urgente(s)` : 'Dispatch fluide',
+      deltaPositive: urgentOrders.length === 0,
+      sublabel: 'Objectif prise en charge < 2 min',
       icon: <Clock className="h-5 w-5" />,
     },
   ];
@@ -133,7 +160,7 @@ export function AdminDashboardClient() {
             <h2 className="text-base font-extrabold text-ink-950">
               Volume de courses &amp; Revenus — 7 derniers jours
             </h2>
-            <RevenueAreaChart data={SEVEN_DAY_SERIES} />
+            <RevenueAreaChart data={sevenDaySeries} />
           </Card>
 
           <Card padding="lg" className="space-y-4">

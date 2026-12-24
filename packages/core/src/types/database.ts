@@ -13,6 +13,34 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
+      admin_notifications: {
+        Row: {
+          id: string;
+          kind: 'new_signup' | 'new_driver' | 'urgent_order' | 'new_report';
+          title: string;
+          body: string;
+          actor_phone: string | null;
+          actor_name: string | null;
+          target_href: string;
+          read_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          kind: 'new_signup' | 'new_driver' | 'urgent_order' | 'new_report';
+          title: string;
+          body: string;
+          actor_phone?: string | null;
+          actor_name?: string | null;
+          target_href?: string;
+          read_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          read_at?: string | null;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;

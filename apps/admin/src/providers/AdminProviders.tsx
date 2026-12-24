@@ -6,7 +6,7 @@ import {
   type BoroDataClient,
 } from '@boro/core/data';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 const AdminDataContext = createContext<BoroDataClient | null>(null);
 
@@ -16,8 +16,9 @@ export function AdminProviders({ children }: { children: ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 8_000,
+            staleTime: 4_000,
             retry: 1,
+            refetchOnWindowFocus: true,
           },
         },
       }),
@@ -30,6 +31,18 @@ export function AdminProviders({ children }: { children: ReactNode }) {
       latencyRangeMs: isTestEnv ? [0, 0] : [180, 380],
     });
   }, []);
+
+  // Synchronisation temps réel Admin (nouvelles inscriptions +225, dossiers livreurs, commandes)
+  useEffect(() => {
+    if (!dataClient.subscribeAdminRealtime) return;
+    return dataClient.subscribeAdminRealtime(() => {
+      void queryClient.invalidateQueries({ queryKey: ['admin-notifications'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-clients'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-drivers'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-reports'] });
+    });
+  }, [dataClient, queryClient]);
 
   return (
     <AdminDataContext.Provider value={dataClient}>

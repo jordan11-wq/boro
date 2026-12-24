@@ -90,3 +90,6 @@ verify_jwt = false
 
 [functions.notify]
 verify_jwt = false
+
+[functions.send-sms-hook]
+verify_jwt = false

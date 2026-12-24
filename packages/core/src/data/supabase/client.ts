@@ -3,10 +3,11 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { normalizeCiPhone } from '../../domain/phone';
 import type { UserRole } from '../../domain/roles';
 import type { OrderStatus } from '../../domain/status';
-import { subscribeToClientRealtime } from '../../realtime';
+import { subscribeToAdminRealtime, subscribeToClientRealtime } from '../../realtime';
 import { createOrderInputSchema, reportInputSchema } from '../../schemas';
 import type { Database, Json } from '../../types/database';
 import type {
+  AdminNotificationRecord,
   BoroDataClient,
   CreateOrderInput,
   CreateReportInput,
@@ -266,6 +267,9 @@ export function createSupabaseDataClient(
     supabase,
     subscribeRealtime(onChange) {
       return subscribeToClientRealtime(supabase, onChange);
+    },
+    subscribeAdminRealtime(onChange) {
+      return subscribeToAdminRealtime(supabase, onChange);
     },
 
     auth: {
@@ -1058,6 +1062,45 @@ export function createSupabaseDataClient(
         const updated = await client.admin.getReport(reportId);
         if (!updated) throw new Error('Signalement introuvable.');
         return updated;
+      },
+
+      async listNotifications() {
+        const { data, error } = await supabase
+          .from('admin_notifications')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(30);
+        if (error) {
+          // Si la migration 0020 n'est pas encore appliquée, dégradation propre
+          return [];
+        }
+        return (data ?? []).map(
+          (row): AdminNotificationRecord => ({
+            id: row.id,
+            kind: row.kind,
+            title: row.title,
+            body: row.body,
+            actorPhone: row.actor_phone ?? undefined,
+            actorName: row.actor_name ?? undefined,
+            targetHref: row.target_href,
+            readAt: row.read_at ?? undefined,
+            createdAt: row.created_at,
+          }),
+        );
+      },
+
+      async markNotificationRead(notificationId) {
+        await supabase
+          .from('admin_notifications')
+          .update({ read_at: new Date().toISOString() })
+          .eq('id', notificationId);
+      },
+
+      async markAllNotificationsRead() {
+        await supabase
+          .from('admin_notifications')
+          .update({ read_at: new Date().toISOString() })
+          .is('read_at', null);
       },
     },
   };

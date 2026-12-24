@@ -5,6 +5,7 @@ import type { UserRole } from '../../domain/roles';
 import { assertOrderTransition, type OrderStatus } from '../../domain/status';
 import { createOrderInputSchema, reportInputSchema } from '../../schemas';
 import type {
+  AdminNotificationRecord,
   BoroDataClient,
   CreateOrderInput,
   CreateReportInput,
@@ -1064,6 +1065,35 @@ export function createMockDataClient(options: MockDataClientOptions = {}): BoroD
         }
         writeState(state);
         return report;
+      },
+
+      async listNotifications(): Promise<AdminNotificationRecord[]> {
+        await simulateLatency();
+        const state = readState();
+        return state.adminNotifications ?? [];
+      },
+
+      async markNotificationRead(notificationId: string) {
+        await simulateLatency();
+        const state = readState();
+        const list = state.adminNotifications ?? [];
+        const item = list.find((n) => n.id === notificationId);
+        if (item && !item.readAt) {
+          item.readAt = new Date().toISOString();
+          state.adminNotifications = list;
+          writeState(state);
+        }
+      },
+
+      async markAllNotificationsRead() {
+        await simulateLatency();
+        const state = readState();
+        const now = new Date().toISOString();
+        state.adminNotifications = (state.adminNotifications ?? []).map((n) => ({
+          ...n,
+          readAt: n.readAt ?? now,
+        }));
+        writeState(state);
       },
     },
   };

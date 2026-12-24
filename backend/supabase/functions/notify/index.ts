@@ -1,4 +1,4 @@
-import { sendFcmPush, sendTwilioSms, timingSafeEqualStr } from '../_shared/notifications.ts';
+import { sendFcmPush, sendSms, timingSafeEqualStr } from '../_shared/notifications.ts';
 import { notifyBodySchema } from '../_shared/schemas.ts';
 import {
   createAdminClient,
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     const payload = parsed.data;
 
     if (payload.channel === 'sms') {
-      const result = await sendTwilioSms(payload.toPhone, payload.message);
+      const result = await sendSms(payload.toPhone, payload.message);
       return jsonResponse(result, result.ok || result.skipped ? 200 : 502, req);
     }
 

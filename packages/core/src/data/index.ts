@@ -16,6 +16,7 @@ export {
   type SupabaseDataClientOptions,
 } from './supabase/client';
 export {
+  subscribeToAdminRealtime,
   subscribeToClientRealtime,
   subscribeToDriverOffersRealtime,
   subscribeToOrderRealtime,
@@ -24,6 +25,8 @@ export {
 export type { Database, Json } from '../types/database';
 export type {
   AdminApi,
+  AdminNotificationKind,
+  AdminNotificationRecord,
   AuthApi,
   AuthSession,
   BoroDataClient,

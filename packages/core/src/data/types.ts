@@ -297,6 +297,20 @@ export interface WalletApi {
   settleCodDebt(driverId: string, amountFcfa: number): Promise<WalletSummary>;
 }
 
+export type AdminNotificationKind = 'new_signup' | 'new_driver' | 'urgent_order' | 'new_report';
+
+export interface AdminNotificationRecord {
+  id: string;
+  kind: AdminNotificationKind;
+  title: string;
+  body: string;
+  actorPhone?: string;
+  actorName?: string;
+  targetHref: string;
+  readAt?: string;
+  createdAt: string;
+}
+
 export interface AdminApi {
   listClients(query?: string): Promise<ProfileRecord[]>;
   getClient(clientId: string): Promise<ProfileRecord | null>;
@@ -307,6 +321,9 @@ export interface AdminApi {
   listReports(): Promise<ReportRecord[]>;
   getReport(reportId: string): Promise<ReportRecord | null>;
   resolveReport(reportId: string, resolution: string, refundFcfa: number): Promise<ReportRecord>;
+  listNotifications(): Promise<AdminNotificationRecord[]>;
+  markNotificationRead(notificationId: string): Promise<void>;
+  markAllNotificationsRead(): Promise<void>;
 }
 
 export interface BoroDataClient {
@@ -317,5 +334,6 @@ export interface BoroDataClient {
   wallet: WalletApi;
   admin: AdminApi;
   subscribeRealtime?: (onChange: () => void) => () => void;
+  subscribeAdminRealtime?: (onChange: () => void) => () => void;
   resetMockData?: () => void;
 }

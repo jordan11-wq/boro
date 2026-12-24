@@ -81,3 +81,26 @@ export function subscribeToDriverOffersRealtime(
     void supabase.removeChannel(channel);
   };
 }
+
+/**
+ * Abonnement temps réel Back-office Admin : nouvelles inscriptions (+225), dossiers livreurs,
+ * alertes admin_notifications, commandes et signalements.
+ */
+export function subscribeToAdminRealtime(
+  supabase: SupabaseClient<Database>,
+  onChange: () => void,
+): RealtimeUnsubscribe {
+  const channel: RealtimeChannel = supabase
+    .channel('boro-admin-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'admin_notifications' }, () =>
+      onChange(),
+    )
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => onChange())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'drivers' }, () => onChange())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => onChange())
+    .subscribe();
+
+  return () => {
+    void supabase.removeChannel(channel);
+  };
+}

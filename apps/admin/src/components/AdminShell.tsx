@@ -6,6 +6,7 @@ import {
   BarChart3,
   Bell,
   Bike,
+  CheckCheck,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -14,12 +15,14 @@ import {
   Search,
   Settings,
   Tag,
+  UserPlus,
   Users,
   Wallet,
+  X,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { AdminAuthGate, useAdminSession } from '@/components/AdminAuthGate';
 import { useAdminData } from '@/providers/AdminProviders';
@@ -81,6 +84,57 @@ export function AdminShell({
   const { data: reports = [] } = useQuery({
     queryKey: ['admin-reports'],
     queryFn: () => data.admin.listReports(),
+  });
+
+  const { data: notifications = [] } = useQuery({
+    queryKey: ['admin-notifications'],
+    queryFn: () => data.admin.listNotifications(),
+    refetchInterval: 10_000,
+  });
+
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [liveToast, setLiveToast] = useState<{ title: string; body: string; href: string } | null>(
+    null,
+  );
+  const lastSeenNotifIdRef = useRef<string | null>(null);
+
+  const unreadNotifications = notifications.filter((n) => !n.readAt);
+  const newestNotif = notifications[0];
+
+  useEffect(() => {
+    if (!newestNotif) return;
+    if (lastSeenNotifIdRef.current === null) {
+      lastSeenNotifIdRef.current = newestNotif.id;
+      return;
+    }
+    if (newestNotif.id !== lastSeenNotifIdRef.current && !newestNotif.readAt) {
+      lastSeenNotifIdRef.current = newestNotif.id;
+      setLiveToast({
+        title: newestNotif.title,
+        body: newestNotif.body,
+        href: newestNotif.targetHref,
+      });
+    }
+  }, [newestNotif]);
+
+  useEffect(() => {
+    if (!liveToast) return;
+    const t = setTimeout(() => setLiveToast(null), 7000);
+    return () => clearTimeout(t);
+  }, [liveToast]);
+
+  const markReadMutation = useMutation({
+    mutationFn: (id: string) => data.admin.markNotificationRead(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin-notifications'] });
+    },
+  });
+
+  const markAllReadMutation = useMutation({
+    mutationFn: () => data.admin.markAllNotificationsRead(),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin-notifications'] });
+    },
   });
 
   const signOutMutation = useMutation({
@@ -237,16 +291,106 @@ export function AdminShell({
 
             {headerAction}
 
-            <Link
-              href="/livreurs/en-attente"
-              aria-label="Notifications"
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-surface-border bg-surface text-ink-700 hover:bg-surface-muted"
-            >
-              <Bell className="h-4 w-4" />
-              {pendingDriversCount > 0 && (
-                <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-brand-500" />
+            <div className="relative">
+              <button
+                type="button"
+                aria-label="Notifications"
+                aria-expanded={notifOpen}
+                onClick={() => setNotifOpen((v) => !v)}
+                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-surface-border bg-surface text-ink-700 hover:bg-surface-muted"
+              >
+                <Bell className="h-4 w-4" />
+                {(unreadNotifications.length > 0 || pendingDriversCount > 0) && (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-extrabold text-white shadow-cta tabular-nums">
+                    {unreadNotifications.length > 0
+                      ? unreadNotifications.length
+                      : pendingDriversCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 top-12 z-40 w-80 overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-elevated sm:w-96">
+                  <div className="flex items-center justify-between border-b border-surface-border px-4 py-3">
+                    <div>
+                      <p className="text-sm font-extrabold text-ink-950">Notifications en direct</p>
+                      <p className="text-[11px] text-ink-500">
+                        Inscriptions +225, dossiers livreurs et alertes
+                      </p>
+                    </div>
+                    {unreadNotifications.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => markAllReadMutation.mutate()}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:underline"
+                      >
+                        <CheckCheck className="h-3.5 w-3.5" />
+                        Tout lire
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-80 divide-y divide-surface-border overflow-y-auto">
+                    {notifications.length === 0 ? (
+                      <div className="p-5 text-center text-xs text-ink-500">
+                        Aucune nouvelle notification pour l&apos;instant. Les inscriptions +225
+                        apparaîtront ici en temps réel.
+                      </div>
+                    ) : (
+                      notifications.map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => {
+                            if (!n.readAt) markReadMutation.mutate(n.id);
+                            setNotifOpen(false);
+                            router.push(n.targetHref);
+                          }}
+                          className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-subtle ${
+                            n.readAt ? 'opacity-70' : 'bg-brand-50/40'
+                          }`}
+                        >
+                          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                            <UserPlus className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="truncate text-xs font-extrabold text-ink-950">
+                                {n.title}
+                              </p>
+                              {!n.readAt && (
+                                <span className="h-2 w-2 shrink-0 rounded-full bg-brand-500" />
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs text-ink-600">{n.body}</p>
+                            <p className="mt-1 text-[10px] font-medium text-ink-400">
+                              {new Date(n.createdAt).toLocaleString('fr-CI', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </p>
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+
+                  {pendingDriversCount > 0 && (
+                    <div className="border-t border-surface-border bg-surface-subtle px-4 py-2.5 text-center">
+                      <Link
+                        href="/livreurs/en-attente"
+                        onClick={() => setNotifOpen(false)}
+                        className="text-xs font-bold text-brand-600 hover:underline"
+                      >
+                        Voir les {pendingDriversCount} dossier(s) livreur en attente ›
+                      </Link>
+                    </div>
+                  )}
+                </div>
               )}
-            </Link>
+            </div>
             <button
               type="button"
               aria-label="Profil administrateur"
@@ -282,7 +426,37 @@ export function AdminShell({
           })}
         </nav>
 
-        <main className="flex-1 space-y-5 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 space-y-5 p-4 sm:p-6">
+          {liveToast && (
+            <div
+              role="status"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm shadow-card"
+            >
+              <Link
+                href={liveToast.href}
+                onClick={() => setLiveToast(null)}
+                className="flex min-w-0 items-center gap-3"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+                  <UserPlus className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-extrabold text-ink-950">{liveToast.title}</p>
+                  <p className="truncate text-xs text-ink-700">{liveToast.body}</p>
+                </div>
+              </Link>
+              <button
+                type="button"
+                aria-label="Fermer la notification"
+                onClick={() => setLiveToast(null)}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
       </div>
     </AdminAuthGate>

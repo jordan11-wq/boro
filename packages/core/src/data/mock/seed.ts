@@ -1,6 +1,7 @@
 import { computeOrderPrice } from '../../domain/pricing';
 import type { OrderStatus } from '../../domain/status';
 import type {
+  AdminNotificationRecord,
   DriverRecord,
   GeoPoint,
   OrderMessageRecord,
@@ -20,6 +21,7 @@ export interface MockDatabaseState {
   savedAddresses: SavedAddressRecord[];
   walletMovements: WalletMovementRecord[];
   reports: ReportRecord[];
+  adminNotifications?: AdminNotificationRecord[];
   refusedOfferOrderIds: Record<string, string[]>;
   sessions: {
     client: string | null;

@@ -1,5 +1,6 @@
 export interface SmsResult {
   ok: boolean;
+  provider?: 'orange_ci' | 'infobip' | 'termii' | 'africastalking' | 'twilio';
   skipped?: boolean;
   sid?: string;
   reason?: string;
@@ -29,8 +30,200 @@ export function timingSafeEqualStr(a: string, b: string): boolean {
   return diff === 0;
 }
 
+export function normalizePhoneE164(raw: string): string {
+  const digits = raw.replace(/[^0-9+]/g, '');
+  if (/^\+225[0-9]{10}$/.test(digits)) return digits;
+  if (/^225[0-9]{10}$/.test(digits)) return `+${digits}`;
+  if (/^[0-9]{10}$/.test(digits)) return `+225${digits}`;
+  return digits.startsWith('+') ? digits : `+${digits}`;
+}
+
 /**
- * Envoie un SMS (code de remise 4 chiffres ou alerte critique) via Twilio REST API.
+ * Orange SMS API Côte d'Ivoire (OAuth2 client_credentials -> SMS Messaging v1).
+ */
+async function sendOrangeCiSms(toPhone: string, message: string): Promise<SmsResult> {
+  const clientId = Deno.env.get('ORANGE_SMS_CLIENT_ID')?.trim();
+  const clientSecret = Deno.env.get('ORANGE_SMS_CLIENT_SECRET')?.trim();
+  const senderAddress = Deno.env.get('ORANGE_SMS_SENDER_ADDRESS')?.trim(); // ex. tel:+2250700000000
+  const senderName = Deno.env.get('ORANGE_SMS_SENDER_NAME')?.trim() || 'Boro';
+  if (!clientId || !clientSecret || !senderAddress) {
+    return { ok: false, skipped: true, reason: 'ORANGE_CI_NOT_CONFIGURED' };
+  }
+
+  try {
+    const tokenRes = await fetch('https://api.orange.com/oauth/v3/token', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: 'grant_type=client_credentials',
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!tokenRes.ok) {
+      return { ok: false, provider: 'orange_ci', reason: `ORANGE_TOKEN_HTTP_${tokenRes.status}` };
+    }
+    const tokenJson = (await tokenRes.json()) as { access_token?: string };
+    if (!tokenJson.access_token) {
+      return { ok: false, provider: 'orange_ci', reason: 'ORANGE_TOKEN_MISSING' };
+    }
+
+    const encodedSender = encodeURIComponent(senderAddress);
+    const res = await fetch(
+      `https://api.orange.com/smsmessaging/v1/outbound/${encodedSender}/requests`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokenJson.access_token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          outboundSMSMessageRequest: {
+            address: `tel:${toPhone}`,
+            senderAddress,
+            senderName,
+            outboundSMSTextMessage: { message },
+          },
+        }),
+        signal: AbortSignal.timeout(8_000),
+      },
+    );
+    if (!res.ok) {
+      return { ok: false, provider: 'orange_ci', reason: `ORANGE_SMS_HTTP_${res.status}` };
+    }
+    const json = (await res.json()) as {
+      outboundSMSMessageRequest?: { resourceURL?: string };
+    };
+    return {
+      ok: true,
+      provider: 'orange_ci',
+      sid: json.outboundSMSMessageRequest?.resourceURL,
+    };
+  } catch {
+    return { ok: false, provider: 'orange_ci', reason: 'ORANGE_CI_NETWORK_ERROR' };
+  }
+}
+
+/**
+ * Infobip SMS API (forte délivrabilité Côte d'Ivoire / Afrique de l'Ouest).
+ */
+async function sendInfobipSms(toPhone: string, message: string): Promise<SmsResult> {
+  const baseUrl = Deno.env.get('INFOBIP_BASE_URL')?.trim().replace(/\/+$/, '');
+  const apiKey = Deno.env.get('INFOBIP_API_KEY')?.trim();
+  const sender = Deno.env.get('INFOBIP_SENDER')?.trim() || 'Boro';
+  if (!baseUrl || !apiKey) {
+    return { ok: false, skipped: true, reason: 'INFOBIP_NOT_CONFIGURED' };
+  }
+
+  try {
+    const res = await fetch(`${baseUrl}/sms/2/text/advanced`, {
+      method: 'POST',
+      headers: {
+        Authorization: `App ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        messages: [
+          {
+            from: sender,
+            destinations: [{ to: toPhone.replace(/^\+/, '') }],
+            text: message,
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!res.ok) {
+      return { ok: false, provider: 'infobip', reason: `INFOBIP_HTTP_${res.status}` };
+    }
+    const json = (await res.json()) as { messages?: Array<{ messageId?: string }> };
+    return { ok: true, provider: 'infobip', sid: json.messages?.[0]?.messageId };
+  } catch {
+    return { ok: false, provider: 'infobip', reason: 'INFOBIP_NETWORK_ERROR' };
+  }
+}
+
+/**
+ * Termii SMS API (Afrique de l'Ouest).
+ */
+async function sendTermiiSms(toPhone: string, message: string): Promise<SmsResult> {
+  const apiKey = Deno.env.get('TERMII_API_KEY')?.trim();
+  const sender = Deno.env.get('TERMII_SENDER_ID')?.trim() || 'Boro';
+  if (!apiKey) {
+    return { ok: false, skipped: true, reason: 'TERMII_NOT_CONFIGURED' };
+  }
+
+  try {
+    const res = await fetch('https://api.ng.termii.com/api/sms/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: toPhone.replace(/^\+/, ''),
+        from: sender,
+        sms: message,
+        type: 'plain',
+        channel: 'generic',
+        api_key: apiKey,
+      }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!res.ok) {
+      return { ok: false, provider: 'termii', reason: `TERMII_HTTP_${res.status}` };
+    }
+    const json = (await res.json()) as { message_id?: string };
+    return { ok: true, provider: 'termii', sid: json.message_id };
+  } catch {
+    return { ok: false, provider: 'termii', reason: 'TERMII_NETWORK_ERROR' };
+  }
+}
+
+/**
+ * Africa's Talking SMS API.
+ */
+async function sendAfricasTalkingSms(toPhone: string, message: string): Promise<SmsResult> {
+  const apiKey = Deno.env.get('AFRICASTALKING_API_KEY')?.trim();
+  const username = Deno.env.get('AFRICASTALKING_USERNAME')?.trim();
+  const sender = Deno.env.get('AFRICASTALKING_SENDER_ID')?.trim();
+  if (!apiKey || !username) {
+    return { ok: false, skipped: true, reason: 'AFRICASTALKING_NOT_CONFIGURED' };
+  }
+
+  try {
+    const params = new URLSearchParams({
+      username,
+      to: toPhone,
+      message,
+    });
+    if (sender) params.set('from', sender);
+
+    const res = await fetch('https://api.africastalking.com/version1/messaging', {
+      method: 'POST',
+      headers: {
+        apiKey,
+        Accept: 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: params.toString(),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!res.ok) {
+      return { ok: false, provider: 'africastalking', reason: `AT_HTTP_${res.status}` };
+    }
+    const json = (await res.json()) as {
+      SMSMessageData?: { Recipients?: Array<{ messageId?: string }> };
+    };
+    return {
+      ok: true,
+      provider: 'africastalking',
+      sid: json.SMSMessageData?.Recipients?.[0]?.messageId,
+    };
+  } catch {
+    return { ok: false, provider: 'africastalking', reason: 'AT_NETWORK_ERROR' };
+  }
+}
+
+/**
+ * Envoie un SMS via Twilio REST API.
  * Dégradation propre si les secrets Twilio ne sont pas encore configurés.
  */
 export async function sendTwilioSms(toPhone: string, message: string): Promise<SmsResult> {
@@ -54,13 +247,62 @@ export async function sendTwilioSms(toPhone: string, message: string): Promise<S
     });
 
     if (!res.ok) {
-      return { ok: false, reason: `TWILIO_HTTP_${res.status}` };
+      return { ok: false, provider: 'twilio', reason: `TWILIO_HTTP_${res.status}` };
     }
     const json = (await res.json()) as { sid?: string };
-    return { ok: true, sid: json.sid };
+    return { ok: true, provider: 'twilio', sid: json.sid };
   } catch {
-    return { ok: false, reason: 'TWILIO_NETWORK_ERROR' };
+    return { ok: false, provider: 'twilio', reason: 'TWILIO_NETWORK_ERROR' };
   }
+}
+
+/**
+ * Routeur SMS multi-fournisseurs Côte d'Ivoire / Afrique :
+ * essaie dans l'ordre le fournisseur explicitement choisi par `SMS_PROVIDER`
+ * (`orange_ci` | `infobip` | `termii` | `africastalking` | `twilio`), ou détecte
+ * automatiquement le premier fournisseur configuré dans les secrets Supabase.
+ */
+export async function sendSms(toPhone: string, message: string): Promise<SmsResult> {
+  const normalized = normalizePhoneE164(toPhone);
+  const preferred = (Deno.env.get('SMS_PROVIDER')?.trim().toLowerCase() ?? '') as
+    | ''
+    | 'orange_ci'
+    | 'infobip'
+    | 'termii'
+    | 'africastalking'
+    | 'twilio';
+
+  const senders: Record<
+    'orange_ci' | 'infobip' | 'termii' | 'africastalking' | 'twilio',
+    () => Promise<SmsResult>
+  > = {
+    orange_ci: () => sendOrangeCiSms(normalized, message),
+    infobip: () => sendInfobipSms(normalized, message),
+    termii: () => sendTermiiSms(normalized, message),
+    africastalking: () => sendAfricasTalkingSms(normalized, message),
+    twilio: () => sendTwilioSms(normalized, message),
+  };
+
+  if (preferred && preferred in senders) {
+    return senders[preferred]();
+  }
+
+  const order: Array<keyof typeof senders> = [
+    'orange_ci',
+    'infobip',
+    'termii',
+    'africastalking',
+    'twilio',
+  ];
+
+  let lastError: SmsResult | null = null;
+  for (const key of order) {
+    const res = await senders[key]();
+    if (res.ok) return res;
+    if (!res.skipped) lastError = res;
+  }
+
+  return lastError ?? { ok: false, skipped: true, reason: 'SMS_NOT_CONFIGURED' };
 }
 
 function base64UrlEncode(input: Uint8Array | string): string {

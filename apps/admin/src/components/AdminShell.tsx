@@ -140,8 +140,12 @@ export function AdminShell({
   const signOutMutation = useMutation({
     mutationFn: () => data.auth.signOut('admin'),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['admin-session'] });
-      router.push('/login');
+      queryClient.clear();
+      if (typeof window !== 'undefined') {
+        window.location.assign('/login');
+      } else {
+        router.push('/login');
+      }
     },
   });
 

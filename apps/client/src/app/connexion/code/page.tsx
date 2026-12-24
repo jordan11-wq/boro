@@ -5,7 +5,7 @@ import { BigButton, Countdown, Logo, OtpInput } from '@boro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { useClientData } from '@/providers/ClientProviders';
 
@@ -26,6 +26,7 @@ function ClientOtpContent() {
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [error, setError] = useState<string | null>(null);
   const [resendInfo, setResendInfo] = useState<string | null>(null);
+  const lastAutoSubmittedCodeRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (secondsLeft <= 0) return;
@@ -47,11 +48,11 @@ function ClientOtpContent() {
   });
 
   const verifyMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (overrideCode?: string) => {
       if (!phone) {
         throw new Error('Numéro de téléphone manquant. Veuillez recommencer.');
       }
-      const session = await data.auth.verifyOtp(phone, code, 'client');
+      const session = await data.auth.verifyOtp(phone, (overrideCode ?? code).trim(), 'client');
       if (signupName.trim().length >= 2) {
         await data.auth.updateProfile(session.user.id, {
           fullName: signupName.trim(),
@@ -62,7 +63,8 @@ function ClientOtpContent() {
       }
       return session;
     },
-    onSuccess: () => {
+    onSuccess: (session) => {
+      queryClient.setQueryData(['client-session'], session);
       void queryClient.invalidateQueries({ queryKey: ['client-session'] });
       router.push(nextPath);
     },
@@ -71,6 +73,19 @@ function ClientOtpContent() {
     },
   });
 
+  const handleCodeChange = (nextCode: string) => {
+    setCode(nextCode);
+    setError(null);
+    if (
+      nextCode.length === 6 &&
+      nextCode !== lastAutoSubmittedCodeRef.current &&
+      !verifyMutation.isPending
+    ) {
+      lastAutoSubmittedCodeRef.current = nextCode;
+      verifyMutation.mutate(nextCode);
+    }
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -78,7 +93,8 @@ function ClientOtpContent() {
       setError('Veuillez saisir les 6 chiffres du code reçu par SMS.');
       return;
     }
-    verifyMutation.mutate();
+    lastAutoSubmittedCodeRef.current = code.trim();
+    verifyMutation.mutate(code.trim());
   };
 
   return (
@@ -104,7 +120,7 @@ function ClientOtpContent() {
             length={6}
             label="Code SMS à 6 chiffres"
             value={code}
-            onChange={setCode}
+            onChange={handleCodeChange}
             error={error ?? undefined}
           />
 

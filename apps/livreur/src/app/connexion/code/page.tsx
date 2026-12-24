@@ -5,7 +5,7 @@ import { BigButton, Card, Countdown, Logo, MapView, OtpInput } from '@boro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { useDriverData } from '@/providers/DriverProviders';
 import { useDriverStore } from '@/stores/useDriverStore';
@@ -22,6 +22,7 @@ function DriverOtpContent() {
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [error, setError] = useState<string | null>(null);
   const [resendInfo, setResendInfo] = useState<string | null>(null);
+  const lastAutoSubmittedCodeRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (secondsLeft <= 0) return;
@@ -41,14 +42,15 @@ function DriverOtpContent() {
   });
 
   const verifyMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (overrideCode?: string) => {
       if (!phone) {
         throw new Error('Numéro de téléphone manquant. Veuillez recommencer.');
       }
-      return data.auth.verifyOtp(phone, code, 'livreur');
+      return data.auth.verifyOtp(phone, (overrideCode ?? code).trim(), 'livreur');
     },
     onSuccess: (session) => {
       setActiveDriverId(session.user.id);
+      queryClient.setQueryData(['driver-session'], session);
       void queryClient.invalidateQueries({ queryKey: ['driver-session'] });
       router.push('/');
     },
@@ -57,6 +59,19 @@ function DriverOtpContent() {
     },
   });
 
+  const handleCodeChange = (nextCode: string) => {
+    setCode(nextCode);
+    setError(null);
+    if (
+      nextCode.length === 6 &&
+      nextCode !== lastAutoSubmittedCodeRef.current &&
+      !verifyMutation.isPending
+    ) {
+      lastAutoSubmittedCodeRef.current = nextCode;
+      verifyMutation.mutate(nextCode);
+    }
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -64,7 +79,8 @@ function DriverOtpContent() {
       setError('Veuillez saisir les 6 chiffres du code reçu par SMS.');
       return;
     }
-    verifyMutation.mutate();
+    lastAutoSubmittedCodeRef.current = code.trim();
+    verifyMutation.mutate(code.trim());
   };
 
   return (
@@ -93,7 +109,7 @@ function DriverOtpContent() {
                 length={6}
                 label="Code SMS à 6 chiffres"
                 value={code}
-                onChange={setCode}
+                onChange={handleCodeChange}
                 error={error ?? undefined}
               />
               <div className="flex items-center justify-between rounded-2xl bg-surface-muted px-4 py-3">

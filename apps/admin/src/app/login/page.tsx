@@ -1,26 +1,40 @@
 'use client';
 
+import { sanitizeInternalRedirect } from '@boro/core';
 import { BigButton, Card, Logo, OtpInput, PhoneInput } from '@boro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useRef, useState, type FormEvent } from 'react';
 
 import { useAdminData } from '@/providers/AdminProviders';
 
-export default function AdminLoginPage() {
+function AdminLoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const data = useAdminData();
   const queryClient = useQueryClient();
+
+  const nextPath = sanitizeInternalRedirect(searchParams.get('next'), '/');
+  const queryErr = searchParams.get('err');
+  const initialQueryError =
+    queryErr === 'forbidden'
+      ? 'Ce numéro n’a pas les droits administrateur Bôrô.'
+      : queryErr === 'config'
+        ? 'Configuration Supabase incomplète sur cet environnement.'
+        : null;
 
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialQueryError);
+  const lastAutoSubmittedCodeRef = useRef<string | null>(null);
 
   const sendOtpMutation = useMutation({
     mutationFn: () => data.auth.sendOtp(phone),
     onSuccess: () => {
       setOtpSent(true);
+      setCode('');
+      lastAutoSubmittedCodeRef.current = null;
       setError(null);
     },
     onError: (err) => {
@@ -29,15 +43,35 @@ export default function AdminLoginPage() {
   });
 
   const loginMutation = useMutation({
-    mutationFn: () => data.auth.verifyOtp(phone, code, 'admin'),
-    onSuccess: () => {
+    mutationFn: (overrideCode?: string) =>
+      data.auth.verifyOtp(phone, (overrideCode ?? code).trim(), 'admin'),
+    onSuccess: (session) => {
+      queryClient.setQueryData(['admin-session'], session);
       void queryClient.invalidateQueries({ queryKey: ['admin-session'] });
-      router.push('/');
+      if (typeof window !== 'undefined') {
+        window.location.assign(nextPath);
+      } else {
+        router.replace(nextPath);
+      }
     },
     onError: (err) => {
       setError(err instanceof Error ? err.message : 'Identifiants ou accès non autorisés.');
     },
   });
+
+  const handleCodeChange = (nextCode: string) => {
+    setCode(nextCode);
+    setError(null);
+    if (
+      otpSent &&
+      nextCode.length === 6 &&
+      nextCode !== lastAutoSubmittedCodeRef.current &&
+      !loginMutation.isPending
+    ) {
+      lastAutoSubmittedCodeRef.current = nextCode;
+      loginMutation.mutate(nextCode);
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -46,7 +80,12 @@ export default function AdminLoginPage() {
       sendOtpMutation.mutate();
       return;
     }
-    loginMutation.mutate();
+    if (code.trim().length !== 6) {
+      setError('Veuillez saisir les 6 chiffres du code SMS.');
+      return;
+    }
+    lastAutoSubmittedCodeRef.current = code.trim();
+    loginMutation.mutate(code.trim());
   };
 
   return (
@@ -68,13 +107,37 @@ export default function AdminLoginPage() {
             placeholder="07 00 11 22 33"
           />
           {otpSent && (
-            <OtpInput
-              length={6}
-              label="Code SMS à 6 chiffres"
-              value={code}
-              onChange={setCode}
-              error={error ?? undefined}
-            />
+            <div className="space-y-2">
+              <OtpInput
+                length={6}
+                label="Code SMS à 6 chiffres"
+                value={code}
+                onChange={handleCodeChange}
+                error={error ?? undefined}
+              />
+              <div className="flex items-center justify-between text-xs text-ink-500">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpSent(false);
+                    setCode('');
+                    lastAutoSubmittedCodeRef.current = null;
+                    setError(null);
+                  }}
+                  className="font-semibold text-ink-600 hover:text-ink-950 hover:underline"
+                >
+                  Modifier le numéro
+                </button>
+                <button
+                  type="button"
+                  disabled={sendOtpMutation.isPending}
+                  onClick={() => sendOtpMutation.mutate()}
+                  className="font-bold text-brand-600 hover:underline disabled:opacity-50"
+                >
+                  {sendOtpMutation.isPending ? 'Envoi…' : 'Renvoyer le code'}
+                </button>
+              </div>
+            </div>
           )}
           {!otpSent && error && (
             <p
@@ -94,5 +157,13 @@ export default function AdminLoginPage() {
         </form>
       </Card>
     </main>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-sm text-ink-500">Chargement…</div>}>
+      <AdminLoginContent />
+    </Suspense>
   );
 }

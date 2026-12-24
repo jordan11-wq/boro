@@ -3,8 +3,12 @@
 import {
   createBoroDataClient,
   resolveDataSourceMode,
+  resolveSupabaseCredentials,
   type BoroDataClient,
+  type Database,
+  type SupabaseDataClientOptions,
 } from '@boro/core/data';
+import { createBrowserClient } from '@supabase/ssr';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
@@ -27,6 +31,16 @@ export function AdminProviders({ children }: { children: ReactNode }) {
   const dataClient = useMemo(() => {
     const mode = resolveDataSourceMode(process.env.NEXT_PUBLIC_DATA_SOURCE);
     const isTestEnv = typeof process !== 'undefined' && process.env.NODE_ENV === 'test';
+    if (mode === 'supabase') {
+      const creds = resolveSupabaseCredentials();
+      if (creds) {
+        // Utiliser @supabase/ssr afin de synchroniser la session dans les cookies lus par src/middleware.ts
+        const ssrClient = createBrowserClient<Database>(creds.url, creds.anonKey);
+        return createBoroDataClient('supabase', undefined, {
+          client: ssrClient as unknown as SupabaseDataClientOptions['client'],
+        });
+      }
+    }
     return createBoroDataClient(mode, {
       latencyRangeMs: isTestEnv ? [0, 0] : [180, 380],
     });

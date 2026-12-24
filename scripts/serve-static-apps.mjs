@@ -1,20 +1,20 @@
 #!/usr/bin/env node
 /**
- * Lance les 3 exports statiques Bôrô (Client 3001, Livreur 3002, Site 3004)
- * en mode production statique avec cleanUrls et compression gzip.
+ * Lance les 3 exports statiques Nomax (Client 3001, Livreur 3002, Site 3004)
+ * en mode production statique avec cleanUrls et compression Brotli / Gzip.
  */
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import process from 'node:process';
-import { createGzip } from 'node:zlib';
+import { constants as zlibConstants, createBrotliCompress, createGzip } from 'node:zlib';
 
 const ROOT = process.cwd();
 
 const APPS = [
-  { name: 'Bôrô Client', outDir: resolve(ROOT, 'apps/client/out'), port: 3001 },
-  { name: 'Bôrô Livreur', outDir: resolve(ROOT, 'apps/livreur/out'), port: 3002 },
-  { name: 'Bôrô Site (Landing)', outDir: resolve(ROOT, 'apps/site/out'), port: 3004 },
+  { name: 'Nomax Client', outDir: resolve(ROOT, 'apps/client/out'), port: 3001 },
+  { name: 'Nomax Livreur', outDir: resolve(ROOT, 'apps/livreur/out'), port: 3002 },
+  { name: 'Nomax Site (Landing)', outDir: resolve(ROOT, 'apps/site/out'), port: 3004 },
 ];
 
 const MIME_TYPES = {
@@ -71,26 +71,43 @@ for (const app of APPS) {
     const ext = extname(filePath);
     const mime = MIME_TYPES[ext] ?? 'application/octet-stream';
     const isImmutable = url.pathname.startsWith('/_next/static/');
+    const isMediaAsset = url.pathname.startsWith('/vehicles/');
     const acceptEncoding = String(req.headers['accept-encoding'] ?? '');
-    const useGzip = COMPRESSIBLE.has(ext) && acceptEncoding.includes('gzip');
+    const canCompress = COMPRESSIBLE.has(ext);
+    const useBrotli = canCompress && acceptEncoding.includes('br');
+    const useGzip = !useBrotli && canCompress && acceptEncoding.includes('gzip');
 
     res.writeHead(matched ? 200 : 404, {
       'Content-Type': mime,
       'Cache-Control': isImmutable
         ? 'public, max-age=31536000, immutable'
-        : 'no-cache, must-revalidate',
-      ...(useGzip ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
+        : isMediaAsset
+          ? 'public, max-age=604800'
+          : 'no-cache, must-revalidate',
+      ...(useBrotli
+        ? { 'Content-Encoding': 'br', Vary: 'Accept-Encoding' }
+        : useGzip
+          ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' }
+          : {}),
     });
 
     const stream = createReadStream(filePath);
-    if (useGzip) {
+    if (useBrotli) {
+      stream
+        .pipe(
+          createBrotliCompress({
+            params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 5 },
+          }),
+        )
+        .pipe(res);
+    } else if (useGzip) {
       stream.pipe(createGzip({ level: 6 })).pipe(res);
     } else {
       stream.pipe(res);
     }
   });
 
-  server.listen(app.port, '127.0.0.1', () => {
-    console.log(`✅ ${app.name} prêt sur http://localhost:${app.port}`);
+  server.listen(app.port, '0.0.0.0', () => {
+    console.log(`✅ ${app.name} (compressé br/gzip) prêt sur http://localhost:${app.port}`);
   });
 }

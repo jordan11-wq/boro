@@ -58,7 +58,7 @@ export interface AdminShellProps {
 }
 
 /**
- * Gabarit Centre de pilotage Bôrô Admin :
+ * Gabarit Centre de pilotage Nomax Admin :
  * sidebar blanche épurée (actif orange doux), top bar Sync temps réel + UTC+0 Abidjan.
  */
 export function AdminShell({
@@ -149,10 +149,10 @@ export function AdminShell({
     },
   });
 
-  const adminName = session?.user.fullName?.trim() || 'Administrateur Bôrô';
+  const adminName = session?.user.fullName?.trim() || 'Administrateur Nomax';
   const adminRoleLabel =
     (session?.user.staffPermission && PERMISSION_LABELS[session.user.staffPermission]) ||
-    'Équipe Bôrô';
+    'Équipe Nomax';
   const adminInitials =
     adminName
       .split(/\s+/)

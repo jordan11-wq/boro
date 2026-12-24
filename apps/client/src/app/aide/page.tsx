@@ -31,13 +31,13 @@ export default function ClientHelpPage() {
         <Card padding="lg" className="space-y-3 h-fit">
           <h2 className="text-lg font-extrabold text-ink-950">Une question sur votre colis ?</h2>
           <p className="text-sm text-ink-500">
-            Contactez directement un agent Bôrô sur WhatsApp ou par téléphone.
+            Contactez directement un agent Nomax sur WhatsApp ou par téléphone.
           </p>
           <BigButton variant="primary" leftIcon={<MessageCircle className="h-5 w-5" />}>
             Écrire sur WhatsApp support
           </BigButton>
           <BigButton variant="secondary" leftIcon={<Phone className="h-5 w-5" />}>
-            Appeler le support Bôrô
+            Appeler le support Nomax
           </BigButton>
         </Card>
 

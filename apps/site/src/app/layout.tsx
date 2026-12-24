@@ -14,7 +14,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Bôrô – Livraison de colis à la demande à Abidjan',
+  title: 'Nomax – Livraison de colis à la demande à Abidjan',
   description:
     'Expédiez vos colis à Abidjan en moto, tricycle, voiture ou bâchée. Prix fixe affiché avant validation, suivi GPS en direct et encaissement à la livraison pour les vendeurs en ligne.',
 };

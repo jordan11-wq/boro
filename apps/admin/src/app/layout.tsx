@@ -11,9 +11,9 @@ import { AdminProviders } from '@/providers/AdminProviders';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Bôrô Admin – Centre de pilotage Abidjan',
+  title: 'Nomax Admin – Centre de pilotage Abidjan',
   description:
-    'Pilotage temps réel des livraisons, validation des livreurs, dispatch et finances Bôrô.',
+    'Pilotage temps réel des livraisons, validation des livreurs, dispatch et finances Nomax.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

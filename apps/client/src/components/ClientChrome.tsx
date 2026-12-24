@@ -66,7 +66,7 @@ export interface ClientWebShellProps {
 }
 
 /**
- * Gabarit Web-first Bôrô Client inspiré de Lalamove :
+ * Gabarit Web-first Nomax Client inspiré de Lalamove :
  * - Barre supérieure blanche nette avec onglets soulignés orange, icônes Paramètres/Aide et compte
  * - Tiroir latéral mobile épuré (icônes orange + zone Abidjan)
  */

@@ -17,7 +17,7 @@ export function useAdminSession() {
 }
 
 /**
- * Garde d'accès fail-closed du back-office Bôrô (complète src/middleware.ts).
+ * Garde d'accès fail-closed du back-office Nomax (complète src/middleware.ts).
  * Refuse tout affichage tant que la session administrateur n'est pas confirmée.
  */
 export function AdminAuthGate({
@@ -51,7 +51,7 @@ export function AdminAuthGate({
         <div className="flex justify-center">
           <Logo size="md" subtitle="Admin" />
         </div>
-        <h1 className="text-xl font-extrabold text-ink-950">Accès réservé à l&apos;équipe Bôrô</h1>
+        <h1 className="text-xl font-extrabold text-ink-950">Accès réservé à l&apos;équipe Nomax</h1>
         <p className="text-sm text-ink-500">
           Connectez-vous avec un compte administrateur autorisé pour accéder au centre de pilotage.
         </p>

@@ -27,10 +27,10 @@ const WORDMARK_CLASSES: Record<LogoSize, string> = {
 };
 
 /**
- * Logo officiel Bôrô — moto de livraison réaliste en vectoriel 2D plat (zéro 3D) :
+ * Logo officiel Nomax — moto de livraison réaliste en vectoriel 2D plat (zéro 3D) :
  * - Vraie moto de livraison (phare, guidon, réservoir, moteur, pot, vraies roues)
  * - Livreur avec casque intégral + top-case colis orange à l'arrière + filets de vitesse
- * - Typographie italique grasse « BÔRÔ »
+ * - Typographie italique grasse « NOMAX »
  */
 export function Logo({
   size = 'md',
@@ -58,7 +58,7 @@ export function Logo({
         stacked ? 'flex-col items-center gap-1.5 text-center' : 'items-center gap-2.5',
         className,
       )}
-      aria-label={subtitle ? `Bôrô ${subtitle}` : 'Bôrô'}
+      aria-label={subtitle ? `Nomax ${subtitle}` : 'Nomax'}
       {...rest}
     >
       <svg
@@ -266,7 +266,7 @@ export function Logo({
               WORDMARK_CLASSES[size],
             )}
           >
-            Bôrô
+            Nomax
           </span>
           {subtitle && (
             <span

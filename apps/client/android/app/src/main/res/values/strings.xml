@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Bôrô</string>
-    <string name="title_activity_main">Bôrô</string>
+    <string name="app_name">Nomax</string>
+    <string name="title_activity_main">Nomax</string>
     <string name="package_name">ci.boro.client</string>
     <string name="custom_url_scheme">ci.boro.client</string>
 </resources>

@@ -1,5 +1,5 @@
 /**
- * Types TypeScript stricts du schéma Supabase Bôrô (migrations 0001 à 0016).
+ * Types TypeScript stricts du schéma Supabase Nomax (migrations 0001 à 0016).
  * Format aligné sur `supabase gen types typescript --local` et vérifié par `test/parity.test.ts`.
  */
 export type Json =

@@ -1,5 +1,5 @@
 /**
- * Définition unique des statuts de course Bôrô et de leur machine d'états.
+ * Définition unique des statuts de course Nomax et de leur machine d'états.
  * Doit rester strictement identique à l'énumération SQL `order_status` dans backend/.
  */
 export const ORDER_STATUSES = [

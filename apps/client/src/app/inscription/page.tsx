@@ -95,7 +95,7 @@ function ClientRegisterContent() {
       {/* Carte d'inscription centrale épurée (style Lalamove) */}
       <div className="relative z-10 w-full max-w-[460px] rounded-2xl border border-[#EAE6E0] bg-white p-6 shadow-[0_14px_45px_rgba(14,14,16,0.06)] sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <Link href="/" aria-label="Retour à l'accueil Bôrô">
+          <Link href="/" aria-label="Retour à l'accueil Nomax">
             <Logo size="md" stacked subtitle="Livraison" />
           </Link>
           <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-ink-950">
@@ -217,7 +217,7 @@ function ClientRegisterContent() {
               className="mt-0.5 h-4 w-4 rounded border-ink-200 accent-brand-500"
             />
             <span>
-              Je souhaite recevoir les offres et promotions Bôrô par SMS / WhatsApp (facultatif).
+              Je souhaite recevoir les offres et promotions Nomax par SMS / WhatsApp (facultatif).
             </span>
           </label>
 
@@ -257,7 +257,7 @@ function ClientRegisterContent() {
           ← Retour à l&apos;accueil
         </Link>
         <span>·</span>
-        <span>Bôrô Abidjan · +225</span>
+        <span>Nomax Abidjan · +225</span>
       </div>
     </div>
   );

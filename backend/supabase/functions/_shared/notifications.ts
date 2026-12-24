@@ -45,7 +45,7 @@ async function sendOrangeCiSms(toPhone: string, message: string): Promise<SmsRes
   const clientId = Deno.env.get('ORANGE_SMS_CLIENT_ID')?.trim();
   const clientSecret = Deno.env.get('ORANGE_SMS_CLIENT_SECRET')?.trim();
   const senderAddress = Deno.env.get('ORANGE_SMS_SENDER_ADDRESS')?.trim(); // ex. tel:+2250700000000
-  const senderName = Deno.env.get('ORANGE_SMS_SENDER_NAME')?.trim() || 'Boro';
+  const senderName = Deno.env.get('ORANGE_SMS_SENDER_NAME')?.trim() || 'Nomax';
   if (!clientId || !clientSecret || !senderAddress) {
     return { ok: false, skipped: true, reason: 'ORANGE_CI_NOT_CONFIGURED' };
   }
@@ -150,7 +150,7 @@ async function sendInfobipSms(toPhone: string, message: string): Promise<SmsResu
  */
 async function sendTermiiSms(toPhone: string, message: string): Promise<SmsResult> {
   const apiKey = Deno.env.get('TERMII_API_KEY')?.trim();
-  const sender = Deno.env.get('TERMII_SENDER_ID')?.trim() || 'Boro';
+  const sender = Deno.env.get('TERMII_SENDER_ID')?.trim() || 'Nomax';
   if (!apiKey) {
     return { ok: false, skipped: true, reason: 'TERMII_NOT_CONFIGURED' };
   }

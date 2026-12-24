@@ -130,7 +130,7 @@ export function OrderChatDrawer({
         {/* Bandeau confidentialité */}
         <div className="flex items-center gap-2 border-b border-[#F0ECE6] bg-[#FAF8F5] px-4 py-2 text-[11px] font-medium text-ink-500">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-status-success-fg" />
-          <span>Messagerie chiffrée Bôrô · Ne partagez le code 4 chiffres qu&apos;à la remise.</span>
+          <span>Messagerie chiffrée Nomax · Ne partagez le code 4 chiffres qu&apos;à la remise.</span>
         </div>
 
         {/* Fil des messages */}

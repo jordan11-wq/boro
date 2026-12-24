@@ -643,7 +643,7 @@ export function createInitialMockDatabase(): MockDatabaseState {
         id: 'MSG-240801-1',
         orderId: 'BR-240801',
         senderRole: 'system',
-        senderName: 'Bôrô',
+        senderName: 'Nomax',
         text: 'Kouassi Konan (4821 CI 01) a accepté votre course.',
         createdAt: new Date(DAY_REF.getTime() - 25 * 60_000).toISOString(),
       },

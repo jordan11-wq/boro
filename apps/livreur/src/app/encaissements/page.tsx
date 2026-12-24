@@ -48,7 +48,7 @@ export default function DriverCodPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card variant="elevated" padding="lg" className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-ink-500">Argent dû à Bôrô</span>
+            <span className="text-sm font-semibold text-ink-500">Argent dû à Nomax</span>
             <StatusBadge
               label={codDebt > 0 ? "À reverser aujourd'hui" : 'Solde à jour'}
               tone={codDebt > 0 ? 'warning' : 'success'}

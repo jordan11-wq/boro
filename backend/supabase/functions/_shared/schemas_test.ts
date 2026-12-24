@@ -147,7 +147,7 @@ Deno.test('schémas Edge Functions (offres, transitions, upload, paiements, retr
     notifyBodySchema.safeParse({
       channel: 'sms',
       toPhone: '+2250701020304',
-      message: 'Code de remise Bôrô : 4829',
+      message: 'Code de remise Nomax : 4829',
     }).success,
     true,
   );

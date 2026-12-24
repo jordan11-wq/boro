@@ -24,7 +24,7 @@ const VARIANT_CLASSES: Record<BigButtonVariant, string> = {
 };
 
 /**
- * Bouton mobile-first principal Bôrô : hauteur minimale 56 px, texte >= 16 px,
+ * Bouton mobile-first principal Nomax : hauteur minimale 56 px, texte >= 16 px,
  * silhouette pilule fidèle aux CTA des maquettes.
  */
 export const BigButton = forwardRef<HTMLButtonElement, BigButtonProps>(function BigButton(

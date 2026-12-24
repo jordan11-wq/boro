@@ -18,7 +18,7 @@ function AdminLoginContent() {
   const queryErr = searchParams.get('err');
   const initialQueryError =
     queryErr === 'forbidden'
-      ? 'Ce numéro n’a pas les droits administrateur Bôrô.'
+      ? 'Ce numéro n’a pas les droits administrateur Nomax.'
       : queryErr === 'config'
         ? 'Configuration Supabase incomplète sur cet environnement.'
         : null;
@@ -95,7 +95,7 @@ function AdminLoginContent() {
           <Logo size="md" subtitle="Admin" />
           <h1 className="pt-2 text-2xl font-extrabold text-ink-950">Connexion Back-office</h1>
           <p className="text-sm text-ink-500">
-            Accès strictement réservé à l&apos;équipe Bôrô (Super-admin, Dispatch, Support,
+            Accès strictement réservé à l&apos;équipe Nomax (Super-admin, Dispatch, Support,
             Comptable).
           </p>
         </div>

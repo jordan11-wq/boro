@@ -256,7 +256,7 @@ export default function GoogleMapCanvas({
         )}
 
         {!pinPickerMode && showDriver && computedDriverPoint && mode === 'route' && (
-          <Marker position={computedDriverPoint} title="Livreur Bôrô en route" label="🛵" />
+          <Marker position={computedDriverPoint} title="Livreur Nomax en route" label="🛵" />
         )}
 
         {!pinPickerMode &&

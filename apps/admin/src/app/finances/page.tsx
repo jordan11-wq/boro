@@ -53,7 +53,7 @@ export default function AdminFinancesPage() {
       icon: <Wallet className="h-5 w-5" />,
     },
     {
-      label: 'Commissions Bôrô',
+      label: 'Commissions Nomax',
       value: formatFcfa(totalCommissions),
       delta: '18 %',
       deltaPositive: true,

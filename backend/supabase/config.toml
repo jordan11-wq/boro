@@ -1,4 +1,4 @@
-# Configuration Supabase locale pour Bôrô (Abidjan, Côte d'Ivoire)
+# Configuration Supabase locale pour Nomax (Abidjan, Côte d'Ivoire)
 # Documentation : https://supabase.com/docs/guides/cli/config
 
 project_id = "boro"
@@ -55,7 +55,7 @@ enable_confirmations = false
 [auth.sms]
 enable_signup = true
 enable_confirmations = true
-template = "Bôrô : votre code de vérification est {{ .Code }}"
+template = "Nomax : votre code de vérification est {{ .Code }}"
 max_frequency = "60s"
 
 [functions.quote]

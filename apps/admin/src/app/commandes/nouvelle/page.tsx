@@ -267,7 +267,7 @@ export default function AdminNewOrderPage() {
               <PriceTag amountFcfa={quote.totalFcfa} size="lg" accent />
             </div>
             <div className="flex justify-between text-xs text-ink-500">
-              <span>Commission Bôrô ({quote.commissionPct} %)</span>
+              <span>Commission Nomax ({quote.commissionPct} %)</span>
               <span className="font-semibold tabular-nums">{formatFcfa(quote.commissionFcfa)}</span>
             </div>
             <div className="flex justify-between text-xs text-ink-500">

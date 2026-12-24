@@ -113,7 +113,7 @@ export default function DriverAndroidSpikePage() {
     setRingtoneNotice(null);
     const res = await triggerFullScreenOfferAlert({
       offerId: 'OFF-SPIKE-01',
-      title: 'Nouvelle course Bôrô · +1 681 FCFA net',
+      title: 'Nouvelle course Nomax · +1 681 FCFA net',
       body: 'Marcory Zone 4 → Cocody Angré · 10 km · 20 s pour accepter',
       delaySeconds: 5,
     });

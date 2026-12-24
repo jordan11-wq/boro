@@ -204,7 +204,7 @@ function LiveOrderContent() {
     .join('');
 
   const shareText = encodeURIComponent(
-    `Suivez votre colis Bôrô #${order.publicRef} (${order.pickup.commune} → ${order.dropoff.commune}). Code de remise : ${order.deliveryCode}. Lien : /suivi?t=${order.trackingToken}`,
+    `Suivez votre colis Nomax #${order.publicRef} (${order.pickup.commune} → ${order.dropoff.commune}). Code de remise : ${order.deliveryCode}. Lien : /suivi?t=${order.trackingToken}`,
   );
 
   return (

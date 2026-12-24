@@ -22,7 +22,7 @@ export default function DriverHelpPage() {
               Ne manquez aucune sonnerie (Tecno, Infinix, Xiaomi)
             </h2>
             <p className="text-sm leading-relaxed text-ink-500">
-              Désactivez l&apos;économie de batterie pour <strong>Bôrô Livreur</strong> et autorisez
+              Désactivez l&apos;économie de batterie pour <strong>Nomax Livreur</strong> et autorisez
               le démarrage en arrière-plan pour continuer à recevoir les courses même écran
               verrouillé.
             </p>

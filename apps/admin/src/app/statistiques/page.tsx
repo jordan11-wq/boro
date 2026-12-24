@@ -158,7 +158,7 @@ export default function AdminStatsPage() {
         </Card>
 
         <Card padding="lg" className="space-y-4">
-          <h2 className="text-base font-extrabold text-ink-950">Commissions nettes Bôrô (18 %)</h2>
+          <h2 className="text-base font-extrabold text-ink-950">Commissions nettes Nomax (18 %)</h2>
           <WeeklyBarChart data={stats.commissionSeries} />
         </Card>
       </div>

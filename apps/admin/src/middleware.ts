@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 const PUBLIC_PATHS = ['/login'];
 
 /**
- * Middleware SSR du back-office Bôrô Admin (refus par défaut) :
+ * Middleware SSR du back-office Nomax Admin (refus par défaut) :
  * - Liste blanche stricte (/login uniquement)
  * - Vérifie la session distante via supabase.auth.getUser() (cookies httpOnly)
  * - Vérifie role === 'admin' dans public.profiles avant de servir toute route admin

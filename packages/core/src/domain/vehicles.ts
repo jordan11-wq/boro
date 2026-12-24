@@ -1,5 +1,5 @@
 /**
- * Définition unique des types de véhicules Bôrô et de leurs capacités.
+ * Définition unique des types de véhicules Nomax et de leurs capacités.
  */
 export const VEHICLE_TYPES = ['moto', 'tricycle', 'voiture', 'bachee', 'camion'] as const;
 export type VehicleType = (typeof VEHICLE_TYPES)[number];

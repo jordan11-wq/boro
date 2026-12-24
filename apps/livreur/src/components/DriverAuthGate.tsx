@@ -53,7 +53,7 @@ export function DriverAuthGate({
         <div className="space-y-1.5">
           <h1 className="text-xl font-extrabold text-ink-950">Connexion livreur requise</h1>
           <p className="text-sm text-ink-500">
-            Connectez-vous avec votre numéro +225 pour accéder au cockpit Bôrô Livreur.
+            Connectez-vous avec votre numéro +225 pour accéder au cockpit Nomax Livreur.
           </p>
         </div>
         <div className="space-y-2.5">
@@ -61,7 +61,7 @@ export function DriverAuthGate({
             <BigButton variant="primary">Se connecter (+225)</BigButton>
           </Link>
           <Link href="/inscription?etape=1" className="block">
-            <BigButton variant="outline">Devenir livreur Bôrô</BigButton>
+            <BigButton variant="outline">Devenir livreur Nomax</BigButton>
           </Link>
         </div>
       </Card>

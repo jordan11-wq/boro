@@ -55,7 +55,7 @@ const FEATURED_VEHICLES: readonly FixedPriceVehicleType[] = [
 ];
 
 /**
- * Espace de commande client Bôrô inspiré directement de Lalamove :
+ * Espace de commande client Nomax inspiré directement de Lalamove :
  * - Panneau gauche : Itinéraire multi-arrêts (max. 5), Type de véhicule + panneau Détails & dimensions,
  *   Heure de ramassage (Maintenant / Plus tard), Services supplémentaires, Pied fixe avec prix immédiat
  * - Panneau droit : Grande carte interactive d'Abidjan avec badge de zone « Abidjan »
@@ -384,7 +384,7 @@ export function BookingWorkspace() {
                           : 'boro-card-lift flex flex-col items-center rounded-2xl border border-[#EAE6E0] bg-white p-3 text-center hover:border-ink-200 hover:bg-[#FAF8F5]'
                       }
                     >
-                      <VehicleIllustration type={type} className="h-11 w-14" />
+                      <VehicleIllustration type={type} className="h-14 w-20" />
                       <span className="mt-2 text-xs font-extrabold text-ink-950">{meta.label}</span>
                       <span className="mt-0.5 font-mono text-xs font-bold text-brand-600 tabular-nums">
                         {formatFcfa(preview.totalFcfa)}
@@ -696,7 +696,7 @@ export function BookingWorkspace() {
                     }
                   >
                     <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-xl bg-[#FAF8F5] p-1.5">
-                      <VehicleIllustration type={type} className="h-11 w-14" />
+                      <VehicleIllustration type={type} className="h-14 w-20" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">

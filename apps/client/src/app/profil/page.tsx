@@ -70,7 +70,7 @@ function ClientProfileContent() {
     <ClientWebShell
       active="profil"
       pageTitle="Mon profil"
-      pageSubtitle="Vos informations, adresses et préférences Bôrô"
+      pageSubtitle="Vos informations, adresses et préférences Nomax"
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
         <Card padding="lg" className="space-y-4">

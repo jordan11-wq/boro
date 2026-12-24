@@ -61,7 +61,7 @@ export default function DriverLoginPage() {
           </Card>
 
           <p className="text-center text-sm text-ink-400">
-            Pas encore livreur Bôrô ?{' '}
+            Pas encore livreur Nomax ?{' '}
             <Link href="/inscription?etape=1" className="font-bold text-brand-400 hover:underline">
               Déposer mon dossier (7 étapes)
             </Link>
@@ -69,7 +69,7 @@ export default function DriverLoginPage() {
         </div>
 
         <p className="text-xs text-ink-500">
-          Bôrô Livreur · Paiement quotidien Wave &amp; Orange Money
+          Nomax Livreur · Paiement quotidien Wave &amp; Orange Money
         </p>
       </section>
 

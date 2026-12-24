@@ -52,7 +52,7 @@ describe('apps/livreur Web-first cockpit & authenticated flow', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getAllByLabelText('Bôrô Livreur').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByLabelText('Nomax Livreur').length).toBeGreaterThanOrEqual(1);
     });
     expect(screen.getByText('Revenus hebdomadaires')).toBeInTheDocument();
 

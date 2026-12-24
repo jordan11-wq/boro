@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     const admin = createAdminClient();
 
     let amountFcfa = requestedAmount ?? 0;
-    let description = 'Recharge portefeuille Bôrô';
+    let description = 'Recharge portefeuille Nomax';
 
     if (purpose === 'order_payment' && orderId) {
       const { data: order } = await admin
@@ -82,9 +82,9 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: 'Paiement impossible sur une commande clôturée.' }, 400, req);
       }
       amountFcfa = Number(order.price_fcfa);
-      description = `Livraison Bôrô #${order.public_ref}`;
+      description = `Livraison Nomax #${order.public_ref}`;
     } else if (purpose === 'cod_settlement') {
-      description = 'Reversement encaissement COD Bôrô';
+      description = 'Reversement encaissement COD Nomax';
     }
 
     if (amountFcfa < 100 || amountFcfa > 500_000) {
@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
         lang: 'fr',
         notify_url: notifyUrl,
         return_url: safeReturnUrl,
-        customer_name: profile?.full_name || 'Client Bôrô',
+        customer_name: profile?.full_name || 'Client Nomax',
         customer_phone_number: profile?.phone || '+2250700000000',
         metadata: JSON.stringify({ paymentId: payment.id, purpose }),
       }),

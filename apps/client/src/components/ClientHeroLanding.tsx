@@ -237,7 +237,7 @@ export function ClientHeroLanding() {
               />
             )}
 
-            {/* Fond contrasté bleu nuit + lueur orange Bôrô animée (lisibilité maximale) */}
+            {/* Fond contrasté bleu nuit + lueur orange Nomax animée (lisibilité maximale) */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#121726]/95 via-[#181F33]/88 to-[#1F181B]/95"
@@ -513,7 +513,7 @@ export function ClientHeroLanding() {
 
           {/* BARRE CHIFFRES CLÉS COMPACTE */}
           <section
-            aria-label="Chiffres clés Bôrô Abidjan"
+            aria-label="Chiffres clés Nomax Abidjan"
             className="shrink-0 rounded-2xl border border-[#E5E0D8] bg-white px-4 py-3.5 text-ink-950 shadow-card sm:px-10 sm:py-4"
           >
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#ECE7E0]">
@@ -545,7 +545,7 @@ export function ClientHeroLanding() {
         <section className="mx-auto max-w-[1160px] py-10 sm:py-16">
           <FadeInView className="mx-auto max-w-2xl text-center">
             <h2 className="text-2xl font-extrabold tracking-tight text-[#1B2A4E] sm:text-4xl">
-              Comment envoyer un colis avec Bôrô
+              Comment envoyer un colis avec Nomax
             </h2>
             <p className="mt-2 text-sm text-ink-500 sm:text-base">
               Trois étapes simples pour expédier un colis partout à Abidjan, sans négociation.
@@ -762,7 +762,7 @@ export function ClientHeroLanding() {
           </div>
 
           <div className="mx-auto mt-6 flex max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-white/50">
-            <p>© {new Date().getFullYear()} Bôrô Côte d&apos;Ivoire — Tous droits réservés.</p>
+            <p>© {new Date().getFullYear()} Nomax Côte d&apos;Ivoire — Tous droits réservés.</p>
             <p>100 % livraison de colis · Abidjan (+225)</p>
           </div>
         </footer>

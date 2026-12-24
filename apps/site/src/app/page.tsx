@@ -20,7 +20,7 @@ const SELLER_BENEFITS = [
   {
     title: 'Encaissement à la livraison (COD)',
     description:
-      'Le livreur encaisse le prix de votre produit auprès de votre client et Bôrô vous reverse sous 24 h sur Wave ou Orange Money.',
+      'Le livreur encaisse le prix de votre produit auprès de votre client et Nomax vous reverse sous 24 h sur Wave ou Orange Money.',
     icon: Banknote,
   },
   {
@@ -181,7 +181,7 @@ export default function HomePage() {
                 Conçu pour les e-commerçants d&apos;Abidjan
               </span>
               <h2 className="mt-1 text-3xl font-extrabold text-ink-950">
-                Vendez sur Facebook, TikTok et WhatsApp. Bôrô livre et encaisse.
+                Vendez sur Facebook, TikTok et WhatsApp. Nomax livre et encaisse.
               </h2>
             </div>
             <a
@@ -216,7 +216,7 @@ export default function HomePage() {
           <div className="max-w-xl space-y-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-400">
               <Bike className="h-4 w-4" />
-              Bôrô Livreur
+              Nomax Livreur
             </span>
             <h2 className="text-2xl font-extrabold sm:text-3xl">
               Vous avez une moto, un tricycle ou une voiture ?

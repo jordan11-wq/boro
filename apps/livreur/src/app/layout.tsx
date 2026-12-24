@@ -11,7 +11,7 @@ import { DriverProviders } from '@/providers/DriverProviders';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Bôrô Livreur – Cockpit coursier Abidjan',
+  title: 'Nomax Livreur – Cockpit coursier Abidjan',
   description:
     'Passez en ligne, recevez les courses proches de vous, gain net connu d’avance et retrait chaque jour sur Wave ou Orange Money.',
 };

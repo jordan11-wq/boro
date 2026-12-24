@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'ci.boro.client',
-  appName: 'Bôrô',
+  appName: 'Nomax',
   webDir: 'out',
   server: {
     androidScheme: 'https',

@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     if (recipientStop?.contactPhone && deliveryCode) {
       void sendTwilioSms(
         recipientStop.contactPhone,
-        `Bôrô : votre colis #${publicRef} arrive bientôt. Communiquez le code ${deliveryCode} au livreur uniquement à la remise.`,
+        `Nomax : votre colis #${publicRef} arrive bientôt. Communiquez le code ${deliveryCode} au livreur uniquement à la remise.`,
       );
     }
 

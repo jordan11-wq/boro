@@ -154,7 +154,7 @@ describe('apps/admin Web-first command center & Phase 2 interactive operations',
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Accès réservé à l'équipe Bôrô")).toBeInTheDocument();
+      expect(screen.getByText("Accès réservé à l'équipe Nomax")).toBeInTheDocument();
     });
     expect(screen.queryByText('Centre de pilotage · Abidjan')).not.toBeInTheDocument();
   });

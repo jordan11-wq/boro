@@ -31,7 +31,7 @@ const PAYMENT_CHOICES: ReadonlyArray<{
   { value: 'orange_money', label: 'Orange Money', tag: 'Mobile Money', icon: Smartphone },
   { value: 'mtn_momo', label: 'MTN MoMo', tag: 'Mobile Money', icon: Smartphone },
   { value: 'moov_money', label: 'Moov Money', tag: 'Mobile Money', icon: Smartphone },
-  { value: 'portefeuille', label: 'Portefeuille Bôrô', tag: 'Solde prépayé', icon: Wallet },
+  { value: 'portefeuille', label: 'Portefeuille Nomax', tag: 'Solde prépayé', icon: Wallet },
 ];
 
 export default function ClientSummaryPage() {

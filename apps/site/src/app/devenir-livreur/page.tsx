@@ -6,9 +6,9 @@ import { DriverSignupForm } from '@/components/DriverSignupForm';
 import { SITE_LINKS } from '@/lib/links';
 
 export const metadata: Metadata = {
-  title: 'Devenir livreur partenaire – Bôrô Abidjan',
+  title: 'Devenir livreur partenaire – Nomax Abidjan',
   description:
-    'Rejoignez Bôrô Livreur à Abidjan : des courses de colis tous les jours sans chercher de client, prix connu d’avance et retrait chaque jour sur Wave.',
+    'Rejoignez Nomax Livreur à Abidjan : des courses de colis tous les jours sans chercher de client, prix connu d’avance et retrait chaque jour sur Wave.',
 };
 
 const HIGHLIGHTS = [
@@ -64,7 +64,7 @@ export default function BecomeDriverPage() {
               href={SITE_LINKS.driverAppUrl}
               className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-3.5 text-base font-bold text-white shadow-warm transition hover:bg-brand-600"
             >
-              Ouvrir Bôrô Livreur
+              Ouvrir Nomax Livreur
               <ArrowRight className="h-5 w-5" />
             </a>
             <a

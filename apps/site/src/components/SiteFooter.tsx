@@ -44,7 +44,7 @@ export function SiteFooter() {
                 href={SITE_LINKS.clientAppUrl}
                 className="transition hover:text-brand-400"
               >
-                Ouvrir Bôrô Client (Web)
+                Ouvrir Nomax Client (Web)
               </a>
             </li>
             <li>
@@ -52,7 +52,7 @@ export function SiteFooter() {
                 href={SITE_LINKS.driverAppUrl}
                 className="transition hover:text-brand-400"
               >
-                Ouvrir Bôrô Livreur
+                Ouvrir Nomax Livreur
               </a>
             </li>
             <li>
@@ -70,7 +70,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10 px-4 py-5 text-center text-xs text-ink-400">
-        © {new Date().getFullYear()} Bôrô Côte d&apos;Ivoire — 100 % livraison de colis, paiement
+        © {new Date().getFullYear()} Nomax Côte d&apos;Ivoire — 100 % livraison de colis, paiement
         Wave, Orange Money, MTN MoMo, Moov Money et espèces.
       </div>
     </footer>

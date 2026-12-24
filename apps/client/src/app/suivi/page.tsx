@@ -45,7 +45,7 @@ function PublicTrackingContent() {
   }, [order, liveTick]);
 
   // Règle ARTCI : prénom et plaque uniquement, jamais de numéro privé
-  const driverFirstName = order?.driverName ? order.driverName.split(/\s+/)[0] : 'Livreur Bôrô';
+  const driverFirstName = order?.driverName ? order.driverName.split(/\s+/)[0] : 'Livreur Nomax';
   const currentIdx = order ? PUBLIC_FLOW.indexOf(order.status) : 1;
 
   const steps: TimelineStep[] = PUBLIC_FLOW.map((status, idx) => {
@@ -110,7 +110,7 @@ function PublicTrackingContent() {
         <section className="order-2 space-y-5 border-r border-surface-border bg-surface p-6 lg:order-1">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-ink-500">Votre livreur Bôrô</p>
+              <p className="text-xs font-semibold text-ink-500">Votre livreur Nomax</p>
               <h1 className="text-xl font-extrabold text-ink-950">
                 {driverFirstName}
                 {order?.driverPlate ? ` · ${order.driverPlate}` : ''}

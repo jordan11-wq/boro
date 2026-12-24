@@ -156,7 +156,7 @@ export function createMockDataClient(options: MockDataClientOptions = {}): BoroD
               ? {
                   id: `CLI-${Date.now()}`,
                   phone: normalizedPhone,
-                  fullName: 'Client Bôrô',
+                  fullName: 'Client Nomax',
                   role: 'client',
                   staffPermission: null,
                   accountType: 'particulier',
@@ -167,7 +167,7 @@ export function createMockDataClient(options: MockDataClientOptions = {}): BoroD
               : (state.profiles.find((p) => p.role === role) ?? {
                   id: `${role.toUpperCase()}-${Date.now()}`,
                   phone: normalizedPhone,
-                  fullName: role === 'livreur' ? 'Nouveau livreur' : 'Admin Bôrô',
+                  fullName: role === 'livreur' ? 'Nouveau livreur' : 'Admin Nomax',
                   role,
                   staffPermission: role === 'admin' ? 'dispatch' : null,
                   accountType: 'particulier',
@@ -407,7 +407,7 @@ export function createMockDataClient(options: MockDataClientOptions = {}): BoroD
           throw new Error("Veuillez confirmer l'encaissement du montant en espèces.");
         }
         if (order.deliveryCodeAttempts >= 5) {
-          throw new Error('Nombre maximal de 5 essais dépassé. Contactez le support Bôrô.');
+          throw new Error('Nombre maximal de 5 essais dépassé. Contactez le support Nomax.');
         }
         if (input.code.trim() !== order.deliveryCode) {
           order.deliveryCodeAttempts += 1;
@@ -547,7 +547,7 @@ export function createMockDataClient(options: MockDataClientOptions = {}): BoroD
           id: `MSG-${order.publicRef}-${Date.now()}`,
           orderId: order.id,
           senderRole: 'system',
-          senderName: 'Bôrô',
+          senderName: 'Nomax',
           text: 'Recherche d’un nouveau livreur proche en cours…',
           createdAt: nowIso,
         });
@@ -581,7 +581,7 @@ export function createMockDataClient(options: MockDataClientOptions = {}): BoroD
           id: `MSG-${order.publicRef}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           orderId: order.id,
           senderRole: input.senderRole,
-          senderName: input.senderName.trim() || 'Client Bôrô',
+          senderName: input.senderName.trim() || 'Client Nomax',
           text,
           createdAt: nowIso,
         };
@@ -663,7 +663,7 @@ export function createMockDataClient(options: MockDataClientOptions = {}): BoroD
           orderId: order?.id ?? parsed.orderId,
           orderRef: order?.publicRef ?? parsed.orderId,
           reporterId: parsed.reporterId,
-          reporterName: reporter?.fullName ?? 'Client Bôrô',
+          reporterName: reporter?.fullName ?? 'Client Nomax',
           category: parsed.category,
           description: parsed.description,
           status: 'ouvert',

@@ -2,7 +2,7 @@ import { assertFcfaInteger } from './money';
 import type { VehicleType } from './vehicles';
 
 /**
- * Calcul unique du prix Bôrô côté TypeScript.
+ * Calcul unique du prix Nomax côté TypeScript.
  * Doit rester en parité exacte avec la fonction SQL `compute_price` dans backend/
  * (vérifiée via `packages/core/test/fixtures/pricing_cases.json`).
  *

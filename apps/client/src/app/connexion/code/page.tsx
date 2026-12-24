@@ -101,7 +101,7 @@ function ClientOtpContent() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F6F3] px-4 py-10">
       <div className="w-full max-w-[440px] rounded-2xl border border-[#EAE6E0] bg-white p-6 shadow-[0_14px_45px_rgba(14,14,16,0.06)] sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <Link href="/" aria-label="Retour à l'accueil Bôrô">
+          <Link href="/" aria-label="Retour à l'accueil Nomax">
             <Logo size="md" />
           </Link>
           <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-ink-950">

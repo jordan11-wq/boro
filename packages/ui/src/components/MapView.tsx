@@ -1,7 +1,7 @@
 'use client';
 
 import { MapPin } from 'lucide-react';
-import { Suspense, lazy, useMemo, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { cn } from '../utils/cn';
 import AbidjanTileMapCanvas from './AbidjanTileMapCanvas';
@@ -12,15 +12,29 @@ export type MapLatLng = GoogleMapLatLng;
 export type MapFleetMarker = GoogleMapFleetMarker;
 
 const LazyGoogleMapCanvas = lazy(() => import('./GoogleMapCanvas'));
+const LazyMapLibreMapCanvas = lazy(() => import('./MapLibreMapCanvas'));
 
 const DEFAULT_PICKUP_POINT: MapLatLng = { lat: 5.3468, lng: -4.0695 }; // Yopougon Siporex
 const DEFAULT_DROPOFF_POINT: MapLatLng = { lat: 5.3536, lng: -4.0229 }; // Adjamé Liberté
 const EMPTY_POINTS: readonly MapLatLng[] = [];
 const EMPTY_FLEET: readonly MapFleetMarker[] = [];
 
+function detectWebGLSupport(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return false;
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
+}
+
 export interface MapViewProps {
   mode?: MapViewMode;
   apiKey?: string;
+  mapboxToken?: string;
   pickupLabel?: string;
   dropoffLabel?: string;
   pickupPoint?: MapLatLng;
@@ -45,14 +59,15 @@ export interface MapViewProps {
 
 /**
  * Carte interactive Bôrô Abidjan :
- * - Charge Google Maps (`@vis.gl/react-google-maps`) à la demande dès que
- *   `NEXT_PUBLIC_GOOGLE_MAPS_KEY` (ou la prop `apiKey`) est renseignée.
- * - Affiche sinon la vraie carte interactive d'Abidjan (tuiles OpenStreetMap / CARTO Voyager
- *   + vue satellite Esri, glisser-déposer fluide, zoom, tracé multi-arrêts et sélecteur GPS).
+ * 1. Charge Google Maps (`@vis.gl/react-google-maps`) si `NEXT_PUBLIC_GOOGLE_MAPS_KEY` (ou `apiKey`) est définie.
+ * 2. Sinon charge le moteur vectoriel réel MapLibre GL (compatible Mapbox GL, OpenFreeMap Liberty
+ *    ou Mapbox Streets via `NEXT_PUBLIC_MAPBOX_TOKEN`, tracé routier réel Abidjan et vue satellite).
+ * 3. Repli automatique sur tuiles OpenStreetMap + Esri si WebGL n'est pas disponible.
  */
 export function MapView({
   mode = 'route',
   apiKey,
+  mapboxToken,
   pickupLabel = 'Yopougon Siporex',
   dropoffLabel = 'Adjamé Liberté',
   pickupPoint,
@@ -74,6 +89,14 @@ export function MapView({
   overlayBottom,
   className,
 }: MapViewProps) {
+  const [useVectorEngine, setUseVectorEngine] = useState(false);
+
+  useEffect(() => {
+    if (detectWebGLSupport()) {
+      setUseVectorEngine(true);
+    }
+  }, []);
+
   const resolvedApiKey = useMemo(() => {
     const candidate =
       apiKey ??
@@ -81,6 +104,14 @@ export function MapView({
     const trimmed = candidate?.trim();
     return trimmed && trimmed.length > 10 ? trimmed : null;
   }, [apiKey]);
+
+  const resolvedMapboxToken = useMemo(() => {
+    const candidate =
+      mapboxToken ??
+      (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_MAPBOX_TOKEN : undefined);
+    const trimmed = candidate?.trim();
+    return trimmed && trimmed.startsWith('pk.') ? trimmed : null;
+  }, [mapboxToken]);
 
   const effectivePickup =
     pickupPoint ?? (mode === 'route' && showRoute ? DEFAULT_PICKUP_POINT : undefined);
@@ -120,6 +151,46 @@ export function MapView({
             showDriver={showDriver}
             showControls={showControls && !overlayBottom}
             onPointChange={onPointChange}
+          />
+        </Suspense>
+      ) : useVectorEngine ? (
+        <Suspense
+          fallback={
+            <AbidjanTileMapCanvas
+              mode={mode}
+              pickupPoint={effectivePickup}
+              extraStopPoints={extraStopPoints}
+              dropoffPoint={effectiveDropoff}
+              driverPoint={driverPoint}
+              pickupLabel={pickupLabel}
+              dropoffLabel={dropoffLabel}
+              fleetMarkers={fleetMarkers}
+              selectedPoint={selectedPoint}
+              pinPickerMode={pinPickerMode}
+              showRoute={showRoute}
+              showDriver={showDriver}
+              showControls={showControls && !overlayBottom}
+              onPointChange={onPointChange}
+            />
+          }
+        >
+          <LazyMapLibreMapCanvas
+            mode={mode}
+            mapboxToken={resolvedMapboxToken}
+            pickupPoint={effectivePickup}
+            extraStopPoints={extraStopPoints}
+            dropoffPoint={effectiveDropoff}
+            driverPoint={driverPoint}
+            pickupLabel={pickupLabel}
+            dropoffLabel={dropoffLabel}
+            fleetMarkers={fleetMarkers}
+            selectedPoint={selectedPoint}
+            pinPickerMode={pinPickerMode}
+            showRoute={showRoute}
+            showDriver={showDriver}
+            showControls={showControls && !overlayBottom}
+            onPointChange={onPointChange}
+            onFallback={() => setUseVectorEngine(false)}
           />
         </Suspense>
       ) : (

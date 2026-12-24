@@ -236,7 +236,7 @@ describe('@boro/ui', () => {
       expect(screen.getByText(/Départ · Yopougon/)).toBeInTheDocument();
       expect(screen.getByText(/Arrivée · Adjamé/)).toBeInTheDocument();
       expect(screen.getByText('2')).toBeInTheDocument();
-      expect(screen.getByText(/OpenStreetMap · CARTO/i)).toBeInTheDocument();
+      expect(screen.getByText(/OpenStreetMap · Abidjan/i)).toBeInTheDocument();
       expect(container.querySelectorAll('img').length).toBeGreaterThan(0);
 
       fireEvent.click(screen.getByRole('button', { name: 'Calques carte' }));

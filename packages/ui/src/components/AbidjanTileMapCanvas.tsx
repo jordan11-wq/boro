@@ -33,7 +33,6 @@ const TILE_SIZE = 256;
 const MIN_ZOOM = 11;
 const MAX_ZOOM = 17;
 const ABIDJAN_CENTER: GoogleMapLatLng = { lat: 5.3364, lng: -4.0267 };
-const TILE_SUBDOMAINS = ['a', 'b', 'c', 'd'] as const;
 
 function clampLat(lat: number): number {
   return Math.min(5.55, Math.max(5.15, lat));
@@ -110,9 +109,8 @@ function computeFittedView(
 }
 
 /**
- * Vraie carte interactive d'Abidjan basée sur les tuiles OpenStreetMap / CARTO Voyager
- * (zéro clé API obligatoire, zéro dépendance lourde, glisser-déposer fluide, zoom, vue satellite
- * et tracé GPS exact entre toutes les communes d'Abidjan).
+ * Carte de secours interactive d'Abidjan basée sur OpenStreetMap + Esri World Street / Satellite
+ * (utilisée sur les appareils sans WebGL ou en environnement de test ; zéro clé API obligatoire).
  */
 const EMPTY_POINTS: readonly GoogleMapLatLng[] = [];
 const EMPTY_FLEET: readonly GoogleMapFleetMarker[] = [];
@@ -136,7 +134,7 @@ export default function AbidjanTileMapCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState<{ width: number; height: number }>({ width: 720, height: 520 });
   const [satelliteStyle, setSatelliteStyle] = useState(false);
-  const [failedTiles, setFailedTiles] = useState<Record<string, true>>({});
+  const [tileFallbacks, setTileFallbacks] = useState<Record<string, 1 | 2>>({});
 
   const routePoints = useMemo<GoogleMapLatLng[]>(() => {
     const pts: GoogleMapLatLng[] = [];
@@ -278,6 +276,7 @@ export default function AbidjanTileMapCanvas({
     const list: Array<{
       key: string;
       url: string;
+      fallbackUrl: string;
       left: number;
       top: number;
     }> = [];
@@ -286,15 +285,16 @@ export default function AbidjanTileMapCanvas({
       for (let ty = minTileY; ty <= maxTileY; ty += 1) {
         if (ty < 0 || ty >= maxTile) continue;
         const wrappedX = ((tx % maxTile) + maxTile) % maxTile;
-        const subdomain = TILE_SUBDOMAINS[(wrappedX + ty) % TILE_SUBDOMAINS.length]!;
-        const styleKey = satelliteStyle ? 'sat' : 'voyager';
+        const styleKey = satelliteStyle ? 'sat' : 'street';
         const url = satelliteStyle
           ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${wrappedX}`
-          : `https://${subdomain}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${wrappedX}/${ty}@2x.png`;
+          : `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${ty}/${wrappedX}`;
+        const fallbackUrl = `https://tile.openstreetmap.org/${z}/${wrappedX}/${ty}.png`;
 
         list.push({
           key: `${styleKey}-${z}-${tx}-${ty}`,
           url,
+          fallbackUrl,
           left: tx * TILE_SIZE - topLeftWorldX,
           top: ty * TILE_SIZE - topLeftWorldY,
         });
@@ -450,21 +450,26 @@ export default function AbidjanTileMapCanvas({
         }}
       />
 
-      {/* Tuiles cartographiques réelles d'Abidjan (OpenStreetMap / CARTO Voyager ou Satellite) */}
+      {/* Tuiles cartographiques réelles d'Abidjan (OpenStreetMap / Esri Street ou Satellite) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         {tiles.map((tile) => {
-          if (failedTiles[tile.key]) return null;
+          const fallbackStage = tileFallbacks[tile.key] ?? 0;
+          if (fallbackStage >= 2) return null;
+          const src = fallbackStage === 1 ? tile.fallbackUrl : tile.url;
           return (
             <img
               key={tile.key}
-              src={tile.url}
+              src={src}
               alt=""
               width={TILE_SIZE}
               height={TILE_SIZE}
               draggable={false}
               decoding="async"
               onError={() =>
-                setFailedTiles((prev) => (prev[tile.key] ? prev : { ...prev, [tile.key]: true }))
+                setTileFallbacks((prev) => {
+                  const next = ((prev[tile.key] ?? 0) + 1) as 1 | 2;
+                  return { ...prev, [tile.key]: next };
+                })
               }
               style={{
                 position: 'absolute',
@@ -636,7 +641,7 @@ export default function AbidjanTileMapCanvas({
         <div
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-4 right-4 z-20 flex flex-col gap-2"
+          className="absolute bottom-4 right-4 z-20 flex flex-col items-end gap-2"
         >
           <div className="flex flex-col overflow-hidden rounded-xl border border-surface-border bg-surface/95 shadow-elevated backdrop-blur">
             <button
@@ -684,7 +689,7 @@ export default function AbidjanTileMapCanvas({
 
       {/* Attribution cartographique discrète */}
       <div className="pointer-events-none absolute bottom-1.5 left-2 z-10 rounded bg-white/75 px-1.5 py-0.5 text-[9px] font-medium text-ink-500 backdrop-blur-sm">
-        © OpenStreetMap · {satelliteStyle ? 'Esri Satellite' : 'CARTO'}
+        © OpenStreetMap{satelliteStyle ? ' · Esri Satellite' : ' · Abidjan'}
       </div>
     </div>
   );

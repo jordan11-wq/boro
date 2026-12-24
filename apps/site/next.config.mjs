@@ -2,6 +2,7 @@
 const nextConfig = {
   output: 'export',
   reactStrictMode: true,
+  devIndicators: false,
   images: {
     unoptimized: true,
   },

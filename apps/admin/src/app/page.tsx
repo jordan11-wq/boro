@@ -14,7 +14,7 @@ export default function AdminDashboardPage() {
       headerAction={
         <Link href="/commandes/nouvelle">
           <Button variant="dark" leftIcon={<Plus className="h-4 w-4" />}>
-            + Nouvelle commande
+            Nouvelle commande
           </Button>
         </Link>
       }

@@ -347,7 +347,7 @@ export function DriverCockpit() {
       </div>
 
       {/* Colonne droite : Grande carte des zones de demande d'Abidjan */}
-      <div className="flex flex-col">
+      <div className="flex flex-col xl:sticky xl:top-20 xl:self-start">
         <MapView
           mode="heatmap"
           pickupPoint={currentOffer?.order.pickup.point}
@@ -366,7 +366,7 @@ export function DriverCockpit() {
                   ? 'GPS en cours d’acquisition…'
                   : 'GPS en pause (Hors ligne)'
           }
-          heightClassName="h-[380px] xl:h-full xl:min-h-[680px]"
+          heightClassName="h-[380px] xl:h-[calc(100vh-112px)] xl:min-h-[540px]"
         />
       </div>
     </div>

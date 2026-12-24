@@ -116,6 +116,11 @@ export default function ClientSummaryPage() {
 
   const createOrderMutation = useMutation({
     mutationFn: () => {
+      if (!pickup.landmarkText.trim() || !dropoff.landmarkText.trim()) {
+        throw new Error(
+          'Veuillez renseigner le lieu de ramassage et le lieu de livraison avant de confirmer.',
+        );
+      }
       if (!dropoff.contactName.trim() || !dropoff.contactPhone.trim()) {
         throw new Error(
           'Renseignez le nom et le numéro +225 du destinataire pour recevoir le code SMS de remise.',

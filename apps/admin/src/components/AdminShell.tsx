@@ -1,11 +1,10 @@
 'use client';
 
-import { Card, Logo } from '@boro/ui';
+import { Card, Logo, MotoIcon } from '@boro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BarChart3,
   Bell,
-  Bike,
   CheckCheck,
   LayoutDashboard,
   LifeBuoy,
@@ -22,7 +21,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 
 import { AdminAuthGate, useAdminSession } from '@/components/AdminAuthGate';
 import { useAdminData } from '@/providers/AdminProviders';
@@ -168,7 +167,7 @@ export function AdminShell({
     key: AdminNavKey;
     label: string;
     href: string;
-    icon: typeof LayoutDashboard;
+    icon: ComponentType<{ className?: string }>;
     badge?: string;
   }> = [
     { key: 'dashboard', label: 'Tableau de bord', href: '/', icon: LayoutDashboard },
@@ -178,7 +177,7 @@ export function AdminShell({
       key: 'livreurs',
       label: 'Livreurs',
       href: '/livreurs',
-      icon: Bike,
+      icon: MotoIcon,
       badge: drivers.length ? String(drivers.length) : undefined,
     },
     { key: 'clients', label: 'Clients Pro', href: '/clients', icon: Users },

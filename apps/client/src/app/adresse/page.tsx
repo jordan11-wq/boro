@@ -56,7 +56,7 @@ function AddressFormContent() {
       ? extraStops[extraIndex]!
       : dropoff;
 
-  const [commune, setCommune] = useState(stop.commune);
+  const [commune, setCommune] = useState(stop.commune || 'Cocody');
   const [point, setPoint] = useState<MapLatLng>(stop.point);
   const [locating, setLocating] = useState(false);
   const [landmarkText, setLandmarkText] = useState(stop.landmarkText);
@@ -227,7 +227,7 @@ function AddressFormContent() {
                     rows={2}
                     value={landmarkText}
                     onChange={(e) => setLandmarkText(e.target.value)}
-                    placeholder="Ex. En face de la pharmacie Siporex, portail bleu"
+                    placeholder="Ex. En face de la pharmacie, près du carrefour, portail bleu"
                     className="w-full rounded-2xl border border-surface-border bg-surface p-3.5 text-sm text-ink-950 focus:border-brand-500 focus:outline-none"
                   />
                 </div>

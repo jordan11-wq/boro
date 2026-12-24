@@ -1,9 +1,9 @@
 'use client';
 
 import { VEHICLE_META, formatFcfa } from '@boro/core';
-import { BigButton, Card, Countdown, EmptyState, PriceTag, StatusBadge } from '@boro/ui';
+import { BigButton, Card, Countdown, EmptyState, MotoIcon, PriceTag, StatusBadge } from '@boro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Banknote, Bike, MapPin, Navigation, Package } from 'lucide-react';
+import { Banknote, MapPin, Navigation, Package } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
@@ -112,7 +112,7 @@ function OfferContent() {
             </div>
             <div className="text-right">
               <span className="inline-flex items-center gap-1 rounded-pill bg-ink-950 px-3 py-1 text-xs font-bold text-white">
-                <Bike className="h-3.5 w-3.5 text-brand-400" />
+                <MotoIcon className="h-3.5 w-3.5 text-brand-400" />
                 {VEHICLE_META[order.vehicleType].label}
               </span>
               <p className="mt-1 text-xs font-semibold text-ink-500 tabular-nums">

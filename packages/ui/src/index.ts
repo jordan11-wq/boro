@@ -35,6 +35,7 @@ export {
   type MapViewMode,
   type MapViewProps,
 } from './components/MapView';
+export { MotoIcon, type MotoIconProps } from './components/MotoIcon';
 export { OfflineBanner, type OfflineBannerProps } from './components/OfflineBanner';
 export { OtpInput, type OtpInputProps } from './components/OtpInput';
 export { PhoneInput, type PhoneInputProps } from './components/PhoneInput';

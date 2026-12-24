@@ -5,12 +5,13 @@ import {
   Button,
   Card,
   MapView,
+  MotoIcon,
   PriceTag,
   RevenueAreaChart,
   StatusBadge,
 } from '@boro/ui';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Bike, Clock, Package, Wallet } from 'lucide-react';
+import { AlertTriangle, Clock, Package, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
@@ -108,7 +109,7 @@ export function AdminDashboardClient() {
       delta: `${drivers.filter((d) => d.status === 'valide').length} validés`,
       deltaPositive: true,
       sublabel: 'Géolocalisés temps réel',
-      icon: <Bike className="h-5 w-5" />,
+      icon: <MotoIcon className="h-5 w-5" />,
     },
     {
       label: 'CA cumulé',

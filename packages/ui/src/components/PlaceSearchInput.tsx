@@ -11,8 +11,12 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '../utils/cn';
 
 export interface PlaceSearchInputProps {
+  value?: string;
   placeholder?: string;
+  ariaLabel?: string;
+  compact?: boolean;
   onSelect: (place: AbidjanPlaceSuggestion) => void;
+  onClear?: () => void;
   className?: string;
 }
 
@@ -21,17 +25,27 @@ export interface PlaceSearchInputProps {
  * Fonctionne sans clé API et reste utilisable même en 3G lente ou hors ligne.
  */
 export function PlaceSearchInput({
+  value,
   placeholder = 'Rechercher un quartier, une pharmacie, un carrefour…',
+  ariaLabel = 'Rechercher un lieu à Abidjan',
+  compact = false,
   onSelect,
+  onClear,
   className,
 }: PlaceSearchInputProps) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(value ?? '');
   const [open, setOpen] = useState(false);
   const [results, setResults] = useState<AbidjanPlaceSuggestion[]>(() =>
-    searchLocalAbidjanPlaces('', 5),
+    searchLocalAbidjanPlaces(value ?? '', 6),
   );
   const [searching, setSearching] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (value !== undefined) {
+      setQuery(value);
+    }
+  }, [value]);
 
   useEffect(() => {
     const handleOutside = (event: MouseEvent) => {
@@ -75,19 +89,31 @@ export function PlaceSearchInput({
 
   return (
     <div ref={containerRef} className={cn('relative', className)}>
-      <div className="flex min-h-[48px] items-center gap-2.5 rounded-2xl border border-surface-border bg-surface px-3.5 focus-within:border-brand-500">
-        <Search className="h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+      <div
+        className={cn(
+          compact
+            ? 'flex items-center gap-1.5 bg-transparent'
+            : 'flex min-h-[48px] items-center gap-2.5 rounded-2xl border border-surface-border bg-surface px-3.5 focus-within:border-brand-500',
+        )}
+      >
+        {!compact && <Search className="h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />}
         <input
           type="search"
-          aria-label="Rechercher un lieu à Abidjan"
+          aria-label={ariaLabel}
           value={query}
           onFocus={() => setOpen(true)}
           onChange={(e) => {
             setQuery(e.target.value);
             setOpen(true);
+            if (!e.target.value.trim()) {
+              onClear?.();
+            }
           }}
           placeholder={placeholder}
-          className="w-full bg-transparent text-sm font-medium text-ink-950 placeholder:text-ink-400 focus:outline-none"
+          className={cn(
+            'w-full bg-transparent text-sm text-ink-950 placeholder:text-ink-400 focus:outline-none',
+            compact ? 'font-bold' : 'font-medium',
+          )}
         />
         {query && (
           <button
@@ -95,7 +121,8 @@ export function PlaceSearchInput({
             aria-label="Effacer la recherche"
             onClick={() => {
               setQuery('');
-              setResults(searchLocalAbidjanPlaces('', 5));
+              setResults(searchLocalAbidjanPlaces('', 6));
+              onClear?.();
             }}
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-400 hover:bg-surface-muted hover:text-ink-950"
           >
@@ -108,13 +135,13 @@ export function PlaceSearchInput({
         <div
           role="listbox"
           aria-label="Suggestions d'adresses à Abidjan"
-          className="absolute inset-x-0 top-[calc(100%+6px)] z-40 max-h-64 overflow-y-auto rounded-2xl border border-surface-border bg-surface p-1.5 shadow-elevated"
+          className="absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-64 overflow-y-auto rounded-2xl border border-surface-border bg-surface p-1.5 shadow-elevated"
         >
           {results.length === 0 ? (
             <p className="px-3 py-2.5 text-xs text-ink-500">
               {searching
                 ? 'Recherche sur la carte d’Abidjan…'
-                : 'Aucun lieu trouvé — déplacez l’épingle directement sur la carte.'}
+                : 'Aucun lieu trouvé — cliquez sur la carte ou sur l’épingle pour choisir le point.'}
             </p>
           ) : (
             results.map((item) => (
@@ -125,7 +152,7 @@ export function PlaceSearchInput({
                 aria-selected={false}
                 onClick={() => {
                   onSelect(item);
-                  setQuery(item.label);
+                  setQuery(`${item.commune} · ${item.label}`);
                   setOpen(false);
                 }}
                 className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-muted"

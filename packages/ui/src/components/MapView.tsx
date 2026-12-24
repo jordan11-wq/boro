@@ -14,8 +14,6 @@ export type MapFleetMarker = GoogleMapFleetMarker;
 const LazyGoogleMapCanvas = lazy(() => import('./GoogleMapCanvas'));
 const LazyMapLibreMapCanvas = lazy(() => import('./MapLibreMapCanvas'));
 
-const DEFAULT_PICKUP_POINT: MapLatLng = { lat: 5.3468, lng: -4.0695 }; // Yopougon Siporex
-const DEFAULT_DROPOFF_POINT: MapLatLng = { lat: 5.3536, lng: -4.0229 }; // Adjamé Liberté
 const EMPTY_POINTS: readonly MapLatLng[] = [];
 const EMPTY_FLEET: readonly MapFleetMarker[] = [];
 
@@ -68,8 +66,8 @@ export function MapView({
   mode = 'route',
   apiKey,
   mapboxToken,
-  pickupLabel = 'Yopougon Siporex',
-  dropoffLabel = 'Adjamé Liberté',
+  pickupLabel = 'Point de ramassage',
+  dropoffLabel = 'Point de livraison',
   pickupPoint,
   extraStopPoints = EMPTY_POINTS,
   dropoffPoint,
@@ -113,10 +111,8 @@ export function MapView({
     return trimmed && trimmed.startsWith('pk.') ? trimmed : null;
   }, [mapboxToken]);
 
-  const effectivePickup =
-    pickupPoint ?? (mode === 'route' && showRoute ? DEFAULT_PICKUP_POINT : undefined);
-  const effectiveDropoff =
-    dropoffPoint ?? (mode === 'route' && showRoute ? DEFAULT_DROPOFF_POINT : undefined);
+  const effectivePickup = pickupPoint;
+  const effectiveDropoff = dropoffPoint;
 
   return (
     <div

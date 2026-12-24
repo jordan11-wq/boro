@@ -1,5 +1,5 @@
-import { Logo } from '@boro/ui';
-import { ArrowRight, Bike } from 'lucide-react';
+import { Logo, MotoIcon } from '@boro/ui';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 import { SITE_LINKS } from '@/lib/links';
@@ -29,7 +29,7 @@ export function SiteHeader() {
             href="/devenir-livreur"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-700 transition hover:text-brand-600"
           >
-            <Bike className="h-4 w-4 text-brand-600" />
+            <MotoIcon className="h-4 w-4 text-brand-600" />
             Devenir livreur
           </Link>
         </nav>

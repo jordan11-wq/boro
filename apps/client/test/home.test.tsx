@@ -110,8 +110,25 @@ describe('apps/client Lalamove flow, mandatory signup gate & Abidjan pricing', (
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Envoyer un colis' })).toBeInTheDocument();
     });
+    expect(useOrderDraftStore.getState().pickupConfigured).toBe(false);
+    expect(useOrderDraftStore.getState().dropoffConfigured).toBe(false);
     expect(screen.getAllByText('1 000 FCFA').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Abidjan')).toBeInTheDocument();
+
+    // Saisie dynamique d'un vrai itinéraire (Marcory → Cocody)
+    useOrderDraftStore.getState().updateStop('pickup', {
+      commune: 'Marcory',
+      landmarkText: 'Zone 4, Pharmacie des Lagunes',
+      point: { lat: 5.3018, lng: -3.9962 },
+    });
+    useOrderDraftStore.getState().updateStop('dropoff', {
+      commune: 'Cocody',
+      landmarkText: 'Angré 8e Tranche',
+      point: { lat: 5.3885, lng: -3.9871 },
+    });
+    expect(useOrderDraftStore.getState().pickupConfigured).toBe(true);
+    expect(useOrderDraftStore.getState().dropoffConfigured).toBe(true);
+    expect(useOrderDraftStore.getState().distanceMeters).toBeGreaterThan(0);
 
     // Multi-arrêts : + Ajouter un arrêt
     fireEvent.click(screen.getByRole('button', { name: /Ajouter un arrêt/i }));

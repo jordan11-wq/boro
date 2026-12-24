@@ -171,7 +171,14 @@ describe('@boro/ui', () => {
       render(
         <div>
           <OfflineBanner />
-          <MapView mode="route" pickupLabel="Marcory" dropoffLabel="Cocody" routeBadge="10 km · ~26 min" />
+          <MapView
+            mode="route"
+            pickupPoint={{ lat: 5.3018, lng: -3.9962 }}
+            dropoffPoint={{ lat: 5.3885, lng: -3.9871 }}
+            pickupLabel="Marcory"
+            dropoffLabel="Cocody"
+            routeBadge="10 km · ~26 min"
+          />
           <MapView mode="heatmap" trafficBadge="Pont HKB dégagé" />
           <VehicleIllustration type="moto" />
           <RevenueAreaChart

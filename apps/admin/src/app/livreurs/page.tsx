@@ -6,9 +6,9 @@ import {
   formatCiPhone,
   type DriverStatus,
 } from '@boro/core';
-import { Button, Card, PriceTag, StatusBadge } from '@boro/ui';
+import { Button, Card, MotoIcon, PriceTag, StatusBadge } from '@boro/ui';
 import { useQuery } from '@tanstack/react-query';
-import { Bike, CheckCircle2, Clock, Download, Users, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Download, Users, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -68,7 +68,7 @@ export default function AdminDriversPage() {
       value: String(onlineCount),
       deltaPositive: true,
       sublabel: 'Disponibles maintenant',
-      icon: <Bike className="h-5 w-5" />,
+      icon: <MotoIcon className="h-5 w-5" />,
     },
     {
       label: 'En attente KYC',

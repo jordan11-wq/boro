@@ -1,5 +1,5 @@
-import { Card } from '@boro/ui';
-import { ArrowRight, Banknote, Bike, Clock, ShieldCheck, Smartphone } from 'lucide-react';
+import { Card, MotoIcon } from '@boro/ui';
+import { ArrowRight, Banknote, Clock, ShieldCheck, Smartphone } from 'lucide-react';
 import type { Metadata } from 'next';
 
 import { DriverSignupForm } from '@/components/DriverSignupForm';
@@ -45,7 +45,7 @@ export default function BecomeDriverPage() {
       <section className="border-b border-ink-200 bg-gradient-to-b from-[#FFFBF7] to-[#FAF8F5] py-12 lg:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-brand-700">
-            <Bike className="h-4 w-4" />
+            <MotoIcon className="h-4 w-4" />
             Recrutement Abidjan
           </span>
 

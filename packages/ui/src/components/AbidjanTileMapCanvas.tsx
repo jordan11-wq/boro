@@ -1,6 +1,8 @@
 'use client';
 
-import { Bike, Compass, Layers, Minus, Plus } from 'lucide-react';
+import { Compass, Layers, Minus, Plus } from 'lucide-react';
+
+import { MotoIcon } from './MotoIcon';
 import {
   useCallback,
   useEffect,
@@ -603,7 +605,7 @@ export default function AbidjanTileMapCanvas({
               <span className="relative flex h-11 w-11 items-center justify-center">
                 <span className="absolute inset-0 animate-ping rounded-full bg-brand-500/40" />
                 <span className="relative flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-white bg-brand-500 text-white shadow-cta">
-                  <Bike className="h-5 w-5" />
+                  <MotoIcon className="h-5 w-5" />
                 </span>
               </span>
             </div>
@@ -630,7 +632,7 @@ export default function AbidjanTileMapCanvas({
                     : 'flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-ink-950 text-white shadow-elevated'
                 }
               >
-                <Bike className="h-4 w-4" />
+                <MotoIcon className="h-4 w-4" />
               </span>
             </div>
           );

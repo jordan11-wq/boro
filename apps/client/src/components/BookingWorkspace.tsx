@@ -10,11 +10,13 @@ import {
   formatFcfa,
   isTerminalOrderStatus,
   reverseGeocodeAbidjan,
+  type AbidjanPlaceSuggestion,
   type FixedPriceVehicleType,
 } from '@boro/core';
 import {
   BigButton,
   MapView,
+  PlaceSearchInput,
   PriceTag,
   StatusBadge,
   VehicleIllustration,
@@ -32,6 +34,7 @@ import {
   X,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useClientSession } from '@/components/ClientAuthGate';
@@ -40,7 +43,6 @@ import { getCurrentClientPosition } from '@/native/capacitorClientBridge';
 import { useClientData } from '@/providers/ClientProviders';
 import { useToast } from '@/providers/ToastProvider';
 import {
-  ABIDJAN_ROUTE_PRESETS,
   MAX_EXTRA_STOPS,
   MAX_TOTAL_STOPS,
   SCHEDULE_SLOTS,
@@ -61,6 +63,7 @@ const FEATURED_VEHICLES: readonly FixedPriceVehicleType[] = [
  * - Panneau droit : Grande carte interactive d'Abidjan avec badge de zone « Abidjan »
  */
 export function BookingWorkspace() {
+  const router = useRouter();
   const data = useClientData();
   const toast = useToast();
   const { data: session } = useClientSession();
@@ -69,13 +72,13 @@ export function BookingWorkspace() {
   const [locatingPickup, setLocatingPickup] = useState(false);
 
   const {
-    routePresetId,
+    pickupConfigured,
+    dropoffConfigured,
     pickup,
     extraStops,
     dropoff,
     distanceMeters,
     etaLabel,
-    nearbyDrivers,
     vehicleType,
     scheduleMode,
     scheduledSlot,
@@ -86,9 +89,9 @@ export function BookingWorkspace() {
     codAmountFcfa,
     driverBoostFcfa,
     note,
-    selectPreset,
     addExtraStop,
     removeExtraStop,
+    updateExtraStop,
     setVehicleType,
     setScheduleMode,
     setScheduledSlot,
@@ -98,7 +101,13 @@ export function BookingWorkspace() {
     setCodAmountFcfa,
     setDriverBoostFcfa,
     updateStop,
+    clearStop,
   } = useOrderDraftStore();
+
+  const hasCompleteRoute = pickupConfigured && dropoffConfigured;
+  const configuredExtraPoints = extraStops
+    .filter((s) => Boolean(s.landmarkText.trim()))
+    .map((s) => s.point);
 
   useEffect(() => {
     if (!session?.user) return;
@@ -163,6 +172,25 @@ export function BookingWorkspace() {
     }
   };
 
+  const handleSelectPlace = (kind: 'pickup' | 'dropoff', place: AbidjanPlaceSuggestion) => {
+    updateStop(kind, {
+      commune: place.commune,
+      landmarkText: place.label,
+      point: place.point,
+    });
+  };
+
+  const handleProceed = () => {
+    if (!pickupConfigured || !dropoffConfigured) {
+      toast.error(
+        'Itinéraire incomplet',
+        'Choisissez d’abord le lieu de ramassage et le lieu de livraison à Abidjan.',
+      );
+      return;
+    }
+    router.push('/recapitulatif');
+  };
+
   return (
     <>
       <div className="grid min-h-[calc(100vh-64px)] grid-cols-1 lg:grid-cols-[490px_1fr] xl:grid-cols-[520px_1fr]">
@@ -222,44 +250,82 @@ export function BookingWorkspace() {
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-[#E5E0D8] bg-white shadow-[0_2px_10px_rgba(14,14,16,0.03)]">
-                {/* Départ */}
-                <Link
-                  href="/adresse?pour=depart"
-                  className="group flex items-center gap-3.5 border-b border-[#F1EDE7] px-4 py-3.5 transition-colors hover:bg-[#FAF8F5]"
-                >
+              <div className="rounded-2xl border border-[#E5E0D8] bg-white shadow-[0_2px_10px_rgba(14,14,16,0.03)]">
+                {/* Départ : recherche directe en temps réel + lien carte/repère */}
+                <div className="flex items-center gap-3 border-b border-[#F1EDE7] px-4 py-3">
                   <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-brand-500 bg-white" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-bold uppercase tracking-wide text-brand-600">
                       Lieu de ramassage
                     </p>
-                    <p className="truncate text-sm font-bold text-ink-950">
-                      {pickup.commune} · {pickup.landmarkText}
-                    </p>
+                    <PlaceSearchInput
+                      compact
+                      ariaLabel="Lieu de ramassage à Abidjan"
+                      value={
+                        pickupConfigured
+                          ? `${pickup.commune}${pickup.landmarkText ? ` · ${pickup.landmarkText}` : ''}`
+                          : ''
+                      }
+                      placeholder="Ex. Cocody Angré, Marcory Zone 4, Plateau…"
+                      onSelect={(place) => handleSelectPlace('pickup', place)}
+                      onClear={() => clearStop('pickup')}
+                    />
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-500" />
-                </Link>
+                  <Link
+                    href="/adresse?pour=depart"
+                    title="Choisir sur la carte et préciser le contact"
+                    aria-label="Choisir le lieu de ramassage sur la carte"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#EAE6E0] bg-[#FAF8F5] text-ink-600 transition-colors hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600"
+                  >
+                    <MapPin className="h-4 w-4" />
+                  </Link>
+                </div>
 
                 {/* Arrêts intermédiaires (multi-arrêts) */}
                 {extraStops.map((stop, idx) => (
                   <div
-                    key={`${stop.commune}-${idx}`}
+                    key={`extra-${idx}`}
                     className="flex items-center gap-3 border-b border-[#F1EDE7] bg-[#FDFBF8] px-4 py-3"
                   >
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 font-mono text-[10px] font-extrabold text-brand-700">
                       {idx + 2}
                     </span>
-                    <Link
-                      href={`/adresse?pour=arret&index=${idx}`}
-                      className="min-w-0 flex-1 hover:text-brand-600"
-                    >
+                    <div className="min-w-0 flex-1">
                       <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">
                         Arrêt intermédiaire #{idx + 1} (+
                         {formatFcfa(DEFAULT_PRICING[vehicleType].extraStopFcfa)})
                       </p>
-                      <p className="truncate text-sm font-bold text-ink-950">
-                        {stop.commune} · {stop.landmarkText}
-                      </p>
+                      <PlaceSearchInput
+                        compact
+                        ariaLabel={`Arrêt intermédiaire ${idx + 1}`}
+                        value={
+                          stop.landmarkText
+                            ? `${stop.commune}${stop.landmarkText ? ` · ${stop.landmarkText}` : ''}`
+                            : ''
+                        }
+                        placeholder="Rechercher un arrêt à Abidjan…"
+                        onSelect={(place) =>
+                          updateExtraStop(idx, {
+                            commune: place.commune,
+                            landmarkText: place.label,
+                            point: place.point,
+                          })
+                        }
+                        onClear={() =>
+                          updateExtraStop(idx, {
+                            commune: '',
+                            landmarkText: '',
+                          })
+                        }
+                      />
+                    </div>
+                    <Link
+                      href={`/adresse?pour=arret&index=${idx}`}
+                      title="Poser l'arrêt sur la carte"
+                      aria-label={`Poser l'arrêt ${idx + 1} sur la carte`}
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-brand-50 hover:text-brand-600"
+                    >
+                      <MapPin className="h-3.5 w-3.5" />
                     </Link>
                     <button
                       type="button"
@@ -272,22 +338,35 @@ export function BookingWorkspace() {
                   </div>
                 ))}
 
-                {/* Arrivée */}
-                <Link
-                  href="/adresse?pour=arrivee"
-                  className="group flex items-center gap-3.5 border-b border-[#F1EDE7] px-4 py-3.5 transition-colors hover:bg-[#FAF8F5]"
-                >
+                {/* Arrivée : recherche directe en temps réel + lien carte/repère */}
+                <div className="flex items-center gap-3 border-b border-[#F1EDE7] px-4 py-3">
                   <MapPin className="h-4 w-4 shrink-0 text-brand-500" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-bold uppercase tracking-wide text-ink-500">
                       Lieu de livraison
                     </p>
-                    <p className="truncate text-sm font-bold text-ink-950">
-                      {dropoff.commune} · {dropoff.landmarkText}
-                    </p>
+                    <PlaceSearchInput
+                      compact
+                      ariaLabel="Lieu de livraison à Abidjan"
+                      value={
+                        dropoffConfigured
+                          ? `${dropoff.commune}${dropoff.landmarkText ? ` · ${dropoff.landmarkText}` : ''}`
+                          : ''
+                      }
+                      placeholder="Ex. Treichville, Koumassi, Riviera, Plateau…"
+                      onSelect={(place) => handleSelectPlace('dropoff', place)}
+                      onClear={() => clearStop('dropoff')}
+                    />
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-500" />
-                </Link>
+                  <Link
+                    href="/adresse?pour=arrivee"
+                    title="Choisir sur la carte et préciser le destinataire"
+                    aria-label="Choisir le lieu de livraison sur la carte"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#EAE6E0] bg-[#FAF8F5] text-ink-600 transition-colors hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600"
+                  >
+                    <MapPin className="h-4 w-4" />
+                  </Link>
+                </div>
 
                 {/* Bouton + Ajouter un arrêt (style Lalamove) */}
                 <div className="flex items-center justify-between px-4 py-2.5">
@@ -314,33 +393,6 @@ export function BookingWorkspace() {
                     {totalStopsCount}/{MAX_TOTAL_STOPS} arrêts
                   </span>
                 </div>
-              </div>
-
-              {/* Exemples rapides de trajets à Abidjan */}
-              <div className="flex items-center gap-2 overflow-x-auto pt-0.5 pb-1">
-                {ABIDJAN_ROUTE_PRESETS.map((preset) => {
-                  const active = preset.id === routePresetId && extraStops.length === 0;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => {
-                        selectPreset(preset.id);
-                        toast.info(
-                          `Trajet ${preset.label}`,
-                          `Distance estimée ${preset.distanceMeters / 1000} km`,
-                        );
-                      }}
-                      className={
-                        active
-                          ? 'shrink-0 rounded-pill bg-ink-950 px-3.5 py-1.5 text-xs font-bold text-white shadow-card transition-all'
-                          : 'shrink-0 rounded-pill border border-[#EAE4DC] bg-[#FAF8F5] px-3.5 py-1.5 text-xs font-semibold text-ink-700 transition-all hover:border-brand-300 hover:bg-brand-50/40'
-                      }
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
               </div>
             </div>
 
@@ -601,36 +653,58 @@ export function BookingWorkspace() {
             <div className="min-w-0">
               <PriceTag amountFcfa={activeQuote.totalFcfa} size="lg" className="font-mono" />
               <p className="truncate text-xs font-medium text-ink-500">
-                {VEHICLE_META[vehicleType].label} ·{' '}
-                <span className="font-mono">{activeQuote.billedKm} km</span> · {totalStopsCount}{' '}
-                arrêts
+                {hasCompleteRoute ? (
+                  <>
+                    {VEHICLE_META[vehicleType].label} ·{' '}
+                    <span className="font-mono">{activeQuote.billedKm} km</span> · {totalStopsCount}{' '}
+                    arrêts
+                  </>
+                ) : (
+                  <>Tarif de base · {VEHICLE_META[vehicleType].label} (jusqu’à 5 km inclus)</>
+                )}
               </p>
             </div>
-            <Link href="/recapitulatif" className="shrink-0">
-              <BigButton
-                variant="primary"
-                fullWidth={false}
-                className="boro-btn-magnetic px-7"
-              >
-                Suivant
-              </BigButton>
-            </Link>
+            <BigButton
+              type="button"
+              variant="primary"
+              fullWidth={false}
+              onClick={handleProceed}
+              className="boro-btn-magnetic shrink-0 px-7"
+            >
+              Suivant
+            </BigButton>
           </div>
         </section>
 
-        {/* Colonne droite : Grande carte interactive Abidjan + badge ville style Lalamove */}
+        {/* Colonne droite : Grande carte interactive Abidjan + badge ville */}
         <section className="relative order-1 lg:order-2">
           <div className="pointer-events-none absolute right-4 top-4 z-10 rounded-xl border border-[#EAE6E0] bg-white/95 px-4 py-2 text-sm font-extrabold text-ink-950 shadow-elevated backdrop-blur">
             Abidjan
           </div>
           <MapView
             mode="route"
-            pickupPoint={pickup.point}
-            extraStopPoints={extraStops.map((s) => s.point)}
-            dropoffPoint={dropoff.point}
-            pickupLabel={`${pickup.commune} · ${pickup.landmarkText.slice(0, 22)}`}
-            dropoffLabel={`${dropoff.commune} · ${dropoff.landmarkText.slice(0, 22)}`}
-            routeBadge={`${activeQuote.billedKm} km · ${etaLabel} · ${nearbyDrivers} livreurs proches`}
+            pickupPoint={pickupConfigured ? pickup.point : undefined}
+            extraStopPoints={configuredExtraPoints}
+            dropoffPoint={dropoffConfigured ? dropoff.point : undefined}
+            pickupLabel={
+              pickupConfigured
+                ? `${pickup.commune}${pickup.landmarkText ? ` · ${pickup.landmarkText.slice(0, 22)}` : ''}`
+                : undefined
+            }
+            dropoffLabel={
+              dropoffConfigured
+                ? `${dropoff.commune}${dropoff.landmarkText ? ` · ${dropoff.landmarkText.slice(0, 22)}` : ''}`
+                : undefined
+            }
+            showRoute={hasCompleteRoute}
+            showDriver={false}
+            routeBadge={
+              hasCompleteRoute
+                ? `${activeQuote.billedKm} km · ${etaLabel}`
+                : pickupConfigured
+                  ? 'Choisissez maintenant le lieu de livraison'
+                  : 'Indiquez votre départ et votre destination'
+            }
             trafficBadge={
               scheduleMode === 'later'
                 ? `Programmé : ${scheduledSlot}`

@@ -1,9 +1,8 @@
 import { DEFAULT_PRICING, formatFcfa, VEHICLE_META, VEHICLE_TYPES } from '@boro/core';
-import { Card } from '@boro/ui';
+import { Card, MotoIcon } from '@boro/ui';
 import {
   ArrowRight,
   Banknote,
-  Bike,
   CheckCircle2,
   MapPin,
   MessageCircle,
@@ -215,7 +214,7 @@ export default function HomePage() {
         <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink-950 p-8 text-white md:flex-row md:items-center md:p-10">
           <div className="max-w-xl space-y-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-400">
-              <Bike className="h-4 w-4" />
+              <MotoIcon className="h-4 w-4" />
               Nomax Livreur
             </span>
             <h2 className="text-2xl font-extrabold sm:text-3xl">

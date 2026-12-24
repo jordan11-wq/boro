@@ -6,9 +6,9 @@ import {
   formatCiPhone,
   formatFcfa,
 } from '@boro/core';
-import { BigButton, Card, StarRating, StatusBadge } from '@boro/ui';
+import { BigButton, Card, MotoIcon, StarRating, StatusBadge } from '@boro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bike, HelpCircle, LogOut, ShieldCheck } from 'lucide-react';
+import { HelpCircle, LogOut, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -92,7 +92,7 @@ export default function DriverProfilePage() {
 
           <div className="flex items-center gap-3 rounded-2xl bg-surface-muted p-4">
             <span className="flex h-10 w-10 items-center justify-center rounded-squircle bg-ink-950 text-white">
-              <Bike className="h-5 w-5" />
+              <MotoIcon className="h-5 w-5" />
             </span>
             <div>
               <p className="text-sm font-extrabold text-ink-950">

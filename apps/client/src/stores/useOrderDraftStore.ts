@@ -28,6 +28,8 @@ export interface RoutePreset {
 export const MAX_TOTAL_STOPS = 5;
 export const MAX_EXTRA_STOPS = MAX_TOTAL_STOPS - 2;
 
+export const ABIDJAN_CENTER_POINT: GeoPoint = { lat: 5.3364, lng: -4.0267 };
+
 export const SCHEDULE_SLOTS = [
   "Aujourd'hui · 16:00",
   "Aujourd'hui · 18:00",
@@ -38,17 +40,17 @@ export const SCHEDULE_SLOTS = [
 export const ABIDJAN_ROUTE_PRESETS: readonly RoutePreset[] = [
   {
     id: 'yopougon-local',
-    label: 'Yopougon Siporex → Niangon',
+    label: 'Yopougon → Niangon',
     pickup: {
       commune: 'Yopougon',
-      landmarkText: 'Carrefour Siporex, pharmacie Siporex',
+      landmarkText: 'Carrefour Siporex',
       contactName: '',
       contactPhone: '',
       point: { lat: 5.3468, lng: -4.0695 },
     },
     dropoff: {
       commune: 'Yopougon',
-      landmarkText: 'Niangon Nord, carrefour Sapeurs-Pompiers',
+      landmarkText: 'Niangon Nord',
       contactName: '',
       contactPhone: '',
       point: { lat: 5.3342, lng: -4.0912 },
@@ -63,14 +65,14 @@ export const ABIDJAN_ROUTE_PRESETS: readonly RoutePreset[] = [
     label: 'Yopougon → Adjamé',
     pickup: {
       commune: 'Yopougon',
-      landmarkText: 'Carrefour Siporex, gare de Yopougon',
+      landmarkText: 'Carrefour Siporex',
       contactName: '',
       contactPhone: '',
       point: { lat: 5.3468, lng: -4.0695 },
     },
     dropoff: {
       commune: 'Adjamé',
-      landmarkText: 'Liberté, face Forum des Marchés',
+      landmarkText: 'Liberté, Forum des Marchés',
       contactName: '',
       contactPhone: '',
       point: { lat: 5.3536, lng: -4.0229 },
@@ -85,14 +87,14 @@ export const ABIDJAN_ROUTE_PRESETS: readonly RoutePreset[] = [
     label: 'Marcory → Cocody',
     pickup: {
       commune: 'Marcory',
-      landmarkText: 'Zone 4, face pharmacie des Lagunes',
+      landmarkText: 'Zone 4',
       contactName: '',
       contactPhone: '',
       point: { lat: 5.3018, lng: -3.9962 },
     },
     dropoff: {
       commune: 'Cocody',
-      landmarkText: 'Angré 8e Tranche, carrefour Gestoci',
+      landmarkText: 'Angré 8e Tranche',
       contactName: '',
       contactPhone: '',
       point: { lat: 5.3885, lng: -3.9871 },
@@ -107,14 +109,14 @@ export const ABIDJAN_ROUTE_PRESETS: readonly RoutePreset[] = [
     label: 'Marcory → Yopougon',
     pickup: {
       commune: 'Marcory',
-      landmarkText: 'Zone 4, rue Pierre-et-Marie-Curie',
+      landmarkText: 'Zone 4',
       contactName: '',
       contactPhone: '',
       point: { lat: 5.3018, lng: -3.9962 },
     },
     dropoff: {
       commune: 'Yopougon',
-      landmarkText: 'Niangon, carrefour Sapeurs-Pompiers',
+      landmarkText: 'Niangon',
       contactName: '',
       contactPhone: '',
       point: { lat: 5.3371, lng: -4.0752 },
@@ -126,32 +128,20 @@ export const ABIDJAN_ROUTE_PRESETS: readonly RoutePreset[] = [
   },
 ];
 
-const EXTRA_STOP_TEMPLATES: readonly DraftStop[] = [
-  {
-    commune: 'Plateau',
-    landmarkText: 'Immeuble Postel 2001, boulevard Angoulvant',
+function createEmptyStop(): DraftStop {
+  return {
+    commune: '',
+    landmarkText: '',
     contactName: '',
     contactPhone: '',
-    point: { lat: 5.3267, lng: -4.0205 },
-  },
-  {
-    commune: 'Treichville',
-    landmarkText: 'Avenue 16, près du Grand Marché',
-    contactName: '',
-    contactPhone: '',
-    point: { lat: 5.2981, lng: -4.0067 },
-  },
-  {
-    commune: 'Koumassi',
-    landmarkText: 'Grand Carrefour, pharmacie de Koumassi',
-    contactName: '',
-    contactPhone: '',
-    point: { lat: 5.2932, lng: -3.9566 },
-  },
-];
+    point: { ...ABIDJAN_CENTER_POINT },
+  };
+}
 
 interface OrderDraftState {
   routePresetId: string;
+  pickupConfigured: boolean;
+  dropoffConfigured: boolean;
   pickup: DraftStop;
   extraStops: DraftStop[];
   dropoff: DraftStop;
@@ -173,6 +163,7 @@ interface OrderDraftState {
   payer: Payer;
   selectPreset: (presetId: string) => void;
   updateStop: (kind: 'pickup' | 'dropoff', patch: Partial<DraftStop>) => void;
+  clearStop: (kind: 'pickup' | 'dropoff') => void;
   addExtraStop: () => void;
   removeExtraStop: (index: number) => void;
   updateExtraStop: (index: number, patch: Partial<DraftStop>) => void;
@@ -210,7 +201,8 @@ function estimateTotalRouteMeters(
   extraStops: DraftStop[],
   dropoff: DraftStop,
 ): number {
-  const chain = [pickup, ...extraStops, dropoff];
+  const configuredExtras = extraStops.filter((s) => Boolean(s.landmarkText.trim()));
+  const chain = [pickup, ...configuredExtras, dropoff];
   let total = 0;
   for (let i = 0; i < chain.length - 1; i += 1) {
     total += estimateSegmentRoadMeters(chain[i]!.point, chain[i + 1]!.point);
@@ -218,17 +210,36 @@ function estimateTotalRouteMeters(
   return total;
 }
 
-const DEFAULT_PRESET = ABIDJAN_ROUTE_PRESETS[0]!;
+function computeRouteMetrics(
+  pickupConfigured: boolean,
+  dropoffConfigured: boolean,
+  pickup: DraftStop,
+  extraStops: DraftStop[],
+  dropoff: DraftStop,
+) {
+  if (!pickupConfigured || !dropoffConfigured) {
+    return { distanceMeters: 0, durationSeconds: 0, etaLabel: '' };
+  }
+  const distanceMeters = estimateTotalRouteMeters(pickup, extraStops, dropoff);
+  const durationSeconds = Math.max(600, Math.round((distanceMeters / 1000) * 150));
+  return {
+    distanceMeters,
+    durationSeconds,
+    etaLabel: `~${Math.round(durationSeconds / 60)} min`,
+  };
+}
 
 export const useOrderDraftStore = create<OrderDraftState>((set) => ({
-  routePresetId: DEFAULT_PRESET.id,
-  pickup: { ...DEFAULT_PRESET.pickup },
+  routePresetId: '',
+  pickupConfigured: false,
+  dropoffConfigured: false,
+  pickup: createEmptyStop(),
   extraStops: [],
-  dropoff: { ...DEFAULT_PRESET.dropoff },
-  distanceMeters: DEFAULT_PRESET.distanceMeters,
-  durationSeconds: DEFAULT_PRESET.durationSeconds,
-  etaLabel: DEFAULT_PRESET.etaLabel,
-  nearbyDrivers: DEFAULT_PRESET.nearbyDrivers,
+  dropoff: createEmptyStop(),
+  distanceMeters: 0,
+  durationSeconds: 0,
+  etaLabel: '',
+  nearbyDrivers: 0,
   vehicleType: 'moto',
   scheduleMode: 'now',
   scheduledSlot: SCHEDULE_SLOTS[0],
@@ -243,9 +254,12 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
   payer: 'expediteur',
 
   selectPreset: (presetId) => {
-    const preset = ABIDJAN_ROUTE_PRESETS.find((p) => p.id === presetId) ?? DEFAULT_PRESET;
+    const preset = ABIDJAN_ROUTE_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
     set({
       routePresetId: preset.id,
+      pickupConfigured: true,
+      dropoffConfigured: true,
       pickup: { ...preset.pickup },
       extraStops: [],
       dropoff: { ...preset.dropoff },
@@ -261,48 +275,95 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
       const nextStop = { ...state[kind], ...patch };
       const nextPickup = kind === 'pickup' ? nextStop : state.pickup;
       const nextDropoff = kind === 'dropoff' ? nextStop : state.dropoff;
-      const distanceMeters = patch.point
-        ? estimateTotalRouteMeters(nextPickup, state.extraStops, nextDropoff)
-        : state.distanceMeters;
-      const durationSeconds = Math.max(600, Math.round((distanceMeters / 1000) * 150));
+      const isAddressPatch =
+        patch.point !== undefined ||
+        patch.landmarkText !== undefined ||
+        patch.commune !== undefined;
+      const hasAddress = Boolean(nextStop.landmarkText.trim() || nextStop.commune.trim());
+
+      const nextPickupConfigured =
+        kind === 'pickup'
+          ? isAddressPatch
+            ? hasAddress
+            : state.pickupConfigured
+          : state.pickupConfigured;
+      const nextDropoffConfigured =
+        kind === 'dropoff'
+          ? isAddressPatch
+            ? hasAddress
+            : state.dropoffConfigured
+          : state.dropoffConfigured;
+
+      const metrics = computeRouteMetrics(
+        nextPickupConfigured,
+        nextDropoffConfigured,
+        nextPickup,
+        state.extraStops,
+        nextDropoff,
+      );
+
       return {
+        routePresetId: isAddressPatch ? 'custom' : state.routePresetId,
+        pickupConfigured: nextPickupConfigured,
+        dropoffConfigured: nextDropoffConfigured,
         [kind]: nextStop,
-        distanceMeters,
-        durationSeconds,
-        etaLabel: `~${Math.round(durationSeconds / 60)} min`,
+        ...metrics,
+      };
+    }),
+
+  clearStop: (kind) =>
+    set((state) => {
+      const empty = createEmptyStop();
+      const nextPickup = kind === 'pickup' ? empty : state.pickup;
+      const nextDropoff = kind === 'dropoff' ? empty : state.dropoff;
+      const nextPickupConfigured = kind === 'pickup' ? false : state.pickupConfigured;
+      const nextDropoffConfigured = kind === 'dropoff' ? false : state.dropoffConfigured;
+      const metrics = computeRouteMetrics(
+        nextPickupConfigured,
+        nextDropoffConfigured,
+        nextPickup,
+        state.extraStops,
+        nextDropoff,
+      );
+      return {
+        routePresetId: 'custom',
+        pickupConfigured: nextPickupConfigured,
+        dropoffConfigured: nextDropoffConfigured,
+        [kind]: empty,
+        ...metrics,
       };
     }),
 
   addExtraStop: () =>
     set((state) => {
       if (state.extraStops.length >= MAX_EXTRA_STOPS) return state;
-      const template =
-        EXTRA_STOP_TEMPLATES[state.extraStops.length % EXTRA_STOP_TEMPLATES.length]!;
-      const nextExtraStops = [...state.extraStops, { ...template }];
-      const distanceMeters = estimateTotalRouteMeters(state.pickup, nextExtraStops, state.dropoff);
-      const durationSeconds = Math.max(600, Math.round((distanceMeters / 1000) * 150));
+      const nextExtraStops = [...state.extraStops, createEmptyStop()];
+      const metrics = computeRouteMetrics(
+        state.pickupConfigured,
+        state.dropoffConfigured,
+        state.pickup,
+        nextExtraStops,
+        state.dropoff,
+      );
       return {
         extraStops: nextExtraStops,
-        distanceMeters,
-        durationSeconds,
-        etaLabel: `~${Math.round(durationSeconds / 60)} min`,
+        ...metrics,
       };
     }),
 
   removeExtraStop: (index) =>
     set((state) => {
       const nextExtraStops = state.extraStops.filter((_, idx) => idx !== index);
-      const preset = ABIDJAN_ROUTE_PRESETS.find((p) => p.id === state.routePresetId);
-      const distanceMeters =
-        nextExtraStops.length === 0 && preset
-          ? preset.distanceMeters
-          : estimateTotalRouteMeters(state.pickup, nextExtraStops, state.dropoff);
-      const durationSeconds = Math.max(600, Math.round((distanceMeters / 1000) * 150));
+      const metrics = computeRouteMetrics(
+        state.pickupConfigured,
+        state.dropoffConfigured,
+        state.pickup,
+        nextExtraStops,
+        state.dropoff,
+      );
       return {
         extraStops: nextExtraStops,
-        distanceMeters,
-        durationSeconds,
-        etaLabel: `~${Math.round(durationSeconds / 60)} min`,
+        ...metrics,
       };
     }),
 
@@ -312,15 +373,16 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
       const nextExtraStops = state.extraStops.map((s, idx) =>
         idx === index ? { ...s, ...patch } : s,
       );
-      const distanceMeters = patch.point
-        ? estimateTotalRouteMeters(state.pickup, nextExtraStops, state.dropoff)
-        : state.distanceMeters;
-      const durationSeconds = Math.max(600, Math.round((distanceMeters / 1000) * 150));
+      const metrics = computeRouteMetrics(
+        state.pickupConfigured,
+        state.dropoffConfigured,
+        state.pickup,
+        nextExtraStops,
+        state.dropoff,
+      );
       return {
         extraStops: nextExtraStops,
-        distanceMeters,
-        durationSeconds,
-        etaLabel: `~${Math.round(durationSeconds / 60)} min`,
+        ...metrics,
       };
     }),
 
@@ -348,6 +410,8 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
   loadFromOrder: (order) =>
     set({
       routePresetId: 'custom',
+      pickupConfigured: true,
+      dropoffConfigured: true,
       pickup: {
         commune: order.pickup.commune,
         landmarkText: order.pickup.landmarkText,
@@ -382,14 +446,16 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
 
   resetDraft: () =>
     set({
-      routePresetId: DEFAULT_PRESET.id,
-      pickup: { ...DEFAULT_PRESET.pickup },
+      routePresetId: '',
+      pickupConfigured: false,
+      dropoffConfigured: false,
+      pickup: createEmptyStop(),
       extraStops: [],
-      dropoff: { ...DEFAULT_PRESET.dropoff },
-      distanceMeters: DEFAULT_PRESET.distanceMeters,
-      durationSeconds: DEFAULT_PRESET.durationSeconds,
-      etaLabel: DEFAULT_PRESET.etaLabel,
-      nearbyDrivers: DEFAULT_PRESET.nearbyDrivers,
+      dropoff: createEmptyStop(),
+      distanceMeters: 0,
+      durationSeconds: 0,
+      etaLabel: '',
+      nearbyDrivers: 0,
       vehicleType: 'moto',
       scheduleMode: 'now',
       scheduledSlot: SCHEDULE_SLOTS[0],

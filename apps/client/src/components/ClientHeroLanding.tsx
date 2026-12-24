@@ -8,11 +8,10 @@ import {
   formatFcfa,
   type FixedPriceVehicleType,
 } from '@boro/core';
-import { Logo, PriceTag, StatusBadge, VehicleIllustration } from '@boro/ui';
+import { Logo, MotoIcon, PriceTag, StatusBadge, VehicleIllustration } from '@boro/ui';
 import {
   ArrowLeft,
   ArrowRight,
-  Bike,
   CheckCircle2,
   MapPin,
   Menu,
@@ -103,7 +102,7 @@ const HOW_IT_WORKS = [
     description:
       'Choisissez votre véhicule dès 1 000 FCFA (5 km inclus). Votre commande est envoyée aux livreurs indépendants les plus proches.',
     meta: 'Tarif affiché avant validation',
-    icon: Bike,
+    icon: MotoIcon,
   },
   {
     step: '03',
@@ -493,7 +492,7 @@ export function ClientHeroLanding() {
                   <div className="absolute left-[46%] top-[44%] -translate-x-1/2 -translate-y-1/2">
                     <span className="boro-radar-ping absolute inset-0 rounded-full bg-[#F2541B]" />
                     <span className="relative flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white bg-[#F2541B] text-white shadow-cta">
-                      <Bike className="h-4 w-4" />
+                      <MotoIcon className="h-4 w-4" />
                     </span>
                   </div>
 

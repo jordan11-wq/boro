@@ -2,6 +2,7 @@
 
 import {
   DEFAULT_PRICING_CATALOG,
+  GRAND_ABIDJAN_COMMUNES,
   MAX_COMMISSION_PCT,
   PRIORITY_FEE_OPTIONS,
   computeQuote,
@@ -11,6 +12,7 @@ import {
   type PriceBreakdown,
   type PricingCatalogConfig,
   type PricingSettingsConfig,
+  type RainModeZoneConfig,
   type SurchargeConfig,
   type VehiclePricingConfig,
 } from '@boro/core';
@@ -19,6 +21,7 @@ import { Button, Card, PriceTag, StatusBadge } from '@boro/ui';
 import {
   Calculator,
   CheckCircle2,
+  CloudRain,
   History,
   Percent,
   Plus,
@@ -33,7 +36,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '@/components/AdminShell';
 import { useAdminData } from '@/providers/AdminProviders';
 
-type TabKey = 'vehicles' | 'surcharges' | 'promos' | 'simulator' | 'history';
+type TabKey = 'vehicles' | 'surcharges' | 'rain' | 'promos' | 'simulator' | 'history';
 
 interface PricingChangeLogEntry {
   id: string;
@@ -120,6 +123,13 @@ const SETTING_META: Array<{
   { key: 'momoFeePct', dbKey: 'momo_fee_pct', label: 'Frais Mobile Money moyens', unit: '%', type: 'number', step: 0.1 },
   { key: 'maxDriverCancelsBeforeSuspend', dbKey: 'max_driver_cancels_before_suspend', label: 'Seuil annulations livreur avant suspension', unit: 'courses', type: 'number', step: 1 },
   { key: 'absorbMomoFees', dbKey: 'absorb_momo_fees', label: 'Frais Mobile Money absorbés par la plateforme', type: 'boolean' },
+  { key: 'dailySubscriptionEnabled', dbKey: 'daily_subscription_enabled', label: 'Mode abonnement journalier livreur (0 % commission) activé', type: 'boolean' },
+  { key: 'insuranceMandatoryThresholdFcfa', dbKey: 'insurance_mandatory_threshold_fcfa', label: 'Seuil assurance colis obligatoire (colis de valeur)', unit: 'FCFA', type: 'number', step: 10000 },
+  { key: 'insuranceRatePct', dbKey: 'insurance_rate_pct', label: 'Taux assurance colis (% valeur déclarée)', unit: '%', type: 'number', step: 0.5 },
+  { key: 'insuranceMinFcfa', dbKey: 'insurance_min_fcfa', label: 'Montant minimum assurance colis', unit: 'FCFA', type: 'number', step: 50 },
+  { key: 'valueParcelReturnCutoffHour', dbKey: 'value_parcel_return_cutoff_hour', label: 'Heure limite retour jour même (colis de valeur)', unit: 'h', type: 'number', step: 1 },
+  { key: 'rainBonusDefaultFcfa', dbKey: 'rain_bonus_default_fcfa', label: 'Bonus pluie par défaut (moto / tricycle)', unit: 'FCFA', type: 'number', step: 50 },
+  { key: 'minDeliveryAttemptsBeforeReturn', dbKey: 'min_delivery_attempts_before_return', label: 'Tentatives d’appel min. avant retour expéditeur', unit: 'essais', type: 'number', step: 1 },
 ];
 
 export default function AdminPricingPage() {
@@ -133,6 +143,9 @@ export default function AdminPricingPage() {
   );
   const [surcharges, setSurcharges] = useState<SurchargeConfig[]>(defaults.surcharges);
   const [settings, setSettings] = useState<PricingSettingsConfig>(defaults.settings);
+  const [rainZones, setRainZones] = useState<RainModeZoneConfig[]>(() =>
+    GRAND_ABIDJAN_COMMUNES.map((commune) => ({ commune, active: false, bonusFcfa: 200 })),
+  );
   const [promotions, setPromotions] = useState<CommissionPromotionConfig[]>([]);
   const [changeLog, setChangeLog] = useState<PricingChangeLogEntry[]>([]);
 
@@ -156,6 +169,8 @@ export default function AdminPricingPage() {
     isHeavy: false,
     waitingFeePer5MinFcfa: 100,
     cancelFeeFcfa: 300,
+    dailySubscriptionFcfa: 1500,
+    returnFeeFcfa: 500,
     commissionPct: 14,
   });
 
@@ -177,6 +192,11 @@ export default function AdminPricingPage() {
   const [simWaitingMin, setSimWaitingMin] = useState(0);
   const [simHandlingHelpers, setSimHandlingHelpers] = useState(0);
   const [simNight, setSimNight] = useState(false);
+  const [simRain, setSimRain] = useState(false);
+  const [simDriverSub, setSimDriverSub] = useState(false);
+  const [simReturn, setSimReturn] = useState(false);
+  const [simDeclaredValue, setSimDeclaredValue] = useState(0);
+  const [simInsurance, setSimInsurance] = useState(false);
   const [simPriorityFcfa, setSimPriorityFcfa] = useState(0);
   const [simCodFcfa, setSimCodFcfa] = useState(0);
   const [simServerQuote, setSimServerQuote] = useState<PriceBreakdown | null>(null);
@@ -186,12 +206,13 @@ export default function AdminPricingPage() {
     const sb = getUntypedSb(data);
     if (!sb) return;
 
-    const [vehRes, commRes, surRes, setRes, promoRes, logRes] = await Promise.all([
+    const [vehRes, commRes, surRes, setRes, promoRes, rainRes, logRes] = await Promise.all([
       sb.from('vehicle_types').select('*').order('sort_order', { ascending: true }),
       sb.from('commission_rules').select('*'),
       sb.from('surcharges').select('*').order('code', { ascending: true }),
       sb.from('pricing_settings').select('*'),
       sb.from('commission_promotions').select('*').order('created_at', { ascending: false }),
+      sb.from('rain_mode_zones').select('*').order('commune', { ascending: true }),
       sb.from('pricing_change_log').select('*').order('created_at', { ascending: false }),
     ]);
 
@@ -213,8 +234,20 @@ export default function AdminPricingPage() {
           isHeavy: Boolean(r.is_heavy),
           waitingFeePer5MinFcfa: Number(r.waiting_fee_per_5min_fcfa ?? 100),
           cancelFeeFcfa: Number(r.cancel_fee_fcfa ?? 300),
+          dailySubscriptionFcfa: Number(r.daily_subscription_fcfa ?? 1000),
+          returnFeeFcfa: Number(r.return_fee_fcfa ?? 500),
           active: Boolean(r.active ?? true),
           sortOrder: Number(r.sort_order ?? idx + 1),
+        })),
+      );
+    }
+
+    if (rainRes.data && rainRes.data.length > 0) {
+      setRainZones(
+        rainRes.data.map((r) => ({
+          commune: String(r.commune),
+          active: Boolean(r.active),
+          bonusFcfa: Number(r.bonus_fcfa ?? 200),
         })),
       );
     }
@@ -316,8 +349,9 @@ export default function AdminPricingPage() {
       surcharges: Object.fromEntries(surcharges.map((s) => [s.code, s])),
       settings,
       promotions,
+      rainZones,
     }),
-    [vehicles, commissions, surcharges, settings, promotions],
+    [vehicles, commissions, surcharges, settings, promotions, rainZones],
   );
 
   const localSimQuote = useMemo(() => {
@@ -331,6 +365,11 @@ export default function AdminPricingPage() {
         handlingHelpers: simHandlingHelpers,
         priorityFeeFcfa: simPriorityFcfa,
         codAmountFcfa: simCodFcfa,
+        rainMode: simRain,
+        driverSubscriptionActive: simDriverSub,
+        returnToSender: simReturn,
+        declaredValueFcfa: simDeclaredValue,
+        insuranceSelected: simInsurance,
       },
       dt,
       liveCatalog,
@@ -342,6 +381,11 @@ export default function AdminPricingPage() {
     simWaitingMin,
     simHandlingHelpers,
     simNight,
+    simRain,
+    simDriverSub,
+    simReturn,
+    simDeclaredValue,
+    simInsurance,
     simPriorityFcfa,
     simCodFcfa,
     liveCatalog,
@@ -360,6 +404,11 @@ export default function AdminPricingPage() {
           handlingHelpers: simHandlingHelpers,
           priorityFeeFcfa: simPriorityFcfa,
           codAmountFcfa: simCodFcfa,
+          rainMode: simRain,
+          driverSubscriptionActive: simDriverSub,
+          returnToSender: simReturn,
+          declaredValueFcfa: simDeclaredValue,
+          insuranceSelected: simInsurance,
         },
         at: dt,
       });
@@ -446,6 +495,8 @@ export default function AdminPricingPage() {
           is_heavy: v.isHeavy,
           waiting_fee_per_5min_fcfa: Math.max(0, Math.round(v.waitingFeePer5MinFcfa)),
           cancel_fee_fcfa: Math.max(0, Math.round(v.cancelFeeFcfa)),
+          daily_subscription_fcfa: Math.max(0, Math.round(v.dailySubscriptionFcfa)),
+          return_fee_fcfa: Math.max(0, Math.round(v.returnFeeFcfa)),
           active: v.active,
           sort_order: idx + 1,
         }));
@@ -506,6 +557,17 @@ export default function AdminPricingPage() {
           .upsert(settingRows, { onConflict: 'key' });
         if (setErr) throw new Error(setErr.message);
 
+        // 5) Zones mode pluie
+        const rainRows = rainZones.map((z) => ({
+          commune: z.commune,
+          active: z.active,
+          bonus_fcfa: Math.max(0, Math.round(z.bonusFcfa)),
+        }));
+        const { error: rainErr } = await sb
+          .from('rain_mode_zones')
+          .upsert(rainRows, { onConflict: 'commune' });
+        if (rainErr) throw new Error(rainErr.message);
+
         await loadAllFromDb();
       }
       setFeedback({
@@ -552,6 +614,8 @@ export default function AdminPricingPage() {
       isHeavy: newVehicle.isHeavy,
       waitingFeePer5MinFcfa: newVehicle.waitingFeePer5MinFcfa,
       cancelFeeFcfa: newVehicle.cancelFeeFcfa,
+      dailySubscriptionFcfa: newVehicle.dailySubscriptionFcfa,
+      returnFeeFcfa: newVehicle.returnFeeFcfa,
       active: true,
       sortOrder: vehicles.length + 1,
     };
@@ -580,6 +644,8 @@ export default function AdminPricingPage() {
         is_heavy: entry.isHeavy,
         waiting_fee_per_5min_fcfa: entry.waitingFeePer5MinFcfa,
         cancel_fee_fcfa: entry.cancelFeeFcfa,
+        daily_subscription_fcfa: entry.dailySubscriptionFcfa,
+        return_fee_fcfa: entry.returnFeeFcfa,
         active: true,
         sort_order: vehicles.length + 1,
       });
@@ -685,12 +751,38 @@ export default function AdminPricingPage() {
     }
   };
 
+  const handleToggleRainZone = async (zone: RainModeZoneConfig) => {
+    const nextActive = !zone.active;
+    setRainZones((prev) =>
+      prev.map((z) => (z.commune === zone.commune ? { ...z, active: nextActive } : z)),
+    );
+    const sb = getUntypedSb(data);
+    if (sb) {
+      const { error } = await sb
+        .from('rain_mode_zones')
+        .upsert(
+          { commune: zone.commune, active: nextActive, bonus_fcfa: zone.bonusFcfa },
+          { onConflict: 'commune' },
+        );
+      if (error) {
+        setFeedback({ kind: 'err', text: error.message });
+        return;
+      }
+      await loadAllFromDb();
+    }
+    setFeedback({
+      kind: 'ok',
+      text: `Mode pluie ${nextActive ? 'activé' : 'désactivé'} sur ${zone.commune} (+${formatFcfa(zone.bonusFcfa)} moto/tricycle).`,
+    });
+  };
+
   const displayQuote = simServerQuote ?? localSimQuote;
   const selectedSimVehicleObj = vehicles.find((v) => v.code === simVehicle);
 
   const TABS: Array<{ key: TabKey; label: string; icon: typeof Truck }> = [
     { key: 'vehicles', label: 'Véhicules & commissions', icon: Truck },
     { key: 'surcharges', label: 'Suppléments & seuils', icon: SlidersHorizontal },
+    { key: 'rain', label: 'Mode pluie (zones)', icon: CloudRain },
     { key: 'promos', label: 'Promotions commission', icon: Sparkles },
     { key: 'simulator', label: 'Simulateur de prix', icon: Calculator },
     { key: 'history', label: 'Historique', icon: History },
@@ -952,6 +1044,7 @@ export default function AdminPricingPage() {
                     <th className="pb-3">Prix / km (F)</th>
                     <th className="pb-3">Min (F)</th>
                     <th className="pb-3">Commission (≤ 15 %)</th>
+                    <th className="pb-3">Abo. jour · Retour</th>
                     <th className="pb-3">Attente /5m · Annul.</th>
                     <th className="pb-3">Poids max</th>
                     <th className="pb-3">État</th>
@@ -1056,6 +1149,40 @@ export default function AdminPricingPage() {
                                 updateCommissionField(v.code, 'value', Number(e.target.value || 0))
                               }
                               className="w-20 rounded-xl border border-surface-border bg-surface-muted px-2.5 py-1.5 font-mono text-xs font-bold text-ink-950"
+                            />
+                          </div>
+                        </td>
+                        <td className="py-4 pr-2">
+                          <div className="flex items-center gap-1">
+                            <input
+                              type="number"
+                              min={0}
+                              step={500}
+                              aria-label={`Abonnement jour ${v.name}`}
+                              value={v.dailySubscriptionFcfa}
+                              onChange={(e) =>
+                                updateVehicleField(
+                                  v.code,
+                                  'dailySubscriptionFcfa',
+                                  Number(e.target.value || 0),
+                                )
+                              }
+                              className="w-20 rounded-lg border border-surface-border bg-surface-muted px-2 py-1 font-mono text-xs"
+                            />
+                            <input
+                              type="number"
+                              min={0}
+                              step={100}
+                              aria-label={`Frais retour ${v.name}`}
+                              value={v.returnFeeFcfa}
+                              onChange={(e) =>
+                                updateVehicleField(
+                                  v.code,
+                                  'returnFeeFcfa',
+                                  Number(e.target.value || 0),
+                                )
+                              }
+                              className="w-20 rounded-lg border border-surface-border bg-surface-muted px-2 py-1 font-mono text-xs"
                             />
                           </div>
                         </td>
@@ -1260,6 +1387,71 @@ export default function AdminPricingPage() {
             </div>
           </Card>
         </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* ONGLET 2 bis : MODE PLUIE PAR ZONE (21 COMMUNES DU GRAND ABIDJAN)    */}
+      {/* ==================================================================== */}
+      {activeTab === 'rain' && (
+        <Card padding="lg" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-extrabold text-ink-950">
+                Mode pluie par zone (Grand Abidjan)
+              </h2>
+              <p className="text-xs text-ink-500">
+                Activez le bonus pluie (+200 F par défaut, moto et tricycle uniquement, 100 %
+                livreur) sur les communes touchées. Affiché immédiatement aux clients avant
+                validation.
+              </p>
+            </div>
+            <StatusBadge
+              label={`${rainZones.filter((z) => z.active).length} zone(s) en pluie`}
+              tone={rainZones.some((z) => z.active) ? 'warning' : 'info'}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {rainZones.map((zone) => (
+              <div
+                key={zone.commune}
+                className={
+                  zone.active
+                    ? 'flex items-center justify-between gap-3 rounded-2xl border-2 border-blue-400 bg-blue-50/70 p-3.5'
+                    : 'flex items-center justify-between gap-3 rounded-2xl border border-surface-border bg-surface-subtle p-3.5'
+                }
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-extrabold text-ink-950">{zone.commune}</p>
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <span className="text-[11px] font-semibold text-ink-500">Bonus :</span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={50}
+                      aria-label={`Bonus pluie ${zone.commune}`}
+                      value={zone.bonusFcfa}
+                      onChange={(e) => {
+                        const val = Math.max(0, Number(e.target.value || 0));
+                        setRainZones((prev) =>
+                          prev.map((z) => (z.commune === zone.commune ? { ...z, bonusFcfa: val } : z)),
+                        );
+                      }}
+                      className="w-20 rounded-lg border border-surface-border bg-white px-2 py-0.5 font-mono text-xs font-bold"
+                    />
+                    <span className="font-mono text-[11px] text-ink-500">F</span>
+                  </div>
+                </div>
+                <button type="button" onClick={() => void handleToggleRainZone(zone)}>
+                  <StatusBadge
+                    label={zone.active ? 'Pluie active' : 'Normal'}
+                    tone={zone.active ? 'warning' : 'info'}
+                  />
+                </button>
+              </div>
+            ))}
+          </div>
+        </Card>
       )}
 
       {/* ==================================================================== */}
@@ -1532,20 +1724,98 @@ export default function AdminPricingPage() {
               </label>
             </div>
 
-            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-surface-border bg-surface-subtle px-3.5 py-2.5">
-              <span className="text-xs font-bold text-ink-800">
-                Simuler course de nuit (23 h · +{settings.nightSurchargePct} %)
-              </span>
-              <input
-                type="checkbox"
-                checked={simNight}
-                onChange={(e) => {
-                  setSimNight(e.target.checked);
-                  setSimServerQuote(null);
-                }}
-                className="h-4 w-4 accent-brand-500"
-              />
-            </label>
+            <div className="space-y-2">
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-surface-border bg-surface-subtle px-3.5 py-2.5">
+                <span className="text-xs font-bold text-ink-800">
+                  Simuler course de nuit (23 h · +{settings.nightSurchargePct} %)
+                </span>
+                <input
+                  type="checkbox"
+                  checked={simNight}
+                  onChange={(e) => {
+                    setSimNight(e.target.checked);
+                    setSimServerQuote(null);
+                  }}
+                  className="h-4 w-4 accent-brand-500"
+                />
+              </label>
+
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-surface-border bg-surface-subtle px-3.5 py-2.5">
+                <span className="text-xs font-bold text-ink-800">
+                  Mode pluie actif (+{settings.rainBonusDefaultFcfa} F moto/tricycle · 100 % livreur)
+                </span>
+                <input
+                  type="checkbox"
+                  checked={simRain}
+                  onChange={(e) => {
+                    setSimRain(e.target.checked);
+                    setSimServerQuote(null);
+                  }}
+                  className="h-4 w-4 accent-brand-500"
+                />
+              </label>
+
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-surface-border bg-surface-subtle px-3.5 py-2.5">
+                <span className="text-xs font-bold text-ink-800">
+                  Livreur en abonnement journalier (0 % commission)
+                </span>
+                <input
+                  type="checkbox"
+                  checked={simDriverSub}
+                  onChange={(e) => {
+                    setSimDriverSub(e.target.checked);
+                    setSimServerQuote(null);
+                  }}
+                  className="h-4 w-4 accent-brand-500"
+                />
+              </label>
+
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-surface-border bg-surface-subtle px-3.5 py-2.5">
+                <span className="text-xs font-bold text-ink-800">
+                  Inclure frais de retour expéditeur (après 2 tentatives)
+                </span>
+                <input
+                  type="checkbox"
+                  checked={simReturn}
+                  onChange={(e) => {
+                    setSimReturn(e.target.checked);
+                    setSimServerQuote(null);
+                  }}
+                  className="h-4 w-4 accent-brand-500"
+                />
+              </label>
+
+              <div className="grid grid-cols-2 gap-2 rounded-xl border border-surface-border bg-surface-subtle p-3">
+                <label className="space-y-1 text-[11px] font-bold text-ink-700">
+                  Valeur déclarée colis (FCFA)
+                  <input
+                    type="number"
+                    min={0}
+                    step={5000}
+                    value={simDeclaredValue}
+                    onChange={(e) => {
+                      const val = Math.max(0, Number(e.target.value || 0));
+                      setSimDeclaredValue(val);
+                      if (val >= settings.insuranceMandatoryThresholdFcfa) setSimInsurance(true);
+                      setSimServerQuote(null);
+                    }}
+                    className="w-full rounded-lg border border-surface-border bg-white px-2.5 py-1.5 font-mono text-xs font-bold"
+                  />
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 pt-4 text-xs font-bold text-ink-800">
+                  <input
+                    type="checkbox"
+                    checked={simInsurance || simDeclaredValue >= settings.insuranceMandatoryThresholdFcfa}
+                    onChange={(e) => {
+                      setSimInsurance(e.target.checked);
+                      setSimServerQuote(null);
+                    }}
+                    className="h-4 w-4 accent-brand-500"
+                  />
+                  Assurance colis (1 %)
+                </label>
+              </div>
+            </div>
 
             <Button
               variant="dark"
@@ -1637,6 +1907,27 @@ export default function AdminPricingPage() {
                 <span>Frais de priorité (100 % livreur · hors commission)</span>
                 <span className="font-mono font-bold">
                   {formatFcfa(displayQuote.priorityFeeFcfa)}
+                </span>
+              </div>
+              <div className="flex justify-between py-2 text-blue-700">
+                <span>Bonus pluie (100 % livreur · hors commission)</span>
+                <span className="font-mono font-bold">
+                  {formatFcfa(displayQuote.rainBonusFcfa)}
+                </span>
+              </div>
+              <div className="flex justify-between py-2">
+                <span className="text-ink-500">
+                  Assurance colis (100 % plateforme
+                  {displayQuote.mustReturnSameDay ? ' · retour < 20 h obligatoire' : ''})
+                </span>
+                <span className="font-mono font-semibold">
+                  {formatFcfa(displayQuote.insuranceFeeFcfa)}
+                </span>
+              </div>
+              <div className="flex justify-between py-2">
+                <span className="text-ink-500">Frais de retour expéditeur (commission appliquée)</span>
+                <span className="font-mono font-semibold">
+                  {formatFcfa(displayQuote.returnFeeFcfa)}
                 </span>
               </div>
               <div className="flex justify-between py-2">

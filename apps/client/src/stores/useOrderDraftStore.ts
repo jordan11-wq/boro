@@ -159,6 +159,8 @@ interface OrderDraftState {
   roundTrip: boolean;
   thermalBag: boolean;
   codAmountFcfa: number;
+  declaredValueFcfa: number;
+  insuranceSelected: boolean;
   driverBoostFcfa: number;
   note: string;
   paymentMethod: PaymentMethod;
@@ -178,6 +180,8 @@ interface OrderDraftState {
   toggleRoundTrip: () => void;
   toggleThermalBag: () => void;
   setCodAmountFcfa: (amount: number) => void;
+  setDeclaredValueFcfa: (amount: number) => void;
+  toggleInsuranceSelected: () => void;
   setDriverBoostFcfa: (amount: number) => void;
   setNote: (note: string) => void;
   setPaymentMethod: (method: PaymentMethod) => void;
@@ -253,6 +257,8 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
   roundTrip: false,
   thermalBag: false,
   codAmountFcfa: 0,
+  declaredValueFcfa: 0,
+  insuranceSelected: false,
   driverBoostFcfa: 0,
   note: '',
   paymentMethod: 'especes',
@@ -426,6 +432,25 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
     set({
       codAmountFcfa: Number.isFinite(codAmountFcfa) ? Math.max(0, Math.round(codAmountFcfa)) : 0,
     }),
+  setDeclaredValueFcfa: (declaredValueFcfa) =>
+    set((state) => {
+      const safe = Number.isFinite(declaredValueFcfa) ? Math.max(0, Math.round(declaredValueFcfa)) : 0;
+      return {
+        declaredValueFcfa: safe,
+        insuranceSelected: safe >= 100_000 ? true : safe === 0 ? false : state.insuranceSelected,
+      };
+    }),
+  toggleInsuranceSelected: () =>
+    set((state) => {
+      if (state.declaredValueFcfa >= 100_000) {
+        return { insuranceSelected: true };
+      }
+      const next = !state.insuranceSelected;
+      return {
+        insuranceSelected: next,
+        declaredValueFcfa: next && state.declaredValueFcfa === 0 ? 50_000 : state.declaredValueFcfa,
+      };
+    }),
   setDriverBoostFcfa: (driverBoostFcfa) =>
     set({
       driverBoostFcfa: Number.isFinite(driverBoostFcfa)
@@ -478,6 +503,8 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
       roundTrip: false,
       thermalBag: false,
       codAmountFcfa: order.codAmountFcfa,
+      declaredValueFcfa: order.priceBreakdown?.declaredValueFcfa ?? 0,
+      insuranceSelected: Boolean(order.priceBreakdown?.insuranceApplied),
       driverBoostFcfa: 0,
       note: order.note ?? '',
       paymentMethod: order.paymentMethod,
@@ -505,6 +532,8 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
       roundTrip: false,
       thermalBag: false,
       codAmountFcfa: 0,
+      declaredValueFcfa: 0,
+      insuranceSelected: false,
       driverBoostFcfa: 0,
       note: '',
       paymentMethod: 'especes',

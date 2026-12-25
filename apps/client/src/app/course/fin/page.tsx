@@ -80,8 +80,10 @@ function OrderFinishContent() {
             </div>
           </div>
 
-          <div className="space-y-2 border-t border-surface-border pt-4">
-            <p className="text-sm font-bold text-ink-950">Ajouter un pourboire (100 % livreur)</p>
+          <div className="space-y-3 border-t border-surface-border pt-4">
+            <p className="text-sm font-bold text-ink-950">
+              Ajouter un pourboire (100 % livreur · 0 % commission)
+            </p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {TIP_AMOUNTS.map((tip) => {
                 const active = tip === selectedTip;
@@ -100,6 +102,21 @@ function OrderFinishContent() {
                   </button>
                 );
               })}
+            </div>
+            <div className="flex items-center gap-2 rounded-xl border border-surface-border bg-surface-muted px-3 py-2">
+              <label htmlFor="custom-tip-input" className="text-xs font-bold text-ink-600 whitespace-nowrap">
+                Montant libre :
+              </label>
+              <input
+                id="custom-tip-input"
+                type="number"
+                min={0}
+                step={100}
+                value={selectedTip}
+                onChange={(e) => setSelectedTip(Math.max(0, Math.round(Number(e.target.value || 0))))}
+                className="w-full rounded-lg border border-surface-border bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-ink-950 focus:border-brand-500 focus:outline-none"
+              />
+              <span className="font-mono text-xs font-bold text-ink-500">FCFA</span>
             </div>
           </div>
 

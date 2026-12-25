@@ -1,4 +1,4 @@
-import { assertFcfaInteger } from './money';
+import { assertFcfaInteger, formatFcfa } from './money';
 import type { VehicleType } from './vehicles';
 
 /**
@@ -29,8 +29,16 @@ export interface VehiclePricingConfig {
   isHeavy: boolean;
   waitingFeePer5MinFcfa: number;
   cancelFeeFcfa: number;
+  dailySubscriptionFcfa: number;
+  returnFeeFcfa: number;
   active: boolean;
   sortOrder: number;
+}
+
+export interface RainModeZoneConfig {
+  commune: string;
+  active: boolean;
+  bonusFcfa: number;
 }
 
 export interface PricingSettingsConfig {
@@ -48,6 +56,13 @@ export interface PricingSettingsConfig {
   absorbMomoFees: boolean;
   momoFeePct: number;
   maxDriverCancelsBeforeSuspend: number;
+  dailySubscriptionEnabled: boolean;
+  insuranceMandatoryThresholdFcfa: number;
+  insuranceRatePct: number;
+  insuranceMinFcfa: number;
+  valueParcelReturnCutoffHour: number;
+  rainBonusDefaultFcfa: number;
+  minDeliveryAttemptsBeforeReturn: number;
 }
 
 export interface SurchargeConfig {
@@ -88,6 +103,7 @@ export interface PricingCatalogConfig {
   surcharges: Record<string, SurchargeConfig>;
   commissions: Record<string, CommissionRuleConfig>;
   promotions: readonly CommissionPromotionConfig[];
+  rainZones?: readonly RainModeZoneConfig[];
 }
 
 /** Compatibilité ascendante avec les anciens écrans utilisant `PricingRule`. */
@@ -129,6 +145,13 @@ export const DEFAULT_PRICING_SETTINGS: PricingSettingsConfig = {
   absorbMomoFees: true,
   momoFeePct: 1.5,
   maxDriverCancelsBeforeSuspend: 3,
+  dailySubscriptionEnabled: true,
+  insuranceMandatoryThresholdFcfa: 100000,
+  insuranceRatePct: 1,
+  insuranceMinFcfa: 200,
+  valueParcelReturnCutoffHour: 20,
+  rainBonusDefaultFcfa: 200,
+  minDeliveryAttemptsBeforeReturn: 2,
 };
 
 export const DEFAULT_VEHICLE_TYPES: Record<VehicleType, VehiclePricingConfig> = {
@@ -148,6 +171,8 @@ export const DEFAULT_VEHICLE_TYPES: Record<VehicleType, VehiclePricingConfig> = 
     isHeavy: false,
     waitingFeePer5MinFcfa: 100,
     cancelFeeFcfa: 300,
+    dailySubscriptionFcfa: 1000,
+    returnFeeFcfa: 500,
     active: true,
     sortOrder: 1,
   },
@@ -167,6 +192,8 @@ export const DEFAULT_VEHICLE_TYPES: Record<VehicleType, VehiclePricingConfig> = 
     isHeavy: false,
     waitingFeePer5MinFcfa: 100,
     cancelFeeFcfa: 300,
+    dailySubscriptionFcfa: 1500,
+    returnFeeFcfa: 500,
     active: true,
     sortOrder: 2,
   },
@@ -186,6 +213,8 @@ export const DEFAULT_VEHICLE_TYPES: Record<VehicleType, VehiclePricingConfig> = 
     isHeavy: false,
     waitingFeePer5MinFcfa: 100,
     cancelFeeFcfa: 300,
+    dailySubscriptionFcfa: 1500,
+    returnFeeFcfa: 500,
     active: true,
     sortOrder: 3,
   },
@@ -205,6 +234,8 @@ export const DEFAULT_VEHICLE_TYPES: Record<VehicleType, VehiclePricingConfig> = 
     isHeavy: true,
     waitingFeePer5MinFcfa: 500,
     cancelFeeFcfa: 1000,
+    dailySubscriptionFcfa: 3000,
+    returnFeeFcfa: 2000,
     active: true,
     sortOrder: 4,
   },
@@ -224,6 +255,8 @@ export const DEFAULT_VEHICLE_TYPES: Record<VehicleType, VehiclePricingConfig> = 
     isHeavy: true,
     waitingFeePer5MinFcfa: 500,
     cancelFeeFcfa: 1000,
+    dailySubscriptionFcfa: 3000,
+    returnFeeFcfa: 2000,
     active: true,
     sortOrder: 5,
   },
@@ -243,6 +276,8 @@ export const DEFAULT_VEHICLE_TYPES: Record<VehicleType, VehiclePricingConfig> = 
     isHeavy: true,
     waitingFeePer5MinFcfa: 500,
     cancelFeeFcfa: 1000,
+    dailySubscriptionFcfa: 5000,
+    returnFeeFcfa: 2000,
     active: true,
     sortOrder: 6,
   },
@@ -336,6 +371,50 @@ export const DEFAULT_SURCHARGES: Record<string, SurchargeConfig> = {
     heavyOnly: false,
     options: [],
     active: false,
+  },
+  rain_bonus: {
+    code: 'rain_bonus',
+    label: 'Bonus pluie (moto & tricycle)',
+    recipient: 'driver_100pct',
+    amountFcfa: 200,
+    percentRate: 0,
+    thresholdFcfa: 0,
+    heavyOnly: false,
+    options: [],
+    active: true,
+  },
+  insurance: {
+    code: 'insurance',
+    label: 'Assurance colis (1 %, min 200 F)',
+    recipient: 'platform_100pct',
+    amountFcfa: 200,
+    percentRate: 1,
+    thresholdFcfa: 100000,
+    heavyOnly: false,
+    options: [],
+    active: true,
+  },
+  return_fee: {
+    code: 'return_fee',
+    label: 'Frais de retour expéditeur (2 essais)',
+    recipient: 'driver_commissionable',
+    amountFcfa: 500,
+    percentRate: 0,
+    thresholdFcfa: 0,
+    heavyOnly: false,
+    options: [],
+    active: true,
+  },
+  tip: {
+    code: 'tip',
+    label: 'Pourboire après livraison',
+    recipient: 'driver_100pct',
+    amountFcfa: 0,
+    percentRate: 0,
+    thresholdFcfa: 0,
+    heavyOnly: false,
+    options: [],
+    active: true,
   },
 };
 
@@ -464,6 +543,21 @@ export interface PricingOptions {
   driverBoostFcfa?: number;
   /** Nombre de courses déjà livrées par le livreur (pour promos « N premières courses »). */
   driverCompletedOrders?: number;
+  /** Valeur déclarée du colis (FCFA) pour assurance (obligatoire >= 100 000 F). */
+  declaredValueFcfa?: number;
+  /** Assurance colis activée par le client (1 %, min 200 F). */
+  insuranceSelected?: boolean;
+  /** Retour à l'expéditeur après 2 tentatives infructueuses. */
+  returnToSender?: boolean;
+  /** Mode pluie forcé pour simulation ou zone active. */
+  rainMode?: boolean;
+  /** Communes utilisées pour vérifier les zones en mode pluie. */
+  pickupCommune?: string;
+  dropoffCommune?: string;
+  /** Livreur en abonnement journalier actif (0 % commission sur la journée). */
+  driverSubscriptionActive?: boolean;
+  /** Pourboire libre post-livraison (100 % livreur, 0 % commission). */
+  tipFcfa?: number;
 }
 
 export interface ComputePriceInput {
@@ -500,10 +594,20 @@ export interface PriceBreakdown {
   handlingHelpers: number;
   handlingFcfa: number;
   roundTripFcfa: number;
+  returnFeeFcfa: number;
   optionsFcfa: number;
   isNight: boolean;
   nightMultiplier: number;
   nightSurchargeFcfa: number;
+  rainModeActive: boolean;
+  rainBonusFcfa: number;
+  declaredValueFcfa: number;
+  insuranceMandatory: boolean;
+  insuranceApplied: boolean;
+  insuranceFeeFcfa: number;
+  mustReturnSameDay: boolean;
+  valueReturnCutoffHour: number;
+  tipFcfa: number;
   subtotalFcfa: number;
   roundingAdjustmentFcfa: number;
   commissionableFcfa: number;
@@ -514,6 +618,9 @@ export interface PriceBreakdown {
   clientServiceFeeFcfa: number;
   serviceTotalFcfa: number;
   totalFcfa: number;
+  commissionMode: 'commission' | 'daily_subscription';
+  driverSubscriptionActive: boolean;
+  dailySubscriptionFeeFcfa: number;
   commissionType: CommissionType;
   commissionPct: number;
   commissionRuleValue: number;
@@ -661,6 +768,18 @@ export function computeQuote(
     throw new RangeError('Les frais de priorité ne peuvent pas être négatifs');
   }
 
+  const declaredValueFcfa = options.declaredValueFcfa ?? 0;
+  assertFcfaInteger(declaredValueFcfa, 'Valeur déclarée du colis');
+  if (declaredValueFcfa < 0) {
+    throw new RangeError('La valeur déclarée ne peut pas être négative');
+  }
+
+  const tipFcfa = options.tipFcfa ?? 0;
+  assertFcfaInteger(tipFcfa, 'Pourboire');
+  if (tipFcfa < 0) {
+    throw new RangeError('Le pourboire ne peut pas être négatif');
+  }
+
   // 1. Prix de la course selon distance réelle arrondie au dixième + remise longue distance > 20 km
   const distanceKm = roundDistanceKm(distanceMeters);
   const thresholdKm = settings.longDistanceThresholdKm;
@@ -712,18 +831,58 @@ export function computeQuote(
   const nightSurchargeFcfa =
     isNight && nightPct > 0 ? Math.round((coursePriceFcfa * nightPct) / 100) : 0;
 
+  // Frais de retour expéditeur (500 F léger / 2 000 F lourd) : soumis à commission
+  const returnFeeFcfa =
+    options.returnToSender && (surcharges.return_fee?.active ?? true) ? veh.returnFeeFcfa : 0;
+
   const subtotalFcfa =
     coursePriceFcfa +
     extraStopsFcfa +
     waitingFcfa +
     handlingFcfa +
     roundTripFcfa +
-    nightSurchargeFcfa;
+    nightSurchargeFcfa +
+    returnFeeFcfa;
 
   // 3. Suppléments hors commission
+  // 3a. Bonus pluie (moto & tricycle uniquement, 100 % livreur)
+  let rainModeActive = false;
+  let rainBonusFcfa = 0;
+  const rainCfg = surcharges.rain_bonus ?? DEFAULT_SURCHARGES.rain_bonus!;
+  if (rainCfg.active && (vehicleType === 'moto' || vehicleType === 'tricycle')) {
+    if (options.rainMode !== undefined) {
+      rainModeActive = options.rainMode;
+      rainBonusFcfa = rainModeActive ? rainCfg.amountFcfa || settings.rainBonusDefaultFcfa : 0;
+    } else if (catalog?.rainZones && (options.pickupCommune || options.dropoffCommune)) {
+      const matchedZone = catalog.rainZones.find(
+        (z) =>
+          z.active &&
+          (z.commune === options.pickupCommune || z.commune === options.dropoffCommune),
+      );
+      if (matchedZone) {
+        rainModeActive = true;
+        rainBonusFcfa = matchedZone.bonusFcfa;
+      }
+    }
+  }
+
+  // 3b. Assurance colis (1 %, min 200 F ; obligatoire >= seuil configurable ; 100 % plateforme)
+  const insCfg = surcharges.insurance ?? DEFAULT_SURCHARGES.insurance!;
+  const insThreshold = insCfg.thresholdFcfa || settings.insuranceMandatoryThresholdFcfa;
+  const insRate = insCfg.percentRate || settings.insuranceRatePct;
+  const insMin = insCfg.amountFcfa || settings.insuranceMinFcfa;
+  const insuranceMandatory = declaredValueFcfa >= insThreshold && declaredValueFcfa > 0;
+  const insuranceApplied =
+    insCfg.active && declaredValueFcfa > 0 && (Boolean(options.insuranceSelected) || insuranceMandatory);
+  const insuranceFeeFcfa = insuranceApplied
+    ? Math.max(insMin, Math.round((declaredValueFcfa * insRate) / 100))
+    : 0;
+
+  // 3c. Frais d'encaissement vendeur COD (100 % plateforme)
   const codSurcharge = surcharges.cod_fee ?? DEFAULT_SURCHARGES.cod_fee!;
   const codFeeFcfa = computeCodFeeFcfa(codAmountFcfa, codSurcharge);
 
+  // 3d. Frais de service client (100 % plateforme)
   const serviceFeeCfg = surcharges.client_service_fee;
   const clientServiceFeeFcfa = serviceFeeCfg?.active
     ? serviceFeeCfg.amountFcfa + Math.round((subtotalFcfa * serviceFeeCfg.percentRate) / 100)
@@ -731,12 +890,21 @@ export function computeQuote(
 
   // 4. Arrondi final au multiple de 50 FCFA supérieur
   const step = Math.max(1, ruleOverride?.roundingStepFcfa ?? settings.roundingStepFcfa);
-  const rawClientTotal = subtotalFcfa + priorityFeeFcfa + codFeeFcfa + clientServiceFeeFcfa;
+  const rawClientTotal =
+    subtotalFcfa +
+    priorityFeeFcfa +
+    rainBonusFcfa +
+    insuranceFeeFcfa +
+    codFeeFcfa +
+    clientServiceFeeFcfa;
   const totalFcfa = Math.ceil(rawClientTotal / step) * step;
   const roundingAdjustmentFcfa = totalFcfa - rawClientTotal;
   const commissionableFcfa = subtotalFcfa + roundingAdjustmentFcfa;
 
-  // 5. Commission plateforme (≤ 15 % max, arrondie au franc inférieur) + promos
+  // 5. Abonnement journalier (0 % commission) vs Commission plateforme (≤ 15 % max) + promos
+  const driverSubscriptionActive =
+    settings.dailySubscriptionEnabled && Boolean(options.driverSubscriptionActive);
+
   const baseCommRule: CommissionRuleConfig = commissions[vehicleType] ?? {
     vehicleCode: vehicleType,
     commissionType: 'percent',
@@ -747,14 +915,15 @@ export function computeQuote(
   let effectiveCommValue =
     ruleOverride?.commissionPct !== undefined ? ruleOverride.commissionPct : baseCommRule.value;
 
-  const promo = datetime
-    ? resolveActiveCommissionPromotion(
-        promotions,
-        vehicleType,
-        datetime,
-        options.driverCompletedOrders,
-      )
-    : null;
+  const promo =
+    !driverSubscriptionActive && datetime
+      ? resolveActiveCommissionPromotion(
+          promotions,
+          vehicleType,
+          datetime,
+          options.driverCompletedOrders,
+        )
+      : null;
 
   if (promo) {
     effectiveCommType = promo.commissionType;
@@ -762,7 +931,9 @@ export function computeQuote(
   }
 
   let commissionFcfa = 0;
-  if (effectiveCommType === 'fixed') {
+  if (driverSubscriptionActive) {
+    commissionFcfa = 0;
+  } else if (effectiveCommType === 'fixed') {
     commissionFcfa = Math.min(commissionableFcfa, Math.floor(Math.max(0, effectiveCommValue)));
   } else {
     const cappedPct = Math.min(MAX_COMMISSION_PCT, Math.max(0, effectiveCommValue));
@@ -770,8 +941,10 @@ export function computeQuote(
     commissionFcfa = Math.floor((commissionableFcfa * cappedPct) / 100);
   }
 
-  const driverEarningFcfa = commissionableFcfa - commissionFcfa + priorityFeeFcfa;
-  const platformRevenueFcfa = commissionFcfa + codFeeFcfa + clientServiceFeeFcfa;
+  const driverEarningFcfa =
+    commissionableFcfa - commissionFcfa + priorityFeeFcfa + rainBonusFcfa + tipFcfa;
+  const platformRevenueFcfa =
+    commissionFcfa + codFeeFcfa + clientServiceFeeFcfa + insuranceFeeFcfa;
 
   return {
     vehicleType,
@@ -795,10 +968,20 @@ export function computeQuote(
     handlingHelpers,
     handlingFcfa,
     roundTripFcfa,
-    optionsFcfa: waitingFcfa + handlingFcfa + roundTripFcfa,
+    returnFeeFcfa,
+    optionsFcfa: waitingFcfa + handlingFcfa + roundTripFcfa + returnFeeFcfa,
     isNight,
     nightMultiplier: isNight ? 1 + nightPct / 100 : 1,
     nightSurchargeFcfa,
+    rainModeActive,
+    rainBonusFcfa,
+    declaredValueFcfa,
+    insuranceMandatory,
+    insuranceApplied,
+    insuranceFeeFcfa,
+    mustReturnSameDay: insuranceMandatory,
+    valueReturnCutoffHour: settings.valueParcelReturnCutoffHour,
+    tipFcfa,
     subtotalFcfa,
     roundingAdjustmentFcfa,
     commissionableFcfa,
@@ -809,15 +992,79 @@ export function computeQuote(
     clientServiceFeeFcfa,
     serviceTotalFcfa: commissionableFcfa,
     totalFcfa,
+    commissionMode: driverSubscriptionActive ? 'daily_subscription' : 'commission',
+    driverSubscriptionActive,
+    dailySubscriptionFeeFcfa: veh.dailySubscriptionFcfa,
     commissionType: effectiveCommType,
-    commissionPct: effectiveCommType === 'percent' ? effectiveCommValue : 0,
-    commissionRuleValue: effectiveCommValue,
+    commissionPct: driverSubscriptionActive
+      ? 0
+      : effectiveCommType === 'percent'
+        ? effectiveCommValue
+        : 0,
+    commissionRuleValue: driverSubscriptionActive ? 0 : effectiveCommValue,
     commissionPromotionId: promo?.id ?? null,
     commissionPromotionName: promo?.name ?? null,
     commissionFcfa,
     driverEarningFcfa,
     platformRevenueFcfa,
     cancelFeeFcfa: veh.cancelFeeFcfa,
+  };
+}
+
+/** Calcul rapide des frais d'assurance colis (1 %, min 200 F ; obligatoire >= seuil). */
+export function computeInsuranceFeeFcfa(
+  declaredValueFcfa: number,
+  insuranceSelected: boolean,
+  settings: Pick<
+    PricingSettingsConfig,
+    'insuranceMandatoryThresholdFcfa' | 'insuranceRatePct' | 'insuranceMinFcfa'
+  > = DEFAULT_PRICING_SETTINGS,
+): { mandatory: boolean; applied: boolean; feeFcfa: number } {
+  if (!Number.isFinite(declaredValueFcfa) || declaredValueFcfa <= 0) {
+    return { mandatory: false, applied: false, feeFcfa: 0 };
+  }
+  const mandatory = declaredValueFcfa >= settings.insuranceMandatoryThresholdFcfa;
+  const applied = insuranceSelected || mandatory;
+  const feeFcfa = applied
+    ? Math.max(
+        settings.insuranceMinFcfa,
+        Math.round((declaredValueFcfa * settings.insuranceRatePct) / 100),
+      )
+    : 0;
+  return { mandatory, applied, feeFcfa };
+}
+
+export interface DailySubscriptionComparison {
+  hasSubscription: boolean;
+  subscriptionFeeFcfa: number;
+  commissionTotalFcfa: number;
+  savingsWithSubscriptionFcfa: number;
+  recommendation: 'subscription' | 'commission';
+  message: string;
+}
+
+/** Comparateur quotidien du soir pour aider le livreur à choisir son mode du lendemain. */
+export function computeDailySubscriptionComparison(input: {
+  hasSubscription: boolean;
+  subscriptionFeeFcfa: number;
+  commissionTotalFcfa: number;
+}): DailySubscriptionComparison {
+  const { hasSubscription, subscriptionFeeFcfa, commissionTotalFcfa } = input;
+  const savingsWithSubscriptionFcfa = commissionTotalFcfa - subscriptionFeeFcfa;
+  const recommendation = savingsWithSubscriptionFcfa > 0 ? 'subscription' : 'commission';
+  const subStr = formatFcfa(subscriptionFeeFcfa).replace(' FCFA', ' F');
+  const commStr = formatFcfa(commissionTotalFcfa).replace(' FCFA', ' F');
+  const message = hasSubscription
+    ? `Aujourd'hui, avec l'abonnement tu as payé ${subStr} au lieu de ${commStr} de commission.`
+    : `Aujourd'hui, avec l'abonnement tu aurais payé ${subStr} au lieu de ${commStr} de commission.`;
+
+  return {
+    hasSubscription,
+    subscriptionFeeFcfa,
+    commissionTotalFcfa,
+    savingsWithSubscriptionFcfa,
+    recommendation,
+    message,
   };
 }
 

@@ -5,6 +5,8 @@ import {
   DEFAULT_PRICING_CATALOG,
   DEFAULT_SURCHARGES,
   computeCodFeeFcfa,
+  computeDailySubscriptionComparison,
+  computeInsuranceFeeFcfa,
   computeOrderPrice,
   computeQuote,
   isNightInAbidjan,
@@ -241,6 +243,8 @@ describe('pricing & commissions engine (computeQuote)', () => {
           isHeavy: false,
           waitingFeePer5MinFcfa: 100,
           cancelFeeFcfa: 300,
+          dailySubscriptionFcfa: 1000,
+          returnFeeFcfa: 500,
           active: true,
           sortOrder: 7,
         },
@@ -255,6 +259,59 @@ describe('pricing & commissions engine (computeQuote)', () => {
     expect(quote.totalFcfa).toBe(1500);
     expect(quote.commissionFcfa).toBe(150);
     expect(quote.driverEarningFcfa).toBe(1350);
+  });
+
+  it('handles rain mode by commune (moto/tricycle only), mandatory insurance >= 100 000 F, return fees & subscription comparison', () => {
+    const day = new Date('2026-12-11T14:00:00Z');
+    const rainCatalog: Partial<PricingCatalogConfig> = {
+      ...SPEC_REFERENCE_CATALOG,
+      rainZones: [{ commune: 'Yopougon', active: true, bonusFcfa: 200 }],
+    };
+
+    // Pluie active sur Yopougon -> +200 F pour Moto, 0 F pour Voiture
+    const motoRain = computeQuote('moto', 8000, { pickupCommune: 'Yopougon' }, day, rainCatalog);
+    expect(motoRain.rainModeActive).toBe(true);
+    expect(motoRain.rainBonusFcfa).toBe(200);
+    expect(motoRain.totalFcfa).toBe(2200);
+    expect(motoRain.driverEarningFcfa).toBe(1900);
+
+    const carRain = computeQuote('voiture', 5000, { pickupCommune: 'Yopougon' }, day, rainCatalog);
+    expect(carRain.rainModeActive).toBe(false);
+    expect(carRain.rainBonusFcfa).toBe(0);
+
+    // Assurance minimum 200 F et obligatoire >= 100 000 F (colis de valeur -> retour avant 20 h)
+    expect(computeInsuranceFeeFcfa(10000, true)).toEqual({ mandatory: false, applied: true, feeFcfa: 200 });
+    expect(computeInsuranceFeeFcfa(50000, true)).toEqual({ mandatory: false, applied: true, feeFcfa: 500 });
+    expect(computeInsuranceFeeFcfa(120000, false)).toEqual({ mandatory: true, applied: true, feeFcfa: 1200 });
+
+    const valueParcel = computeQuote('moto', 8000, { declaredValueFcfa: 120000 }, day, SPEC_REFERENCE_CATALOG);
+    expect(valueParcel.insuranceMandatory).toBe(true);
+    expect(valueParcel.insuranceFeeFcfa).toBe(1200);
+    expect(valueParcel.mustReturnSameDay).toBe(true);
+    expect(valueParcel.valueReturnCutoffHour).toBe(20);
+    expect(valueParcel.totalFcfa).toBe(3200);
+    expect(valueParcel.commissionFcfa).toBe(300);
+
+    // Frais de retour expéditeur : 500 F moto / 2 000 F bâchée (commission appliquée)
+    const motoReturn = computeQuote('moto', 8000, { returnToSender: true }, day, SPEC_REFERENCE_CATALOG);
+    expect(motoReturn.returnFeeFcfa).toBe(500);
+    expect(motoReturn.totalFcfa).toBe(2500);
+    expect(motoReturn.commissionFcfa).toBe(375);
+
+    const truckReturn = computeQuote('bachee', 5000, { returnToSender: true }, day, SPEC_REFERENCE_CATALOG);
+    expect(truckReturn.returnFeeFcfa).toBe(2000);
+    expect(truckReturn.totalFcfa).toBe(10000);
+    expect(truckReturn.commissionFcfa).toBe(1200);
+
+    // Comparateur quotidien du soir
+    const cmp = computeDailySubscriptionComparison({
+      hasSubscription: false,
+      subscriptionFeeFcfa: 1000,
+      commissionTotalFcfa: 1650,
+    });
+    expect(cmp.recommendation).toBe('subscription');
+    expect(cmp.savingsWithSubscriptionFcfa).toBe(650);
+    expect(cmp.message).toContain('1 000 F');
   });
 
   it('rejects unknown vehicle and negative inputs', () => {

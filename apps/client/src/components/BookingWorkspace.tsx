@@ -7,12 +7,14 @@ import {
   VEHICLE_META,
   VEHICLE_TYPES,
   computeCodFeeFcfa,
+  computeInsuranceFeeFcfa,
   computeQuote,
   formatFcfa,
   isTerminalOrderStatus,
   reverseGeocodeAbidjan,
   type AbidjanPlaceSuggestion,
   type PricingCatalogConfig,
+  type RainModeZoneConfig,
   type VehiclePricingConfig,
   type VehicleType,
 } from '@boro/core';
@@ -90,6 +92,8 @@ export function BookingWorkspace() {
     roundTrip,
     thermalBag,
     codAmountFcfa,
+    declaredValueFcfa,
+    insuranceSelected,
     driverBoostFcfa,
     note,
     addExtraStop,
@@ -103,6 +107,8 @@ export function BookingWorkspace() {
     toggleRoundTrip,
     toggleThermalBag,
     setCodAmountFcfa,
+    setDeclaredValueFcfa,
+    toggleInsuranceSelected,
     setDriverBoostFcfa,
     updateStop,
     clearStop,
@@ -144,7 +150,10 @@ export function BookingWorkspace() {
           }
         | undefined;
       if (!sb) return null;
-      const { data: rows } = await sb.from('vehicle_types').select('*');
+      const [{ data: rows }, { data: rainRows }] = await Promise.all([
+        sb.from('vehicle_types').select('*'),
+        sb.from('rain_mode_zones').select('*'),
+      ]);
       if (!rows || rows.length === 0) return null;
       const vehicles: Record<string, VehiclePricingConfig> = {
         ...DEFAULT_PRICING_CATALOG.vehicles,
@@ -163,10 +172,17 @@ export function BookingWorkspace() {
           minPriceFcfa: Number(r.min_price_fcfa ?? base.minPriceFcfa),
           isHeavy: Boolean(r.is_heavy ?? base.isHeavy),
           maxWeightKg: Number(r.max_weight_kg ?? base.maxWeightKg),
+          dailySubscriptionFcfa: Number(r.daily_subscription_fcfa ?? base.dailySubscriptionFcfa),
+          returnFeeFcfa: Number(r.return_fee_fcfa ?? base.returnFeeFcfa),
           active: Boolean(r.active ?? true),
         };
       }
-      return { vehicles };
+      const rainZones: RainModeZoneConfig[] = (rainRows ?? []).map((r) => ({
+        commune: String(r.commune),
+        active: Boolean(r.active),
+        bonusFcfa: Number(r.bonus_fcfa ?? 200),
+      }));
+      return { vehicles, rainZones };
     },
     staleTime: 30_000,
   });
@@ -184,6 +200,10 @@ export function BookingWorkspace() {
       loadingHelp: effectiveHandlingHelpers > 0,
       handlingHelpers: effectiveHandlingHelpers,
       codAmountFcfa,
+      declaredValueFcfa,
+      insuranceSelected,
+      pickupCommune: pickupConfigured ? pickup.commune : undefined,
+      dropoffCommune: dropoffConfigured ? dropoff.commune : undefined,
       priorityFeeFcfa: driverBoostFcfa,
     },
     dayDate,
@@ -199,6 +219,10 @@ export function BookingWorkspace() {
       effectiveHandlingHelpers,
       roundTrip,
       codAmountFcfa,
+      declaredValueFcfa,
+      insuranceSelected,
+      pickup.commune,
+      dropoff.commune,
       driverBoostFcfa,
     ],
     queryFn: () =>
@@ -212,6 +236,10 @@ export function BookingWorkspace() {
           roundTrip,
           priorityFeeFcfa: driverBoostFcfa,
           codAmountFcfa,
+          declaredValueFcfa,
+          insuranceSelected,
+          pickupCommune: pickupConfigured ? pickup.commune : undefined,
+          dropoffCommune: dropoffConfigured ? dropoff.commune : undefined,
         },
         at: dayDate,
       }),
@@ -220,6 +248,10 @@ export function BookingWorkspace() {
 
   const activeQuote = serverQuote ?? fallbackQuote;
   const dynamicCodFeeFcfa = computeCodFeeFcfa(codAmountFcfa > 0 ? codAmountFcfa : 15000);
+  const dynamicInsurance = computeInsuranceFeeFcfa(
+    declaredValueFcfa > 0 ? declaredValueFcfa : 50000,
+    true,
+  );
 
   const totalStopsCount = 2 + extraStops.length;
   const isCodEnabled = codAmountFcfa > 0;
@@ -660,6 +692,42 @@ export function BookingWorkspace() {
                 )}
 
                 <SpringToggle
+                  checked={insuranceSelected || declaredValueFcfa >= 100_000}
+                  onChange={toggleInsuranceSelected}
+                  label="Assurance colis (1 %, min 200 F)"
+                  description="Obligatoire dès 100 000 F de valeur déclarée · Retour jour même avant 20 h"
+                  badge={`+${formatFcfa(dynamicInsurance.feeFcfa)}`}
+                />
+                {(insuranceSelected || declaredValueFcfa > 0) && (
+                  <div className="space-y-2 rounded-xl border border-brand-200 bg-brand-50/40 px-3.5 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <label
+                        htmlFor="inline-declared-value"
+                        className="text-xs font-bold text-ink-700 whitespace-nowrap"
+                      >
+                        Valeur du colis :
+                      </label>
+                      <input
+                        id="inline-declared-value"
+                        type="number"
+                        min={0}
+                        step={5000}
+                        value={declaredValueFcfa}
+                        onChange={(e) => setDeclaredValueFcfa(Number(e.target.value || 0))}
+                        className="w-full rounded-lg border border-[#DCD7CF] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-ink-950 focus:border-brand-500 focus:outline-none"
+                      />
+                      <span className="font-mono text-xs font-bold text-ink-500">FCFA</span>
+                    </div>
+                    {declaredValueFcfa >= 100_000 && (
+                      <p className="text-[11px] font-bold text-brand-700">
+                        Colis de valeur (≥ 100 000 F) : assurance obligatoire et retour obligatoire
+                        le jour même avant 20 h si le destinataire est injoignable.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <SpringToggle
                   checked={roundTrip}
                   onChange={toggleRoundTrip}
                   label="Aller-retour"
@@ -817,6 +885,24 @@ export function BookingWorkspace() {
                     </span>
                   </div>
                 )}
+                {activeQuote.rainBonusFcfa > 0 && (
+                  <div className="flex justify-between text-blue-700">
+                    <span>Bonus pluie zone active (100 % livreur)</span>
+                    <span className="font-mono font-bold">
+                      +{formatFcfa(activeQuote.rainBonusFcfa)}
+                    </span>
+                  </div>
+                )}
+                {activeQuote.insuranceFeeFcfa > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-ink-600">
+                      Assurance colis ({formatFcfa(declaredValueFcfa)})
+                    </span>
+                    <span className="font-mono font-bold text-ink-950">
+                      +{formatFcfa(activeQuote.insuranceFeeFcfa)}
+                    </span>
+                  </div>
+                )}
                 {activeQuote.codFeeFcfa > 0 && (
                   <div className="flex justify-between">
                     <span className="text-ink-600">
@@ -846,6 +932,12 @@ export function BookingWorkspace() {
               </div>
             )}
 
+            {activeQuote.rainModeActive && (
+              <div className="border-b border-blue-200 bg-blue-50 px-5 py-2 text-xs font-bold text-blue-800 sm:px-6">
+                Mode pluie actif sur cette zone : +{formatFcfa(activeQuote.rainBonusFcfa)} reversés
+                à 100 % au livreur (inclus dans le total).
+              </div>
+            )}
             <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">

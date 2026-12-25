@@ -64,6 +64,8 @@ export default function ClientSummaryPage() {
     roundTrip,
     thermalBag,
     codAmountFcfa,
+    declaredValueFcfa,
+    insuranceSelected,
     driverBoostFcfa,
     note,
     paymentMethod,
@@ -90,6 +92,10 @@ export default function ClientSummaryPage() {
       handlingHelpers: effectiveHandlingHelpers,
       roundTrip,
       codAmountFcfa,
+      declaredValueFcfa,
+      insuranceSelected,
+      pickupCommune: pickup.commune,
+      dropoffCommune: dropoff.commune,
       priorityFeeFcfa: driverBoostFcfa,
     },
     nowRef,
@@ -104,6 +110,10 @@ export default function ClientSummaryPage() {
       effectiveHandlingHelpers,
       roundTrip,
       codAmountFcfa,
+      declaredValueFcfa,
+      insuranceSelected,
+      pickup.commune,
+      dropoff.commune,
       driverBoostFcfa,
     ],
     queryFn: () =>
@@ -117,6 +127,10 @@ export default function ClientSummaryPage() {
           roundTrip,
           priorityFeeFcfa: driverBoostFcfa,
           codAmountFcfa,
+          declaredValueFcfa,
+          insuranceSelected,
+          pickupCommune: pickup.commune,
+          dropoffCommune: dropoff.commune,
         },
         at: nowRef,
       }),
@@ -175,6 +189,10 @@ export default function ClientSummaryPage() {
           handlingHelpers: effectiveHandlingHelpers,
           roundTrip,
           codAmountFcfa,
+          declaredValueFcfa,
+          insuranceSelected,
+          pickupCommune: pickup.commune,
+          dropoffCommune: dropoff.commune,
           driverBoostFcfa,
           priorityFeeFcfa: driverBoostFcfa,
         },
@@ -429,6 +447,24 @@ export default function ClientSummaryPage() {
                       <span>Frais de priorité (100 % livreur)</span>
                       <span className="font-mono font-bold tabular-nums">
                         +{formatFcfa(quote.priorityFeeFcfa)}
+                      </span>
+                    </div>
+                  )}
+                  {quote.rainBonusFcfa > 0 && (
+                    <div className="flex justify-between text-blue-700">
+                      <span>Bonus pluie zone active (100 % livreur)</span>
+                      <span className="font-mono font-bold tabular-nums">
+                        +{formatFcfa(quote.rainBonusFcfa)}
+                      </span>
+                    </div>
+                  )}
+                  {quote.insuranceFeeFcfa > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-ink-500">
+                        Assurance colis ({formatFcfa(declaredValueFcfa)})
+                      </span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        +{formatFcfa(quote.insuranceFeeFcfa)}
                       </span>
                     </div>
                   )}

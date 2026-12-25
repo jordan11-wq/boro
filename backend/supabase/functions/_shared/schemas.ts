@@ -28,6 +28,14 @@ const pricingOptionsSchema = z
     codAmountFcfa: z.number().int().min(0).max(500_000).optional(),
     priorityFeeFcfa: z.number().int().min(0).max(10_000).optional(),
     driverBoostFcfa: z.number().int().min(0).max(10_000).optional(),
+    declaredValueFcfa: z.number().int().min(0).max(50_000_000).optional(),
+    insuranceSelected: z.boolean().optional(),
+    returnToSender: z.boolean().optional(),
+    rainMode: z.boolean().optional(),
+    pickupCommune: z.string().trim().max(80).optional(),
+    dropoffCommune: z.string().trim().max(80).optional(),
+    driverSubscriptionActive: z.boolean().optional(),
+    tipFcfa: z.number().int().min(0).max(100_000).optional(),
   })
   .strict()
   .default({});

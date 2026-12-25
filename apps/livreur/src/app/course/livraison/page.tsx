@@ -1,9 +1,10 @@
 'use client';
 
-import { formatFcfa } from '@boro/core';
+import { DEFAULT_VEHICLE_TYPES, formatFcfa } from '@boro/core';
+import type { BoroSupabaseDataClient } from '@boro/core/data';
 import { BigButton, Card, OtpInput, PhotoCapture, PriceTag, StatusBadge } from '@boro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Banknote } from 'lucide-react';
+import { AlertTriangle, Banknote, PhoneCall, RotateCcw, ShieldAlert } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
@@ -22,6 +23,9 @@ function DeliveryProofContent() {
   const [code, setCode] = useState('');
   const [hasPhoto, setHasPhoto] = useState(false);
   const [codConfirmed, setCodConfirmed] = useState(false);
+  const [attemptsCount, setAttemptsCount] = useState(0);
+  const [attemptLogs, setAttemptLogs] = useState<string[]>([]);
+  const [returnNotice, setReturnNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const { data: order, isLoading } = useQuery({
@@ -51,19 +55,77 @@ function DeliveryProofContent() {
     },
   });
 
-  const absentMutation = useMutation({
-    mutationFn: () =>
-      data.orders.transitionOrder(orderId, 'echec', 'livreur', {
+  const attemptMutation = useMutation({
+    mutationFn: async () => {
+      const sb = (data as Partial<BoroSupabaseDataClient>)?.supabase as
+        | {
+            rpc: (
+              fn: string,
+              args: Record<string, unknown>,
+            ) => Promise<{ data: Record<string, unknown> | null; error: { message: string } | null }>;
+          }
+        | undefined;
+      if (sb && order) {
+        const { data: res, error: rpcErr } = await sb.rpc('record_delivery_attempt', {
+          p_order_id: order.id,
+          p_note: 'Appel destinataire sans réponse',
+        });
+        if (rpcErr) throw new Error(rpcErr.message);
+        return Number(res?.deliveryAttemptsCount ?? attemptsCount + 1);
+      }
+      return attemptsCount + 1;
+    },
+    onSuccess: (nextCount) => {
+      setError(null);
+      setAttemptsCount(nextCount);
+      setAttemptLogs((prev) => [
+        ...prev,
+        `Tentative #${nextCount} tracée à ${new Date().toLocaleTimeString('fr-CI', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })}`,
+      ]);
+    },
+    onError: (err) => {
+      setError(err instanceof Error ? err.message : 'Impossible de tracer la tentative.');
+    },
+  });
+
+  const returnMutation = useMutation({
+    mutationFn: async () => {
+      if (attemptsCount < 2) {
+        throw new Error(
+          'Enregistrez d’abord 2 tentatives d’appel tracées avant de déclencher le retour.',
+        );
+      }
+      const sb = (data as Partial<BoroSupabaseDataClient>)?.supabase as
+        | {
+            rpc: (
+              fn: string,
+              args: Record<string, unknown>,
+            ) => Promise<{ error: { message: string } | null }>;
+          }
+        | undefined;
+      if (sb && order) {
+        const { error: rpcErr } = await sb.rpc('trigger_order_return', {
+          p_order_id: order.id,
+          p_note: 'Destinataire injoignable après 2 tentatives — retour expéditeur',
+        });
+        if (rpcErr) throw new Error(rpcErr.message);
+      }
+      return data.orders.transitionOrder(orderId, 'echec', 'livreur', {
         hasPhoto,
-        note: 'Destinataire absent après appel et attente sur place',
-      }),
+        note: 'Retour expéditeur déclenché après 2 tentatives tracées',
+      });
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['order', orderId] });
       void queryClient.invalidateQueries({ queryKey: ['driver-orders', activeDriverId] });
-      router.push('/historique');
+      setReturnNotice('Retour expéditeur enregistré avec frais de retour appliqués.');
+      setTimeout(() => router.push('/historique'), 700);
     },
     onError: (err) => {
-      setError(err instanceof Error ? err.message : 'Impossible de déclarer un échec.');
+      setError(err instanceof Error ? err.message : 'Impossible de déclencher le retour.');
     },
   });
 
@@ -116,6 +178,25 @@ function DeliveryProofContent() {
         </Card>
 
         <div className="space-y-4">
+          {order.priceBreakdown?.mustReturnSameDay && (
+            <Card
+              padding="md"
+              className="flex items-start gap-3 border-amber-300 bg-amber-50 text-amber-950"
+            >
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+              <div className="text-xs font-semibold leading-relaxed">
+                <p className="text-sm font-extrabold">
+                  Colis de valeur ({formatFcfa(order.priceBreakdown.declaredValueFcfa)})
+                </p>
+                <p>
+                  Interdiction de garder ce colis la nuit : s’il n’est pas livré avant{' '}
+                  <strong>{order.priceBreakdown.valueReturnCutoffHour} h</strong>, le retour à
+                  l’expéditeur est obligatoire le jour même.
+                </p>
+              </div>
+            </Card>
+          )}
+
           {order.codAmountFcfa > 0 && (
             <Card variant="elevated" padding="lg" className="space-y-4">
               <div className="flex items-center justify-between">
@@ -148,6 +229,12 @@ function DeliveryProofContent() {
             </p>
           )}
 
+          {returnNotice && (
+            <p className="rounded-2xl bg-status-success-bg px-4 py-3 text-xs font-bold text-status-success-fg">
+              {returnNotice}
+            </p>
+          )}
+
           <BigButton
             variant="primary"
             loading={verifyMutation.isPending}
@@ -156,14 +243,51 @@ function DeliveryProofContent() {
             Valider la livraison
           </BigButton>
 
-          <BigButton
-            variant="outline"
-            loading={absentMutation.isPending}
-            onClick={() => absentMutation.mutate()}
-            leftIcon={<AlertTriangle className="h-4 w-4 text-status-danger-fg" />}
-          >
-            Destinataire absent (déclarer un échec)
-          </BigButton>
+          <Card padding="md" className="space-y-3 border-surface-border bg-surface-subtle">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-extrabold uppercase tracking-wide text-ink-700">
+                Destinataire injoignable (2 tentatives obligatoires)
+              </p>
+              <span className="font-mono text-xs font-bold text-brand-600">
+                {Math.min(2, attemptsCount)}/2 tentatives
+              </span>
+            </div>
+
+            {attemptLogs.length > 0 && (
+              <ul className="space-y-1 text-xs font-medium text-ink-600">
+                {attemptLogs.map((log) => (
+                  <li key={log}>• {log}</li>
+                ))}
+              </ul>
+            )}
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <BigButton
+                variant="secondary"
+                loading={attemptMutation.isPending}
+                onClick={() => attemptMutation.mutate()}
+                leftIcon={<PhoneCall className="h-4 w-4 text-brand-600" />}
+              >
+                Tracer une tentative ({attemptsCount}/2)
+              </BigButton>
+              <BigButton
+                variant="outline"
+                disabled={attemptsCount < 2}
+                loading={returnMutation.isPending}
+                onClick={() => returnMutation.mutate()}
+                leftIcon={<RotateCcw className="h-4 w-4 text-status-danger-fg" />}
+              >
+                Retour (+
+                {formatFcfa(DEFAULT_VEHICLE_TYPES[order.vehicleType]?.returnFeeFcfa ?? 500)})
+              </BigButton>
+            </div>
+            <p className="flex items-center gap-1.5 text-[11px] text-ink-500">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+              <span>
+                Frais de retour payés par l’expéditeur après 2 tentatives d’appel tracées.
+              </span>
+            </p>
+          </Card>
         </div>
       </div>
     </DriverWebShell>

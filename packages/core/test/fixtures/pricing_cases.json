@@ -142,5 +142,53 @@
       "isNight": false,
       "codFeeFcfa": 0
     }
+  },
+  {
+    "name": "Cas 10 · Moto, 8 km, livreur en abonnement journalier (0 F commission)",
+    "vehicleType": "moto",
+    "distanceMeters": 8000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": { "driverSubscriptionActive": true },
+    "expected": {
+      "distanceKm": 8,
+      "totalFcfa": 2000,
+      "commissionFcfa": 0,
+      "driverEarningFcfa": 2000,
+      "platformRevenueFcfa": 0,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Cas 11 · Moto, 8 km, mode pluie actif (+200 F 100 % livreur)",
+    "vehicleType": "moto",
+    "distanceMeters": 8000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": { "rainMode": true },
+    "expected": {
+      "distanceKm": 8,
+      "totalFcfa": 2200,
+      "commissionFcfa": 300,
+      "driverEarningFcfa": 1900,
+      "platformRevenueFcfa": 300,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Cas 12 · Moto, 8 km, colis déclaré 50 000 F avec assurance (+500 F 100 % plateforme)",
+    "vehicleType": "moto",
+    "distanceMeters": 8000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": { "declaredValueFcfa": 50000, "insuranceSelected": true },
+    "expected": {
+      "distanceKm": 8,
+      "totalFcfa": 2500,
+      "commissionFcfa": 300,
+      "driverEarningFcfa": 1700,
+      "platformRevenueFcfa": 800,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
   }
 ]

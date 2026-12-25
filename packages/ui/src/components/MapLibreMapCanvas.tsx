@@ -32,6 +32,7 @@ export interface MapLibreMapCanvasProps {
   showDriver?: boolean;
   showControls?: boolean;
   onPointChange?: (point: GoogleMapLatLng) => void;
+  onRouteResolved?: (route: { distanceMeters: number; durationSeconds: number }) => void;
   onFallback?: () => void;
 }
 
@@ -39,11 +40,18 @@ const ABIDJAN_CENTER: [number, number] = [-4.0267, 5.3364];
 const OPENFREEMAP_LIBERTY_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const ROUTE_SOURCE_ID = 'boro-route-source';
 const ROUTE_GLOW_LAYER_ID = 'boro-route-glow';
+const ROUTE_CASING_LAYER_ID = 'boro-route-casing';
 const ROUTE_LINE_LAYER_ID = 'boro-route-line';
 const HEAT_SOURCE_ID = 'boro-heat-source';
 const HEAT_LAYER_ID = 'boro-heat-layer';
 
-const routeGeometryCache = new Map<string, [number, number][]>();
+interface CachedRoadRoute {
+  coords: [number, number][];
+  distanceMeters: number;
+  durationSeconds: number;
+}
+
+const routeGeometryCache = new Map<string, CachedRoadRoute>();
 
 function buildMapboxStyle(token: string): StyleSpecification {
   return {
@@ -262,104 +270,158 @@ function ensureOverlayLayers(
   coords: [number, number][],
   showRoute: boolean,
   showHeatmap: boolean,
-) {
-  if (!map.getSource(ROUTE_SOURCE_ID)) {
-    map.addSource(ROUTE_SOURCE_ID, {
-      type: 'geojson',
-      data: buildRouteGeoJson(showRoute ? coords : []),
-    });
-  } else {
-    const src = map.getSource(ROUTE_SOURCE_ID) as GeoJSONSource | undefined;
-    src?.setData(buildRouteGeoJson(showRoute ? coords : []));
-  }
+): boolean {
+  try {
+    if (!map.getStyle()) return false;
 
-  if (!map.getLayer(ROUTE_GLOW_LAYER_ID)) {
-    map.addLayer({
-      id: ROUTE_GLOW_LAYER_ID,
-      type: 'line',
-      source: ROUTE_SOURCE_ID,
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: {
-        'line-color': '#F2541B',
-        'line-opacity': 0.25,
-        'line-width': 12,
-      },
-    });
-  }
+    const routeGeoJson = buildRouteGeoJson(showRoute ? coords : []);
+    if (!map.getSource(ROUTE_SOURCE_ID)) {
+      map.addSource(ROUTE_SOURCE_ID, {
+        type: 'geojson',
+        data: routeGeoJson,
+      });
+    } else {
+      const src = map.getSource(ROUTE_SOURCE_ID) as GeoJSONSource | undefined;
+      src?.setData(routeGeoJson);
+    }
 
-  if (!map.getLayer(ROUTE_LINE_LAYER_ID)) {
-    map.addLayer({
-      id: ROUTE_LINE_LAYER_ID,
-      type: 'line',
-      source: ROUTE_SOURCE_ID,
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: {
-        'line-color': '#F2541B',
-        'line-width': 4.5,
-      },
-    });
-  }
+    if (!map.getLayer(ROUTE_GLOW_LAYER_ID)) {
+      map.addLayer({
+        id: ROUTE_GLOW_LAYER_ID,
+        type: 'line',
+        source: ROUTE_SOURCE_ID,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#F2541B',
+          'line-opacity': 0.24,
+          'line-width': 15,
+        },
+      });
+    }
 
-  if (!map.getSource(HEAT_SOURCE_ID)) {
-    map.addSource(HEAT_SOURCE_ID, {
-      type: 'geojson',
-      data: showHeatmap ? buildHeatmapGeoJson() : { type: 'FeatureCollection', features: [] },
-    });
-  } else {
-    const src = map.getSource(HEAT_SOURCE_ID) as GeoJSONSource | undefined;
-    src?.setData(
-      showHeatmap ? buildHeatmapGeoJson() : { type: 'FeatureCollection', features: [] },
-    );
-  }
+    if (!map.getLayer(ROUTE_CASING_LAYER_ID)) {
+      map.addLayer({
+        id: ROUTE_CASING_LAYER_ID,
+        type: 'line',
+        source: ROUTE_SOURCE_ID,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#FFFFFF',
+          'line-opacity': 0.96,
+          'line-width': 9,
+        },
+      });
+    }
 
-  if (!map.getLayer(HEAT_LAYER_ID)) {
-    map.addLayer({
-      id: HEAT_LAYER_ID,
-      type: 'circle',
-      source: HEAT_SOURCE_ID,
-      paint: {
-        'circle-radius': 64,
-        'circle-color': '#F2541B',
-        'circle-opacity': 0.28,
-        'circle-blur': 0.85,
-      },
-    });
+    if (!map.getLayer(ROUTE_LINE_LAYER_ID)) {
+      map.addLayer({
+        id: ROUTE_LINE_LAYER_ID,
+        type: 'line',
+        source: ROUTE_SOURCE_ID,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#F2541B',
+          'line-width': 5.5,
+        },
+      });
+    }
+
+    const heatGeoJson: GeoJsonData = showHeatmap
+      ? buildHeatmapGeoJson()
+      : { type: 'FeatureCollection', features: [] };
+
+    if (!map.getSource(HEAT_SOURCE_ID)) {
+      map.addSource(HEAT_SOURCE_ID, {
+        type: 'geojson',
+        data: heatGeoJson,
+      });
+    } else {
+      const src = map.getSource(HEAT_SOURCE_ID) as GeoJSONSource | undefined;
+      src?.setData(heatGeoJson);
+    }
+
+    if (!map.getLayer(HEAT_LAYER_ID)) {
+      map.addLayer({
+        id: HEAT_LAYER_ID,
+        type: 'circle',
+        source: HEAT_SOURCE_ID,
+        paint: {
+          'circle-radius': 64,
+          'circle-color': '#F2541B',
+          'circle-opacity': 0.28,
+          'circle-blur': 0.85,
+        },
+      });
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
 
-async function fetchRoadGeometry(
-  points: readonly GoogleMapLatLng[],
+async function fetchSingleOsrmEndpoint(
+  baseUrl: string,
+  coordStr: string,
   signal: AbortSignal,
-): Promise<[number, number][] | null> {
-  if (points.length < 2) return null;
-  const cacheKey = points.map((p) => `${p.lat.toFixed(4)},${p.lng.toFixed(4)}`).join('|');
-  const cached = routeGeometryCache.get(cacheKey);
-  if (cached) return cached;
-
-  const coordStr = points.map((p) => `${p.lng.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
-  const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`;
-
+): Promise<CachedRoadRoute | null> {
+  const url = `${baseUrl}/${coordStr}?overview=full&geometries=geojson`;
   const timeoutController = new AbortController();
   const onParentAbort = () => timeoutController.abort();
   signal.addEventListener('abort', onParentAbort, { once: true });
-  const timeoutId = setTimeout(() => timeoutController.abort(), 4500);
+  const timeoutId = setTimeout(() => timeoutController.abort(), 6500);
 
   try {
     const res = await fetch(url, { signal: timeoutController.signal });
     if (!res.ok) return null;
     const json = (await res.json()) as {
-      routes?: Array<{ geometry?: { coordinates?: [number, number][] } }>;
+      routes?: Array<{
+        distance?: number;
+        duration?: number;
+        geometry?: { coordinates?: [number, number][] };
+      }>;
     };
-    const coords = json.routes?.[0]?.geometry?.coordinates;
+    const route = json.routes?.[0];
+    const coords = route?.geometry?.coordinates;
     if (!coords || coords.length < 2) return null;
-    routeGeometryCache.set(cacheKey, coords);
-    return coords;
+    return {
+      coords,
+      distanceMeters: Math.max(500, Math.round(route?.distance ?? 0)),
+      durationSeconds: Math.max(180, Math.round(route?.duration ?? 0)),
+    };
   } catch {
     return null;
   } finally {
     clearTimeout(timeoutId);
     signal.removeEventListener('abort', onParentAbort);
   }
+}
+
+async function fetchRoadGeometry(
+  points: readonly GoogleMapLatLng[],
+  signal: AbortSignal,
+): Promise<CachedRoadRoute | null> {
+  if (points.length < 2) return null;
+  const cacheKey = points.map((p) => `${p.lat.toFixed(4)},${p.lng.toFixed(4)}`).join('|');
+  const cached = routeGeometryCache.get(cacheKey);
+  if (cached) return cached;
+
+  const coordStr = points.map((p) => `${p.lng.toFixed(5)},${p.lat.toFixed(5)}`).join(';');
+
+  // 1) Serveur OSRM principal ; 2) Miroir OpenStreetMap DE en secours automatique
+  const endpoints = [
+    'https://router.project-osrm.org/route/v1/driving',
+    'https://routing.openstreetmap.de/routed-car/route/v1/driving',
+  ];
+
+  for (const base of endpoints) {
+    if (signal.aborted) return null;
+    const result = await fetchSingleOsrmEndpoint(base, coordStr, signal);
+    if (result) {
+      routeGeometryCache.set(cacheKey, result);
+      return result;
+    }
+  }
+  return null;
 }
 
 const EMPTY_POINTS: readonly GoogleMapLatLng[] = [];
@@ -388,6 +450,7 @@ export default function MapLibreMapCanvas({
   showDriver = true,
   showControls = true,
   onPointChange,
+  onRouteResolved,
   onFallback,
 }: MapLibreMapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -397,6 +460,8 @@ export default function MapLibreMapCanvas({
   const programmaticMoveRef = useRef(false);
   const onPointChangeRef = useRef(onPointChange);
   onPointChangeRef.current = onPointChange;
+  const onRouteResolvedRef = useRef(onRouteResolved);
+  onRouteResolvedRef.current = onRouteResolved;
   const pinPickerModeRef = useRef(pinPickerMode);
   pinPickerModeRef.current = pinPickerMode;
   const onFallbackRef = useRef(onFallback);
@@ -483,7 +548,7 @@ export default function MapLibreMapCanvas({
         style: activeStyleRef.current,
         center: initialCenterRef.current,
         zoom: initialZoomRef.current,
-        minZoom: 10,
+        minZoom: 8.5,
         maxZoom: 18.5,
         attributionControl: false,
       });
@@ -568,7 +633,7 @@ export default function MapLibreMapCanvas({
     });
   }, [activeStyle, activeStyleKey]);
 
-  // Récupération du tracé routier réel d'Abidjan (OSRM) avec fallback direct immédiat
+  // Récupération du tracé routier réel du Grand Abidjan (OSRM) avec fallback direct immédiat
   useEffect(() => {
     setRoadCoords(directCoords);
     if (!showRoute || pinPickerMode || mode === 'dispatch' || routePoints.length < 2) {
@@ -576,9 +641,15 @@ export default function MapLibreMapCanvas({
     }
 
     const controller = new AbortController();
-    void fetchRoadGeometry(routePoints, controller.signal).then((coords) => {
-      if (!controller.signal.aborted && coords && coords.length >= 2) {
-        setRoadCoords(coords);
+    void fetchRoadGeometry(routePoints, controller.signal).then((route) => {
+      if (!controller.signal.aborted && route && route.coords.length >= 2) {
+        setRoadCoords(route.coords);
+        if (route.distanceMeters > 0) {
+          onRouteResolvedRef.current?.({
+            distanceMeters: route.distanceMeters,
+            durationSeconds: route.durationSeconds,
+          });
+        }
       }
     });
 
@@ -587,16 +658,35 @@ export default function MapLibreMapCanvas({
     };
   }, [routeKey, directCoords, showRoute, pinPickerMode, mode, routePoints]);
 
-  // Mise à jour des couches GeoJSON (itinéraire routier + heatmap)
+  // Mise à jour des couches GeoJSON (itinéraire routier + heatmap) — sans bloquer quand les tuiles chargent
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || !map.isStyleLoaded()) return;
-    ensureOverlayLayers(
-      map,
-      roadCoords,
-      showRoute && !pinPickerMode && mode !== 'dispatch',
-      mode === 'heatmap' && !pinPickerMode,
-    );
+    if (!map || !mapReady) return;
+
+    const shouldShowRoute = showRoute && !pinPickerMode && mode !== 'dispatch';
+    const shouldShowHeat = mode === 'heatmap' && !pinPickerMode;
+
+    const applyOverlays = () => {
+      ensureOverlayLayers(map, roadCoords, shouldShowRoute, shouldShowHeat);
+    };
+
+    if (!ensureOverlayLayers(map, roadCoords, shouldShowRoute, shouldShowHeat)) {
+      map.once('styledata', applyOverlays);
+      return () => {
+        map.off('styledata', applyOverlays);
+      };
+    }
+
+    // Re-garantir la présence du tracé si le style recharge ses couches
+    const onStyleData = () => {
+      if (!map.getSource(ROUTE_SOURCE_ID) || !map.getLayer(ROUTE_LINE_LAYER_ID)) {
+        applyOverlays();
+      }
+    };
+    map.on('styledata', onStyleData);
+    return () => {
+      map.off('styledata', onStyleData);
+    };
   }, [mapReady, roadCoords, showRoute, pinPickerMode, mode]);
 
   // Recadrage automatique sur la course ou la flotte

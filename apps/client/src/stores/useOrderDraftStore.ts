@@ -182,6 +182,7 @@ interface OrderDraftState {
   setNote: (note: string) => void;
   setPaymentMethod: (method: PaymentMethod) => void;
   setPayer: (payer: Payer) => void;
+  setResolvedRouteMetrics: (distanceMeters: number, durationSeconds: number) => void;
   loadFromOrder: (order: OrderRecord) => void;
   resetDraft: () => void;
 }
@@ -434,6 +435,17 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
   setNote: (note) => set({ note }),
   setPaymentMethod: (paymentMethod) => set({ paymentMethod }),
   setPayer: (payer) => set({ payer }),
+  setResolvedRouteMetrics: (distanceMeters, durationSeconds) =>
+    set((state) => {
+      if (!state.pickupConfigured || !state.dropoffConfigured) return state;
+      const safeDist = Math.max(500, Math.round(distanceMeters));
+      const safeDur = Math.max(300, Math.round(durationSeconds));
+      return {
+        distanceMeters: safeDist,
+        durationSeconds: safeDur,
+        etaLabel: `~${Math.max(5, Math.round(safeDur / 60))} min`,
+      };
+    }),
 
   loadFromOrder: (order) =>
     set({

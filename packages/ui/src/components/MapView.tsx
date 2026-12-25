@@ -42,6 +42,7 @@ export interface MapViewProps {
   fleetMarkers?: readonly MapFleetMarker[];
   selectedPoint?: MapLatLng;
   onPointChange?: (point: MapLatLng) => void;
+  onRouteResolved?: (route: { distanceMeters: number; durationSeconds: number }) => void;
   zoneLabel?: string;
   routeBadge?: string;
   trafficBadge?: string;
@@ -75,6 +76,7 @@ export function MapView({
   fleetMarkers = EMPTY_FLEET,
   selectedPoint,
   onPointChange,
+  onRouteResolved,
   zoneLabel = 'Abidjan · Lagune Ébrié',
   routeBadge,
   trafficBadge,
@@ -186,6 +188,7 @@ export function MapView({
             showDriver={showDriver}
             showControls={showControls && !overlayBottom}
             onPointChange={onPointChange}
+            onRouteResolved={onRouteResolved}
             onFallback={() => setUseVectorEngine(false)}
           />
         </Suspense>

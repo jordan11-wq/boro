@@ -106,6 +106,7 @@ export function BookingWorkspace() {
     setDriverBoostFcfa,
     updateStop,
     clearStop,
+    setResolvedRouteMetrics,
   } = useOrderDraftStore();
 
   const hasCompleteRoute = pickupConfigured && dropoffConfigured;
@@ -913,6 +914,9 @@ export function BookingWorkspace() {
             }
             showRoute={hasCompleteRoute}
             showDriver={false}
+            onRouteResolved={({ distanceMeters: roadDist, durationSeconds: roadDur }) => {
+              setResolvedRouteMetrics(roadDist, roadDur);
+            }}
             routeBadge={
               hasCompleteRoute
                 ? `${activeQuote.billedKm} km · ${etaLabel}`

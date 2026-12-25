@@ -383,18 +383,24 @@ export function ClientHeroLanding() {
                   <span>5G · 94%</span>
                 </div>
 
-                <div className="flex items-center gap-1.5 px-3 pb-2">
+                <Link
+                  href={orderEntryHref}
+                  className="flex items-center gap-1.5 px-3 pb-2 transition-opacity hover:opacity-90"
+                >
                   <div className="flex flex-1 items-center gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 text-[10px] text-white/80">
                     <Search className="h-3 w-3 shrink-0" />
-                    <span className="truncate">Yopougon Siporex → Niangon…</span>
+                    <span className="truncate">Choisir départ &amp; arrivée…</span>
                   </div>
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#F2541B] text-white">
                     <SlidersHorizontal className="h-3.5 w-3.5" />
                   </span>
-                </div>
+                </Link>
 
                 <div className="bg-white px-3 pt-2 pb-5 text-left text-ink-950">
-                  <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#F2541B] p-2.5 text-white shadow-sm">
+                  <Link
+                    href={orderEntryHref}
+                    className="flex items-center justify-between gap-2 rounded-2xl bg-[#F2541B] p-2.5 text-white shadow-sm transition hover:bg-[#E04610]"
+                  >
                     <div className="min-w-0">
                       <p className="text-[11px] font-extrabold leading-tight">
                         Livraison Moto
@@ -408,23 +414,29 @@ export function ClientHeroLanding() {
                     <div className="rounded-xl bg-white p-1">
                       <VehicleIllustration type="moto" className="h-8 w-11" />
                     </div>
-                  </div>
+                  </Link>
 
                   <div className="mt-2 grid grid-cols-2 gap-2 text-center">
-                    <div className="flex flex-col items-center rounded-xl border border-brand-200 bg-brand-50/50 p-2">
+                    <Link
+                      href={orderEntryHref}
+                      className="flex flex-col items-center rounded-xl border border-brand-200 bg-brand-50/50 p-2 transition hover:border-brand-500"
+                    >
                       <VehicleIllustration type="moto" className="h-7 w-10" />
                       <span className="mt-1 text-[10px] font-extrabold text-ink-950">Moto</span>
                       <span className="font-mono text-[9px] font-bold text-brand-600">
                         1 000 FCFA
                       </span>
-                    </div>
-                    <div className="flex flex-col items-center rounded-xl border border-surface-border bg-surface-subtle p-2">
+                    </Link>
+                    <Link
+                      href={orderEntryHref}
+                      className="flex flex-col items-center rounded-xl border border-surface-border bg-surface-subtle p-2 transition hover:border-brand-300"
+                    >
                       <VehicleIllustration type="tricycle" className="h-7 w-10" />
                       <span className="mt-1 text-[10px] font-extrabold text-ink-950">Tricycle</span>
                       <span className="font-mono text-[9px] font-bold text-ink-500">
                         2 750 FCFA
                       </span>
-                    </div>
+                    </Link>
                   </div>
                 </div>
               </div>

@@ -42,39 +42,41 @@ const STEPS = [
 export default function BecomeDriverPage() {
   return (
     <div className="pb-16">
-      <section className="border-b border-ink-200 bg-gradient-to-b from-[#FFFBF7] to-[#FAF8F5] py-12 lg:py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-brand-700">
+      <section className="relative overflow-hidden bg-[#121726] py-12 text-white lg:py-16">
+        <div
+          aria-hidden="true"
+          className="nomax-glow-drift pointer-events-none absolute -top-24 left-1/2 h-[320px] w-[580px] -translate-x-1/2 rounded-full bg-[#F2541B] blur-[115px]"
+        />
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+          <span className="nomax-hero-rise inline-flex items-center gap-2 rounded-full border border-[#F2541B]/45 bg-[#F2541B]/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-[#FF9B70]">
             <MotoIcon className="h-4 w-4" />
             Recrutement Abidjan
           </span>
 
-          <h1 className="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight text-ink-950 sm:text-5xl">
+          <h1 className="nomax-hero-rise-1 mt-4 max-w-3xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
             Des courses tous les jours sans chercher de client,{' '}
-            <span className="text-brand-600">payé chaque jour sur votre Wave.</span>
+            <span className="text-[#FF7843]">payé chaque jour sur votre Wave.</span>
           </h1>
 
-          <p className="mt-4 max-w-2xl text-lg text-ink-700">
+          <p className="nomax-hero-rise-2 mt-4 max-w-2xl text-lg text-white/80">
             Roulez en indépendant avec votre moto, tricycle, voiture ou bâchée sur Port-Bouët,
             Marcory, Koumassi, Treichville, Plateau, Cocody, Adjamé, Yopougon et Abobo.
           </p>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <div className="nomax-hero-rise-3 mt-6 flex flex-col gap-3 sm:flex-row">
             <a
               href={SITE_LINKS.driverAppUrl}
-              className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-3.5 text-base font-bold text-white shadow-warm transition hover:bg-brand-600"
+              className="nomax-btn-magnetic inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-3.5 text-base font-extrabold text-white shadow-warm hover:bg-brand-600"
             >
               Ouvrir Nomax Livreur
               <ArrowRight className="h-5 w-5" />
             </a>
             <a
-              href={SITE_LINKS.playStoreDriverUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-ink-300 bg-white px-6 py-3.5 text-base font-bold text-ink-900 transition hover:border-brand-500 hover:text-brand-600"
+              href={SITE_LINKS.driverSignupUrl}
+              className="nomax-btn-magnetic inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-base font-bold text-white backdrop-blur-sm hover:bg-white/20"
             >
-              <Smartphone className="h-5 w-5 text-brand-600" />
-              Télécharger sur Android
+              <Smartphone className="h-5 w-5 text-brand-400" />
+              Démarrer mon inscription mobile
             </a>
           </div>
         </div>
@@ -85,7 +87,12 @@ export default function BecomeDriverPage() {
           {HIGHLIGHTS.map((item) => {
             const Icon = item.icon;
             return (
-              <Card key={item.title} variant="default" padding="lg" className="bg-white">
+              <Card
+                key={item.title}
+                variant="default"
+                padding="lg"
+                className="nomax-card-lift bg-white"
+              >
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                   <Icon className="h-5 w-5" />
                 </span>
@@ -106,7 +113,7 @@ export default function BecomeDriverPage() {
           <h2 className="text-2xl font-extrabold text-ink-950">Comment démarrer en 4 étapes</h2>
           <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, index) => (
-              <li key={step} className="rounded-2xl bg-[#FAF8F5] p-4">
+              <li key={step} className="nomax-card-lift rounded-2xl bg-[#FAF8F5] p-4">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 font-mono text-sm font-bold text-white">
                   {index + 1}
                 </span>

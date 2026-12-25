@@ -13,4 +13,153 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+}
+
+/* ========================================================================= */
+/* ANIMATIONS GPU 60 FPS — inspirées de la landing page Nomax                */
+/* ========================================================================= */
+
+@keyframes nomaxHeroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nomaxGlowDrift {
+  0%,
+  100% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(-46%, 12px, 0) scale(1.08);
+    opacity: 0.48;
+  }
+}
+
+@keyframes nomaxFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes nomaxRadarPing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  75%,
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.nomax-hero-rise {
+  animation: nomaxHeroRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nomax-hero-rise-1 {
+  animation: nomaxHeroRise 460ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+
+.nomax-hero-rise-2 {
+  animation: nomaxHeroRise 480ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.nomax-hero-rise-3 {
+  animation: nomaxHeroRise 520ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+}
+
+.nomax-glow-drift {
+  animation: nomaxGlowDrift 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.nomax-float-slow {
+  animation: nomaxFloatSlow 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nomax-radar-ping {
+  animation: nomaxRadarPing 2s cubic-bezier(0, 0.2, 0.2, 1) infinite;
+}
+
+.nomax-btn-magnetic {
+  transition:
+    transform 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    box-shadow 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.nomax-btn-magnetic:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.nomax-btn-magnetic:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.nomax-card-lift {
+  transition:
+    transform 170ms ease-out,
+    box-shadow 170ms ease-out,
+    border-color 170ms ease-out;
+}
+
+.nomax-card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 18px 36px -14px rgba(14, 14, 16, 0.14),
+    0 4px 12px rgba(242, 84, 27, 0.08);
+}
+
+.nomax-nav-underline {
+  position: relative;
+}
+
+.nomax-nav-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 2px;
+  width: 0;
+  border-radius: 9999px;
+  background-color: #f2541b;
+  transition: width 180ms ease-out;
+}
+
+.nomax-nav-underline:hover::after {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nomax-hero-rise,
+  .nomax-hero-rise-1,
+  .nomax-hero-rise-2,
+  .nomax-hero-rise-3,
+  .nomax-glow-drift,
+  .nomax-float-slow,
+  .nomax-radar-ping {
+    animation: none !important;
+  }
 }

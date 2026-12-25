@@ -43,7 +43,7 @@ export default function DriverHelpPage() {
             </p>
           </div>
           <a
-            href="https://wa.me/2250700000001?text=Bonjour%20Dispatch%20B%C3%B4r%C3%B4%20Livreur"
+            href="https://wa.me/2250779528330?text=Bonjour%20Dispatch%20Nomax%20Livreur"
             target="_blank"
             rel="noreferrer"
             className="block"

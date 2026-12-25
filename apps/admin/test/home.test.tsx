@@ -129,7 +129,11 @@ describe('apps/admin Web-first command center & Phase 2 interactive operations',
       await waitFor(() => {
         expect(screen.getByText('Grille tarifaire')).toBeInTheDocument();
       });
-      expect(screen.getAllByText('1 000 FCFA').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByLabelText('Forfait Moto')).toHaveValue(1000);
+      fireEvent.click(screen.getByRole('button', { name: /Enregistrer les tarifs/i }));
+      await waitFor(() => {
+        expect(screen.getByText(/Grille tarifaire enregistrée/i)).toBeInTheDocument();
+      });
     },
     15_000,
   );

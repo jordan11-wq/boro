@@ -64,7 +64,7 @@ export function DriverSignupForm() {
   }
 
   const whatsappDirectUrl = submittedPhone
-    ? `https://wa.me/2250700000000?text=${encodeURIComponent(
+    ? `https://wa.me/2250779528330?text=${encodeURIComponent(
         `Bonjour Nomax, je m'appelle ${fullName.trim()} (${submittedPhone}), je roule en ${VEHICLE_META[vehicle].label} sur ${commune} et je souhaite activer mon compte livreur.`,
       )}`
     : SITE_LINKS.whatsappDriverUrl;

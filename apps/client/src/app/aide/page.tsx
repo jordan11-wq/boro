@@ -4,6 +4,10 @@ import { MessageCircle, Phone } from 'lucide-react';
 
 import { ClientWebShell } from '@/components/ClientChrome';
 
+const SUPPORT_PHONE_E164 = '+2250779528330';
+const SUPPORT_WHATSAPP_URL =
+  'https://wa.me/2250779528330?text=Bonjour%20Support%20Nomax%2C%20j%27ai%20besoin%20d%27aide%20pour%20une%20livraison.';
+
 const FAQ = [
   {
     q: 'Comment est calculé le prix ?',
@@ -28,17 +32,21 @@ export default function ClientHelpPage() {
       backHref="/profil"
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[380px_1fr]">
-        <Card padding="lg" className="space-y-3 h-fit">
+        <Card padding="lg" className="h-fit space-y-3">
           <h2 className="text-lg font-extrabold text-ink-950">Une question sur votre colis ?</h2>
           <p className="text-sm text-ink-500">
             Contactez directement un agent Nomax sur WhatsApp ou par téléphone.
           </p>
-          <BigButton variant="primary" leftIcon={<MessageCircle className="h-5 w-5" />}>
-            Écrire sur WhatsApp support
-          </BigButton>
-          <BigButton variant="secondary" leftIcon={<Phone className="h-5 w-5" />}>
-            Appeler le support Nomax
-          </BigButton>
+          <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer" className="block">
+            <BigButton variant="primary" leftIcon={<MessageCircle className="h-5 w-5" />}>
+              Écrire sur WhatsApp support
+            </BigButton>
+          </a>
+          <a href={`tel:${SUPPORT_PHONE_E164}`} className="block">
+            <BigButton variant="secondary" leftIcon={<Phone className="h-5 w-5" />}>
+              Appeler le support Nomax
+            </BigButton>
+          </a>
         </Card>
 
         <div className="space-y-3">

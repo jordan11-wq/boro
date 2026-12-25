@@ -1,169 +1,144 @@
 [
   {
-    "name": "Moto même commune (Yopougon Siporex → Niangon Nord, 4 km = 1 000 FCFA)",
+    "name": "Cas 1 · Moto, 2 km, jour (minimum 1 000 F)",
     "vehicleType": "moto",
-    "distanceMeters": 4000,
+    "distanceMeters": 2000,
     "at": "2026-12-11T14:00:00Z",
     "options": {},
     "expected": {
-      "billedKm": 4,
-      "extraKm": 0,
+      "distanceKm": 2,
       "totalFcfa": 1000,
-      "commissionFcfa": 180,
-      "driverEarningFcfa": 820,
+      "commissionFcfa": 150,
+      "driverEarningFcfa": 850,
+      "platformRevenueFcfa": 150,
       "isNight": false,
       "codFeeFcfa": 0
     }
   },
   {
-    "name": "Moto dans le forfait de 5 km exact",
-    "vehicleType": "moto",
-    "distanceMeters": 5000,
-    "at": "2026-12-11T10:00:00Z",
-    "options": {},
-    "expected": {
-      "billedKm": 5,
-      "extraKm": 0,
-      "totalFcfa": 1000,
-      "commissionFcfa": 180,
-      "driverEarningFcfa": 820,
-      "isNight": false,
-      "codFeeFcfa": 0
-    }
-  },
-  {
-    "name": "Moto 5,001 km arrondi au km supérieur (6 km → 1 100 FCFA)",
-    "vehicleType": "moto",
-    "distanceMeters": 5001,
-    "at": "2026-12-11T10:00:00Z",
-    "options": {},
-    "expected": {
-      "billedKm": 6,
-      "extraKm": 1,
-      "totalFcfa": 1100,
-      "commissionFcfa": 198,
-      "driverEarningFcfa": 902,
-      "isNight": false,
-      "codFeeFcfa": 0
-    }
-  },
-  {
-    "name": "Moto commune voisine (Yopougon → Adjamé, 8 km = 1 200 FCFA)",
+    "name": "Cas 2 · Moto, 8 km, jour",
     "vehicleType": "moto",
     "distanceMeters": 8000,
     "at": "2026-12-11T14:00:00Z",
     "options": {},
     "expected": {
-      "billedKm": 8,
-      "extraKm": 3,
-      "totalFcfa": 1200,
-      "commissionFcfa": 216,
-      "driverEarningFcfa": 984,
+      "distanceKm": 8,
+      "totalFcfa": 2000,
+      "commissionFcfa": 300,
+      "driverEarningFcfa": 1700,
+      "platformRevenueFcfa": 300,
       "isNight": false,
       "codFeeFcfa": 0
     }
   },
   {
-    "name": "Moto 10 km en journée (Marcory → Cocody Angré = 1 300 FCFA)",
-    "vehicleType": "moto",
-    "distanceMeters": 10000,
-    "at": "2026-12-11T14:00:00Z",
-    "options": {},
-    "expected": {
-      "billedKm": 10,
-      "extraKm": 5,
-      "totalFcfa": 1300,
-      "commissionFcfa": 234,
-      "driverEarningFcfa": 1066,
-      "isNight": false,
-      "codFeeFcfa": 0
-    }
-  },
-  {
-    "name": "Moto Yopougon → Adjamé (8 km) avec bonus volontaire +200 FCFA (100 % livreur)",
+    "name": "Cas 3 · Moto, 8 km, +1 arrêt, jour",
     "vehicleType": "moto",
     "distanceMeters": 8000,
     "at": "2026-12-11T14:00:00Z",
-    "options": {
-      "driverBoostFcfa": 200
-    },
+    "options": { "extraStops": 1 },
     "expected": {
-      "billedKm": 8,
-      "extraKm": 3,
-      "totalFcfa": 1400,
-      "commissionFcfa": 216,
-      "driverEarningFcfa": 1184,
+      "distanceKm": 8,
+      "totalFcfa": 2300,
+      "commissionFcfa": 345,
+      "driverEarningFcfa": 1955,
+      "platformRevenueFcfa": 345,
       "isNight": false,
       "codFeeFcfa": 0
     }
   },
   {
-    "name": "Moto 10 km de nuit après 21h (× 1,2)",
+    "name": "Cas 4 · Moto, 8 km, nuit à 23 h (+20 %)",
     "vehicleType": "moto",
-    "distanceMeters": 10000,
-    "at": "2026-12-11T21:30:00Z",
+    "distanceMeters": 8000,
+    "at": "2026-12-11T23:00:00Z",
     "options": {},
     "expected": {
-      "billedKm": 10,
-      "extraKm": 5,
-      "totalFcfa": 1500,
-      "commissionFcfa": 270,
-      "driverEarningFcfa": 1230,
+      "distanceKm": 8,
+      "totalFcfa": 2400,
+      "commissionFcfa": 360,
+      "driverEarningFcfa": 2040,
+      "platformRevenueFcfa": 360,
       "isNight": true,
       "codFeeFcfa": 0
     }
   },
   {
-    "name": "Moto 6 km avec 2 arrêts supplémentaires et encaissement",
-    "vehicleType": "moto",
-    "distanceMeters": 5400,
-    "at": "2026-12-11T15:00:00Z",
-    "options": {
-      "extraStops": 2,
-      "codAmountFcfa": 25000
-    },
+    "name": "Cas 5 · Bâchée, 12 km, jour (12 % commission)",
+    "vehicleType": "bachee",
+    "distanceMeters": 12000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": {},
     "expected": {
-      "billedKm": 6,
-      "extraKm": 1,
-      "totalFcfa": 1700,
-      "commissionFcfa": 306,
-      "driverEarningFcfa": 1394,
-      "isNight": false,
-      "codFeeFcfa": 200
-    }
-  },
-  {
-    "name": "Tricycle 8 km avec aide au chargement",
-    "vehicleType": "tricycle",
-    "distanceMeters": 8000,
-    "at": "2026-12-11T11:00:00Z",
-    "options": {
-      "loadingHelp": true
-    },
-    "expected": {
-      "billedKm": 8,
-      "extraKm": 5,
-      "totalFcfa": 5750,
-      "commissionFcfa": 1035,
-      "driverEarningFcfa": 4715,
+      "distanceKm": 12,
+      "totalFcfa": 11500,
+      "commissionFcfa": 1380,
+      "driverEarningFcfa": 10120,
+      "platformRevenueFcfa": 1380,
       "isNight": false,
       "codFeeFcfa": 0
     }
   },
   {
-    "name": "Voiture 10 km aller-retour (+60%)",
-    "vehicleType": "voiture",
-    "distanceMeters": 10000,
-    "at": "2026-12-11T16:00:00Z",
-    "options": {
-      "roundTrip": true
-    },
+    "name": "Cas 6 · Camion, 30 km, jour (remise -20 % > 20 km, 10 % commission)",
+    "vehicleType": "camion",
+    "distanceMeters": 30000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": {},
     "expected": {
-      "billedKm": 10,
-      "extraKm": 7,
-      "totalFcfa": 8160,
-      "commissionFcfa": 1469,
-      "driverEarningFcfa": 6691,
+      "distanceKm": 30,
+      "totalFcfa": 45700,
+      "commissionFcfa": 4570,
+      "driverEarningFcfa": 41130,
+      "platformRevenueFcfa": 4570,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Cas 7 · Moto, 8 km, encaissement vendeur 30 000 F (frais 300 F 100 % plateforme)",
+    "vehicleType": "moto",
+    "distanceMeters": 8000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": { "codAmountFcfa": 30000 },
+    "expected": {
+      "distanceKm": 8,
+      "totalFcfa": 2300,
+      "commissionFcfa": 300,
+      "driverEarningFcfa": 1700,
+      "platformRevenueFcfa": 600,
+      "isNight": false,
+      "codFeeFcfa": 300
+    }
+  },
+  {
+    "name": "Cas 8 · Voiture, 5 km, +1 000 F de priorité (100 % livreur)",
+    "vehicleType": "voiture",
+    "distanceMeters": 5000,
+    "at": "2026-12-11T14:00:00Z",
+    "options": { "priorityFeeFcfa": 1000 },
+    "expected": {
+      "distanceKm": 5,
+      "totalFcfa": 4000,
+      "commissionFcfa": 450,
+      "driverEarningFcfa": 3550,
+      "platformRevenueFcfa": 450,
+      "isNight": false,
+      "codFeeFcfa": 0
+    }
+  },
+  {
+    "name": "Cas 9 · Moto, 5,3 km (1 460 F → arrondi 1 500 F au multiple de 50 F supérieur)",
+    "vehicleType": "moto",
+    "distanceMeters": 5300,
+    "at": "2026-12-11T14:00:00Z",
+    "options": {},
+    "expected": {
+      "distanceKm": 5.3,
+      "totalFcfa": 1500,
+      "commissionFcfa": 225,
+      "driverEarningFcfa": 1275,
+      "platformRevenueFcfa": 225,
       "isNight": false,
       "codFeeFcfa": 0
     }

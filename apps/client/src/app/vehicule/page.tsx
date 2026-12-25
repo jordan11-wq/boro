@@ -4,11 +4,11 @@ import {
   DEFAULT_PRICING,
   VEHICLE_META,
   VEHICLE_TYPES,
-  computeOrderPrice,
+  computeQuote,
   formatFcfa,
-  type FixedPriceVehicleType,
+  type VehicleType,
 } from '@boro/core';
-import { BigButton, Card, PriceTag, StatusBadge, VehicleIllustration } from '@boro/ui';
+import { BigButton, Card, PriceTag, VehicleIllustration } from '@boro/ui';
 import { CheckCircle2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -29,14 +29,14 @@ export default function ClientVehiclePage() {
   } = useOrderDraftStore();
 
   const dayDate = new Date('2026-12-11T14:00:00Z');
-  const selectedQuote = computeOrderPrice({
+  const selectedQuote = computeQuote(
     vehicleType,
     distanceMeters,
-    options: { extraStops: extraStops.length, driverBoostFcfa },
-    at: dayDate,
-  });
+    { extraStops: extraStops.length, priorityFeeFcfa: driverBoostFcfa },
+    dayDate,
+  );
 
-  const handleSelect = (type: FixedPriceVehicleType) => {
+  const handleSelect = (type: VehicleType) => {
     setVehicleType(type);
   };
 
@@ -53,17 +53,13 @@ export default function ClientVehiclePage() {
           {VEHICLE_TYPES.map((type) => {
             const meta = VEHICLE_META[type];
             const isSelected = type === vehicleType;
-            const fixedRule = meta.quoteOnly
-              ? null
-              : DEFAULT_PRICING[type as FixedPriceVehicleType];
-            const quote = meta.quoteOnly
-              ? null
-              : computeOrderPrice({
-                  vehicleType: type,
-                  distanceMeters,
-                  options: { extraStops: extraStops.length, driverBoostFcfa },
-                  at: dayDate,
-                });
+            const fixedRule = DEFAULT_PRICING[type];
+            const quote = computeQuote(
+              type,
+              distanceMeters,
+              { extraStops: extraStops.length, priorityFeeFcfa: driverBoostFcfa },
+              dayDate,
+            );
 
             return (
               <div
@@ -81,46 +77,32 @@ export default function ClientVehiclePage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-lg font-extrabold text-ink-950">{meta.label}</h2>
-                      {isSelected ? (
-                        <CheckCircle2 className="h-5 w-5 text-brand-500" />
-                      ) : (
-                        !meta.mvpActive && (
-                          <StatusBadge label="Bientôt disponible" tone="info" showDot={false} />
-                        )
-                      )}
+                      {isSelected && <CheckCircle2 className="h-5 w-5 text-brand-500" />}
                     </div>
                     <p className="mt-0.5 text-sm font-semibold text-ink-700">
                       {meta.maxDimensionsLabel}, jusqu&apos;à {meta.maxWeightKg} kg
                     </p>
                     <p className="mt-0.5 text-xs text-ink-500">
-                      {meta.usage}
-                      {fixedRule
-                        ? ` · Base ${formatFcfa(fixedRule.baseFcfa)} (${fixedRule.includedKm} km inclus)`
-                        : ''}
+                      {meta.usage} · Base {formatFcfa(fixedRule.baseFcfa)} ({fixedRule.includedKm}{' '}
+                      km inclus, puis {formatFcfa(fixedRule.perKmFcfa)}/km)
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-4">
-                  {quote ? (
-                    <PriceTag amountFcfa={quote.totalFcfa} size="lg" accent={isSelected} />
-                  ) : (
-                    <span className="text-sm font-bold text-ink-500">Sur devis</span>
-                  )}
+                  <PriceTag amountFcfa={quote.totalFcfa} size="lg" accent={isSelected} />
 
-                  {!meta.quoteOnly && (
-                    <button
-                      type="button"
-                      onClick={() => handleSelect(type as FixedPriceVehicleType)}
-                      className={
-                        isSelected
-                          ? 'rounded-pill bg-brand-500 px-4 py-2 text-xs font-extrabold text-white'
-                          : 'rounded-pill border border-[#DCD7CF] bg-white px-4 py-2 text-xs font-bold text-ink-950 hover:border-brand-400 hover:text-brand-600'
-                      }
-                    >
-                      {isSelected ? 'Sélectionné' : 'Choisir'}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(type)}
+                    className={
+                      isSelected
+                        ? 'rounded-pill bg-brand-500 px-4 py-2 text-xs font-extrabold text-white'
+                        : 'rounded-pill border border-[#DCD7CF] bg-white px-4 py-2 text-xs font-bold text-ink-950 hover:border-brand-400 hover:text-brand-600'
+                    }
+                  >
+                    {isSelected ? 'Sélectionné' : 'Choisir'}
+                  </button>
                 </div>
               </div>
             );

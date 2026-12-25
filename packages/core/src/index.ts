@@ -2,8 +2,12 @@ export * from './data';
 export {
   CANCELLATION_FEE_FCFA,
   FREE_CANCELLATION_WINDOW_SECONDS,
+  HEAVY_CANCELLATION_FEE_FCFA,
+  LIGHT_CANCELLATION_FEE_FCFA,
   evaluateClientCancellation,
+  evaluateDriverCancellation,
   type CancellationDecision,
+  type DriverCancellationDecision,
 } from './domain/cancellation';
 export {
   ABIDJAN_COMMUNE_CENTERS,
@@ -24,17 +28,35 @@ export {
 } from './domain/phone';
 export {
   DEFAULT_COD_FEE_FCFA,
+  DEFAULT_COMMISSION_RULES,
   DEFAULT_PRICING,
+  DEFAULT_PRICING_CATALOG,
+  DEFAULT_PRICING_SETTINGS,
+  DEFAULT_SURCHARGES,
+  DEFAULT_VEHICLE_TYPES,
   DRIVER_BOOST_OPTIONS,
   LOADING_HELP_FCFA,
+  MAX_COMMISSION_PCT,
+  PRIORITY_FEE_OPTIONS,
   ROUND_TRIP_SURCHARGE_PCT,
+  computeCodFeeFcfa,
   computeOrderPrice,
+  computeQuote,
   isNightInAbidjan,
+  resolveActiveCommissionPromotion,
+  roundDistanceKm,
+  type CommissionPromotionConfig,
+  type CommissionRuleConfig,
+  type CommissionType,
   type ComputePriceInput,
   type FixedPriceVehicleType,
   type PriceBreakdown,
+  type PricingCatalogConfig,
   type PricingOptions,
   type PricingRule,
+  type PricingSettingsConfig,
+  type SurchargeConfig,
+  type VehiclePricingConfig,
 } from './domain/pricing';
 export { sanitizeInternalRedirect } from './domain/redirect';
 export {

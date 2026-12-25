@@ -2,7 +2,7 @@ import { z } from 'https://esm.sh/zod@4.6.7';
 
 const uuidSchema = z.string().uuid('Identifiant UUID invalide.');
 const ciPhoneSchema = z.string().regex(/^\+225[0-9]{10}$/, 'Numéro +225 invalide.');
-const vehicleSchema = z.enum(['moto', 'tricycle', 'voiture', 'bachee', 'camion']);
+const vehicleSchema = z.string().regex(/^[a-z0-9_]+$/, 'Type de véhicule invalide.');
 const paymentMethodSchema = z.enum([
   'especes',
   'wave',
@@ -20,11 +20,14 @@ const ciPointSchema = z.object({
 
 const pricingOptionsSchema = z
   .object({
-    extraStops: z.number().int().min(0).max(3).optional(),
+    extraStops: z.number().int().min(0).max(5).optional(),
+    waitingMinutes: z.number().int().min(0).max(300).optional(),
+    handlingHelpers: z.number().int().min(0).max(4).optional(),
     loadingHelp: z.boolean().optional(),
     roundTrip: z.boolean().optional(),
     codAmountFcfa: z.number().int().min(0).max(500_000).optional(),
-    driverBoostFcfa: z.number().int().min(0).max(5_000).optional(),
+    priorityFeeFcfa: z.number().int().min(0).max(10_000).optional(),
+    driverBoostFcfa: z.number().int().min(0).max(10_000).optional(),
   })
   .strict()
   .default({});
@@ -95,6 +98,12 @@ export const orderActionBodySchema = z.discriminatedUnion('action', [
     clientEventId: z.string().trim().min(1).max(120).nullable().optional(),
   }),
 ]);
+
+export const finalizeOrderBodySchema = z.object({
+  orderId: uuidSchema,
+  waitingMinutes: z.number().int().min(0).max(300).default(0),
+  addedStops: z.number().int().min(0).max(5).default(0),
+});
 
 export const verifyDeliveryBodySchema = z.object({
   orderId: uuidSchema,

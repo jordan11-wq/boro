@@ -53,16 +53,16 @@ describe('apps/client Lalamove flow, mandatory signup gate & Abidjan pricing', (
     const ctaLink = screen.getByRole('link', { name: /Commander maintenant/i });
     expect(ctaLink).toHaveAttribute('href', '/inscription?next=/accueil');
 
-    // Bonus livreur volontaire +200 FCFA : 1 000 + 200 = 1 200 FCFA
-    fireEvent.click(screen.getByRole('button', { name: '+200 FCFA' }));
-    expect(screen.getAllByText('1 200 FCFA').length).toBeGreaterThanOrEqual(1);
+    // Frais de priorité +500 FCFA sur 4 km Moto (1 200 + 500 = 1 700 FCFA)
+    fireEvent.click(screen.getByRole('button', { name: '+500 FCFA' }));
+    expect(screen.getAllByText('1 700 FCFA').length).toBeGreaterThanOrEqual(1);
 
-    // Trajet Yopougon -> Adjamé (8 km) = 1 200 FCFA
-    fireEvent.click(screen.getByRole('button', { name: 'Tarif de base' }));
+    // Trajet Yopougon -> Adjamé (8 km) Moto = 2 000 FCFA (1 000 + 5 × 200)
+    fireEvent.click(screen.getByRole('button', { name: 'Standard' }));
     fireEvent.click(screen.getByRole('button', { name: /Yopougon → Adjamé/i }));
-    expect(screen.getAllByText('1 200 FCFA').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('2 000 FCFA').length).toBeGreaterThanOrEqual(1);
 
-    // Tricycle 8 km = 3 750 FCFA
+    // Tricycle 8 km = 3 750 FCFA (2 500 + 5 × 250)
     fireEvent.click(screen.getByRole('button', { name: /Tricycle/i }));
     expect(screen.getAllByText('3 750 FCFA').length).toBeGreaterThanOrEqual(1);
   });
@@ -142,9 +142,9 @@ describe('apps/client Lalamove flow, mandatory signup gate & Abidjan pricing', (
     fireEvent.click(screen.getByRole('button', { name: /Détails & dimensions/i }));
     expect(screen.getByText('Véhicules & dimensions')).toBeInTheDocument();
 
-    // Bonus livreur +300 F
-    fireEvent.click(screen.getByRole('button', { name: '+300 F' }));
-    expect(useOrderDraftStore.getState().driverBoostFcfa).toBe(300);
+    // Frais de priorité +500 F
+    fireEvent.click(screen.getByRole('button', { name: '+500 F' }));
+    expect(useOrderDraftStore.getState().driverBoostFcfa).toBe(500);
 
     // Catalogue véhicules
     rerender(
@@ -165,7 +165,7 @@ describe('apps/client Lalamove flow, mandatory signup gate & Abidjan pricing', (
     });
     expect(screen.getByText('MTN MoMo')).toBeInTheDocument();
     expect(screen.getByText('Moov Money')).toBeInTheDocument();
-    expect(screen.getByText(/5 km inclus/i)).toBeInTheDocument();
+    expect(screen.getByText(/3 km inclus/i)).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Nom du destinataire'), {
       target: { value: 'Yao Serge' },

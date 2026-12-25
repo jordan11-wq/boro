@@ -174,6 +174,96 @@ export default function AdminOrderDetailPage() {
             </div>
           </div>
 
+          {/* Snapshot figé du calcul tarifaire (price_breakdown) */}
+          <div className="space-y-2 rounded-2xl border border-surface-border bg-surface-subtle p-4 text-xs">
+            <div className="flex items-center justify-between">
+              <p className="font-extrabold uppercase tracking-wide text-ink-700">
+                Snapshot tarifaire figé
+              </p>
+              <span className="font-mono text-[11px] font-semibold text-ink-500">
+                {order.priceBreakdown ? `${order.priceBreakdown.billedKm} km` : `${(order.distanceMeters / 1000).toFixed(1)} km`}
+              </span>
+            </div>
+            <div className="space-y-1 pt-1">
+              <div className="flex justify-between">
+                <span className="text-ink-500">Course ({VEHICLE_META[order.vehicleType].label})</span>
+                <span className="font-mono font-bold text-ink-950">
+                  {formatFcfa(order.priceBreakdown?.coursePriceFcfa ?? order.priceFcfa)}
+                </span>
+              </div>
+              {(order.priceBreakdown?.extraStopsFcfa ?? 0) > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-500">Arrêts supplémentaires</span>
+                  <span className="font-mono font-semibold">
+                    +{formatFcfa(order.priceBreakdown!.extraStopsFcfa)}
+                  </span>
+                </div>
+              )}
+              {(order.priceBreakdown?.waitingFcfa ?? 0) > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-500">Attente</span>
+                  <span className="font-mono font-semibold">
+                    +{formatFcfa(order.priceBreakdown!.waitingFcfa)}
+                  </span>
+                </div>
+              )}
+              {(order.priceBreakdown?.handlingFcfa ?? 0) > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-500">Manutention</span>
+                  <span className="font-mono font-semibold">
+                    +{formatFcfa(order.priceBreakdown!.handlingFcfa)}
+                  </span>
+                </div>
+              )}
+              {(order.priceBreakdown?.nightSurchargeFcfa ?? 0) > 0 && (
+                <div className="flex justify-between text-brand-600">
+                  <span>Majoration nuit</span>
+                  <span className="font-mono font-bold">
+                    +{formatFcfa(order.priceBreakdown!.nightSurchargeFcfa)}
+                  </span>
+                </div>
+              )}
+              {(order.priceBreakdown?.priorityFeeFcfa ?? 0) > 0 && (
+                <div className="flex justify-between text-status-success-fg">
+                  <span>Frais de priorité (100 % livreur)</span>
+                  <span className="font-mono font-bold">
+                    +{formatFcfa(order.priceBreakdown!.priorityFeeFcfa)}
+                  </span>
+                </div>
+              )}
+              {(order.priceBreakdown?.codFeeFcfa ?? 0) > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-500">Frais encaissement COD (plateforme)</span>
+                  <span className="font-mono font-semibold">
+                    +{formatFcfa(order.priceBreakdown!.codFeeFcfa)}
+                  </span>
+                </div>
+              )}
+              <div className="mt-2 grid grid-cols-3 gap-2 border-t border-surface-border pt-2">
+                <div>
+                  <p className="text-[10px] text-ink-500">Total client</p>
+                  <p className="font-mono font-extrabold text-ink-950">
+                    {formatFcfa(order.priceFcfa)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-status-success-fg">Gain net livreur</p>
+                  <p className="font-mono font-extrabold text-status-success-fg">
+                    {formatFcfa(order.driverEarningFcfa)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] text-brand-600">Revenu plateforme</p>
+                  <p className="font-mono font-extrabold text-brand-600">
+                    {formatFcfa(
+                      order.priceBreakdown?.platformRevenueFcfa ?? order.commissionFcfa,
+                    )}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Fiche livreur assigné */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">

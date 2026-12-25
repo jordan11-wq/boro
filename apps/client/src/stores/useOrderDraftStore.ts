@@ -1,6 +1,7 @@
 'use client';
 
-import type { FixedPriceVehicleType } from '@boro/core';
+import type { VehicleType } from '@boro/core';
+import { VEHICLE_META } from '@boro/core';
 import type { GeoPoint, OrderRecord, Payer, PaymentMethod } from '@boro/core/data';
 import { create } from 'zustand';
 
@@ -149,11 +150,12 @@ interface OrderDraftState {
   durationSeconds: number;
   etaLabel: string;
   nearbyDrivers: number;
-  vehicleType: FixedPriceVehicleType;
+  vehicleType: VehicleType;
   scheduleMode: 'now' | 'later';
   scheduledSlot: string;
   category: string;
   loadingHelp: boolean;
+  handlingHelpers: number;
   roundTrip: boolean;
   thermalBag: boolean;
   codAmountFcfa: number;
@@ -167,11 +169,12 @@ interface OrderDraftState {
   addExtraStop: () => void;
   removeExtraStop: (index: number) => void;
   updateExtraStop: (index: number, patch: Partial<DraftStop>) => void;
-  setVehicleType: (vehicleType: FixedPriceVehicleType) => void;
+  setVehicleType: (vehicleType: VehicleType) => void;
   setScheduleMode: (mode: 'now' | 'later') => void;
   setScheduledSlot: (slot: string) => void;
   setCategory: (category: string) => void;
   toggleLoadingHelp: () => void;
+  setHandlingHelpers: (count: number) => void;
   toggleRoundTrip: () => void;
   toggleThermalBag: () => void;
   setCodAmountFcfa: (amount: number) => void;
@@ -245,6 +248,7 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
   scheduledSlot: SCHEDULE_SLOTS[0],
   category: 'Vêtements',
   loadingHelp: false,
+  handlingHelpers: 0,
   roundTrip: false,
   thermalBag: false,
   codAmountFcfa: 0,
@@ -386,11 +390,35 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
       };
     }),
 
-  setVehicleType: (vehicleType) => set({ vehicleType }),
+  setVehicleType: (vehicleType) =>
+    set((state) => ({
+      vehicleType,
+      ...(VEHICLE_META[vehicleType].isHeavy
+        ? {}
+        : { loadingHelp: false, handlingHelpers: 0 }),
+      ...(state.loadingHelp && VEHICLE_META[vehicleType].isHeavy && state.handlingHelpers === 0
+        ? { handlingHelpers: 1 }
+        : {}),
+    })),
   setScheduleMode: (scheduleMode) => set({ scheduleMode }),
   setScheduledSlot: (scheduledSlot) => set({ scheduledSlot }),
   setCategory: (category) => set({ category }),
-  toggleLoadingHelp: () => set((s) => ({ loadingHelp: !s.loadingHelp })),
+  toggleLoadingHelp: () =>
+    set((s) => {
+      if (!VEHICLE_META[s.vehicleType].isHeavy) {
+        return { loadingHelp: false, handlingHelpers: 0 };
+      }
+      const next = !s.loadingHelp;
+      return { loadingHelp: next, handlingHelpers: next ? Math.max(1, s.handlingHelpers) : 0 };
+    }),
+  setHandlingHelpers: (count) =>
+    set((s) => {
+      if (!VEHICLE_META[s.vehicleType].isHeavy) {
+        return { loadingHelp: false, handlingHelpers: 0 };
+      }
+      const safe = Math.max(0, Math.min(4, Math.round(count)));
+      return { handlingHelpers: safe, loadingHelp: safe > 0 };
+    }),
   toggleRoundTrip: () => set((s) => ({ roundTrip: !s.roundTrip })),
   toggleThermalBag: () => set((s) => ({ thermalBag: !s.thermalBag })),
   setCodAmountFcfa: (codAmountFcfa) =>
@@ -430,11 +458,11 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
       distanceMeters: order.distanceMeters,
       durationSeconds: order.durationSeconds,
       etaLabel: `~${Math.max(10, Math.round(order.durationSeconds / 60))} min`,
-      vehicleType:
-        order.vehicleType === 'camion' ? 'moto' : (order.vehicleType as FixedPriceVehicleType),
+      vehicleType: order.vehicleType,
       scheduleMode: 'now',
       category: order.category || 'Colis',
       loadingHelp: false,
+      handlingHelpers: 0,
       roundTrip: false,
       thermalBag: false,
       codAmountFcfa: order.codAmountFcfa,
@@ -461,6 +489,7 @@ export const useOrderDraftStore = create<OrderDraftState>((set) => ({
       scheduledSlot: SCHEDULE_SLOTS[0],
       category: 'Vêtements',
       loadingHelp: false,
+      handlingHelpers: 0,
       roundTrip: false,
       thermalBag: false,
       codAmountFcfa: 0,

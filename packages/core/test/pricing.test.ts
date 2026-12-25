@@ -1,71 +1,235 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  DEFAULT_COMMISSION_RULES,
+  DEFAULT_PRICING_CATALOG,
+  DEFAULT_SURCHARGES,
+  computeCodFeeFcfa,
   computeOrderPrice,
+  computeQuote,
   isNightInAbidjan,
-  type FixedPriceVehicleType,
+  type CommissionPromotionConfig,
   type PricingOptions,
 } from '../src';
 import pricingCases from './fixtures/pricing_cases.json';
 
 interface PricingFixture {
   name: string;
-  vehicleType: FixedPriceVehicleType;
+  vehicleType: string;
   distanceMeters: number;
   at: string;
   options: PricingOptions;
   expected: {
-    billedKm: number;
-    extraKm: number;
+    distanceKm: number;
     totalFcfa: number;
     commissionFcfa: number;
     driverEarningFcfa: number;
+    platformRevenueFcfa: number;
     isNight: boolean;
     codFeeFcfa: number;
   };
 }
 
-describe('pricing (computeOrderPrice)', () => {
+describe('pricing & commissions engine (computeQuote)', () => {
   it.each(pricingCases as PricingFixture[])('$name', (fixture) => {
-    const result = computeOrderPrice({
-      vehicleType: fixture.vehicleType,
-      distanceMeters: fixture.distanceMeters,
-      at: new Date(fixture.at),
-      options: fixture.options,
-    });
+    const result = computeQuote(
+      fixture.vehicleType,
+      fixture.distanceMeters,
+      fixture.options,
+      new Date(fixture.at),
+    );
 
-    expect(result.billedKm).toBe(fixture.expected.billedKm);
-    expect(result.extraKm).toBe(fixture.expected.extraKm);
+    expect(result.distanceKm).toBe(fixture.expected.distanceKm);
     expect(result.totalFcfa).toBe(fixture.expected.totalFcfa);
     expect(result.commissionFcfa).toBe(fixture.expected.commissionFcfa);
     expect(result.driverEarningFcfa).toBe(fixture.expected.driverEarningFcfa);
-    expect(result.commissionFcfa + result.driverEarningFcfa).toBe(result.totalFcfa);
+    expect(result.platformRevenueFcfa).toBe(fixture.expected.platformRevenueFcfa);
+    expect(result.driverEarningFcfa + result.platformRevenueFcfa).toBe(result.totalFcfa);
     expect(result.isNight).toBe(fixture.expected.isNight);
     expect(result.codFeeFcfa).toBe(fixture.expected.codFeeFcfa);
   });
 
-  it('evaluates Abidjan night boundaries accurately (21:00–05:59)', () => {
-    expect(isNightInAbidjan(new Date('2026-12-11T20:59:59Z'))).toBe(false);
-    expect(isNightInAbidjan(new Date('2026-12-11T21:00:00Z'))).toBe(true);
+  it('evaluates Abidjan night boundaries accurately (22:00–05:59)', () => {
+    expect(isNightInAbidjan(new Date('2026-12-11T21:59:59Z'))).toBe(false);
+    expect(isNightInAbidjan(new Date('2026-12-11T22:00:00Z'))).toBe(true);
     expect(isNightInAbidjan(new Date('2026-12-11T05:59:59Z'))).toBe(true);
     expect(isNightInAbidjan(new Date('2026-12-11T06:00:00Z'))).toBe(false);
   });
 
-  it('rejects camion (quote-only) and invalid inputs', () => {
-    expect(() =>
-      computeOrderPrice({ vehicleType: 'camion', distanceMeters: 10000 }),
-    ).toThrow(/devis/i);
+  it('applies waiting fees (10 min free, then 100 F/5min light, 500 F/5min heavy) & heavy-only handling', () => {
+    // Moto : 10 min gratuit -> 0 F ; 16 min -> 2 tranches × 100 F = 200 F ; manutention ignorée sur moto
+    const motoWait = computeQuote(
+      'moto',
+      8000,
+      { waitingMinutes: 16, handlingHelpers: 2 },
+      new Date('2026-12-11T14:00:00Z'),
+    );
+    expect(motoWait.waitingFcfa).toBe(200);
+    expect(motoWait.handlingFcfa).toBe(0);
+    expect(motoWait.totalFcfa).toBe(2200);
+    expect(motoWait.commissionFcfa).toBe(330);
 
-    expect(() =>
-      computeOrderPrice({ vehicleType: 'moto', distanceMeters: -100 }),
-    ).toThrow(RangeError);
+    // Fourgonnette (lourd) : 16 min attente -> 2 × 500 F = 1 000 F ; 2 aides manutention -> 4 000 F
+    const vanHeavy = computeQuote(
+      'fourgonnette',
+      5000,
+      { waitingMinutes: 16, handlingHelpers: 2 },
+      new Date('2026-12-11T14:00:00Z'),
+    );
+    expect(vanHeavy.coursePriceFcfa).toBe(10000);
+    expect(vanHeavy.waitingFcfa).toBe(1000);
+    expect(vanHeavy.handlingFcfa).toBe(4000);
+    expect(vanHeavy.totalFcfa).toBe(15000);
+    expect(vanHeavy.commissionFcfa).toBe(1800); // 12 %
+    expect(vanHeavy.driverEarningFcfa).toBe(13200);
+  });
 
+  it('computes COD fees accurately (200 F <= 20 000 F, +1 % above) & optional client service fee', () => {
+    expect(computeCodFeeFcfa(0)).toBe(0);
+    expect(computeCodFeeFcfa(15000)).toBe(200);
+    expect(computeCodFeeFcfa(20000)).toBe(200);
+    expect(computeCodFeeFcfa(30000)).toBe(300);
+    expect(computeCodFeeFcfa(120000)).toBe(1200);
+
+    const withServiceFee = computeQuote(
+      'moto',
+      8000,
+      {},
+      new Date('2026-12-11T14:00:00Z'),
+      {
+        surcharges: {
+          ...DEFAULT_SURCHARGES,
+          client_service_fee: {
+            ...DEFAULT_SURCHARGES.client_service_fee!,
+            amountFcfa: 150,
+            active: true,
+          },
+        },
+      },
+    );
+    expect(withServiceFee.clientServiceFeeFcfa).toBe(150);
+    expect(withServiceFee.totalFcfa).toBe(2150);
+    expect(withServiceFee.commissionFcfa).toBe(300); // pas de commission sur frais de service
+    expect(withServiceFee.platformRevenueFcfa).toBe(450); // 300 + 150
+  });
+
+  it('enforces 15 % max commission cap, supports fixed-fee commission, and applies active promotions', () => {
+    // Plafond strict 15 % même si un override tente 25 %
+    const capped = computeQuote(
+      'moto',
+      8000,
+      {},
+      new Date('2026-12-11T14:00:00Z'),
+      {
+        commissions: {
+          ...DEFAULT_COMMISSION_RULES,
+          moto: { vehicleCode: 'moto', commissionType: 'percent', value: 25, active: true },
+        },
+      },
+    );
+    expect(capped.commissionPct).toBe(15);
+    expect(capped.commissionFcfa).toBe(300);
+
+    // Forfait fixe par course (ex. 250 F fixe)
+    const fixedComm = computeQuote(
+      'moto',
+      8000,
+      {},
+      new Date('2026-12-11T14:00:00Z'),
+      {
+        commissions: {
+          ...DEFAULT_COMMISSION_RULES,
+          moto: { vehicleCode: 'moto', commissionType: 'fixed', value: 250, active: true },
+        },
+      },
+    );
+    expect(fixedComm.commissionType).toBe('fixed');
+    expect(fixedComm.commissionFcfa).toBe(250);
+    expect(fixedComm.driverEarningFcfa).toBe(1750);
+
+    // Promo lancement 0 % pour les 10 premières courses d'un nouveau livreur
+    const promos: CommissionPromotionConfig[] = [
+      {
+        id: 'promo-launch',
+        name: 'Lancement 0 % nouveaux livreurs',
+        vehicleCode: null,
+        commissionType: 'percent',
+        value: 0,
+        startsAt: '2026-12-01T00:00:00Z',
+        endsAt: '2026-12-31T23:59:59Z',
+        firstNOrders: 10,
+        active: true,
+      },
+    ];
+
+    const newDriverQuote = computeQuote(
+      'moto',
+      8000,
+      { driverCompletedOrders: 4 },
+      new Date('2026-12-15T12:00:00Z'),
+      { promotions: promos },
+    );
+    expect(newDriverQuote.commissionFcfa).toBe(0);
+    expect(newDriverQuote.driverEarningFcfa).toBe(2000);
+    expect(newDriverQuote.commissionPromotionId).toBe('promo-launch');
+
+    const veteranDriverQuote = computeQuote(
+      'moto',
+      8000,
+      { driverCompletedOrders: 10 },
+      new Date('2026-12-15T12:00:00Z'),
+      { promotions: promos },
+    );
+    expect(veteranDriverQuote.commissionFcfa).toBe(300);
+    expect(veteranDriverQuote.commissionPromotionId).toBeNull();
+  });
+
+  it('supports adding a brand-new vehicle type dynamically from DB config without code changes', () => {
+    const customCatalog = {
+      ...DEFAULT_PRICING_CATALOG,
+      vehicles: {
+        ...DEFAULT_PRICING_CATALOG.vehicles,
+        velo_cargo: {
+          code: 'velo_cargo',
+          name: 'Cargo écologique',
+          icon: 'tricycle',
+          description: 'Livraison centre-ville',
+          lengthCm: 100,
+          widthCm: 70,
+          heightCm: 70,
+          maxWeightKg: 80,
+          basePriceFcfa: 1200,
+          includedKm: 3,
+          pricePerKmFcfa: 150,
+          minPriceFcfa: 1200,
+          isHeavy: false,
+          waitingFeePer5MinFcfa: 100,
+          cancelFeeFcfa: 300,
+          active: true,
+          sortOrder: 7,
+        },
+      },
+      commissions: {
+        ...DEFAULT_COMMISSION_RULES,
+        velo_cargo: { vehicleCode: 'velo_cargo', commissionType: 'percent' as const, value: 10, active: true },
+      },
+    };
+
+    const quote = computeQuote('velo_cargo', 5000, {}, new Date('2026-12-11T14:00:00Z'), customCatalog);
+    expect(quote.totalFcfa).toBe(1500);
+    expect(quote.commissionFcfa).toBe(150);
+    expect(quote.driverEarningFcfa).toBe(1350);
+  });
+
+  it('rejects unknown vehicle and negative inputs', () => {
+    expect(() => computeOrderPrice({ vehicleType: 'helicoptere', distanceMeters: 1000 })).toThrow(
+      /inconnu/i,
+    );
+    expect(() => computeOrderPrice({ vehicleType: 'moto', distanceMeters: -100 })).toThrow(
+      RangeError,
+    );
     expect(() =>
-      computeOrderPrice({
-        vehicleType: 'moto',
-        distanceMeters: 5000,
-        options: { extraStops: -1 },
-      }),
+      computeOrderPrice({ vehicleType: 'moto', distanceMeters: 5000, options: { extraStops: -1 } }),
     ).toThrow(RangeError);
   });
 });

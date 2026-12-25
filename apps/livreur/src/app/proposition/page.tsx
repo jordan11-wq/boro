@@ -105,10 +105,15 @@ function OfferContent() {
         <div className="space-y-4 rounded-sheet bg-surface p-5 text-ink-950 shadow-elevated">
           <div className="flex items-end justify-between border-b border-surface-border pb-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                Votre gain net
+              <p className="text-xs font-bold uppercase tracking-wide text-brand-600">
+                Votre gain net livreur
               </p>
               <PriceTag amountFcfa={order.driverEarningFcfa} size="xl" accent />
+              {order.priceBreakdown?.priorityFeeFcfa ? (
+                <p className="mt-0.5 text-[11px] font-bold text-status-success-fg">
+                  Dont +{formatFcfa(order.priceBreakdown.priorityFeeFcfa)} priorité (100 % livreur)
+                </p>
+              ) : null}
             </div>
             <div className="text-right">
               <span className="inline-flex items-center gap-1 rounded-pill bg-ink-950 px-3 py-1 text-xs font-bold text-white">
@@ -116,7 +121,7 @@ function OfferContent() {
                 {VEHICLE_META[order.vehicleType].label}
               </span>
               <p className="mt-1 text-xs font-semibold text-ink-500 tabular-nums">
-                Course {formatFcfa(order.priceFcfa)}
+                Client {formatFcfa(order.priceFcfa)} · Com. {formatFcfa(order.commissionFcfa)}
               </p>
             </div>
           </div>
@@ -131,7 +136,7 @@ function OfferContent() {
             <div className="rounded-2xl bg-surface-muted p-3">
               <p className="text-xs text-ink-500">Trajet total</p>
               <p className="text-lg font-extrabold text-ink-950 tabular-nums">
-                {Math.ceil(order.distanceMeters / 1000)} km ·{' '}
+                {(order.distanceMeters / 1000).toFixed(1).replace('.', ',')} km ·{' '}
                 {Math.max(8, Math.round(order.durationSeconds / 60))} min
               </p>
             </div>

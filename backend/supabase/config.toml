@@ -73,6 +73,9 @@ verify_jwt = true
 [functions.verify-delivery]
 verify_jwt = true
 
+[functions.finalize-order]
+verify_jwt = true
+
 [functions.upload-url]
 verify_jwt = true
 

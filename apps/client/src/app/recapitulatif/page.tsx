@@ -2,15 +2,23 @@
 
 import {
   DEFAULT_PRICING,
-  DRIVER_BOOST_OPTIONS,
+  PRIORITY_FEE_OPTIONS,
   VEHICLE_META,
-  computeOrderPrice,
+  computeQuote,
   formatFcfa,
 } from '@boro/core';
 import type { Payer, PaymentMethod } from '@boro/core/data';
 import { BigButton, Card, PriceTag } from '@boro/ui';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Banknote, CalendarClock, Smartphone, Wallet } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  AlertTriangle,
+  Banknote,
+  CalendarClock,
+  ChevronDown,
+  ChevronUp,
+  Smartphone,
+  Wallet,
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -52,7 +60,7 @@ export default function ClientSummaryPage() {
     scheduleMode,
     scheduledSlot,
     category,
-    loadingHelp,
+    handlingHelpers,
     roundTrip,
     thermalBag,
     codAmountFcfa,
@@ -67,35 +75,55 @@ export default function ClientSummaryPage() {
   } = useOrderDraftStore();
 
   const [error, setError] = useState<string | null>(null);
+  const [breakdownOpen, setBreakdownOpen] = useState(true);
 
   const pricingRule = DEFAULT_PRICING[vehicleType];
-  const quote = computeOrderPrice({
+  const effectiveHandlingHelpers = VEHICLE_META[vehicleType].isHeavy ? handlingHelpers : 0;
+  const nowRef = useState(() => new Date())[0];
+
+  const fallbackQuote = computeQuote(
     vehicleType,
     distanceMeters,
-    options: {
+    {
       extraStops: extraStops.length,
-      loadingHelp,
+      loadingHelp: effectiveHandlingHelpers > 0,
+      handlingHelpers: effectiveHandlingHelpers,
+      roundTrip,
+      codAmountFcfa,
+      priorityFeeFcfa: driverBoostFcfa,
+    },
+    nowRef,
+  );
+
+  const { data: serverQuote } = useQuery({
+    queryKey: [
+      'summary-quote',
+      vehicleType,
+      distanceMeters,
+      extraStops.length,
+      effectiveHandlingHelpers,
       roundTrip,
       codAmountFcfa,
       driverBoostFcfa,
-    },
-    at: new Date(),
+    ],
+    queryFn: () =>
+      data.orders.computeQuote({
+        vehicleCode: vehicleType,
+        distanceMeters,
+        options: {
+          extraStops: extraStops.length,
+          handlingHelpers: effectiveHandlingHelpers,
+          loadingHelp: effectiveHandlingHelpers > 0,
+          roundTrip,
+          priorityFeeFcfa: driverBoostFcfa,
+          codAmountFcfa,
+        },
+        at: nowRef,
+      }),
+    staleTime: 15_000,
   });
 
-  const rawWithNight = quote.isNight
-    ? Math.round(quote.subtotalFcfa * quote.nightMultiplier)
-    : quote.subtotalFcfa;
-  const roundingDeltaFcfa = quote.serviceTotalFcfa - rawWithNight;
-  const foldRoundingIntoDistance =
-    roundingDeltaFcfa > 0 &&
-    quote.extraKm > 0 &&
-    quote.optionsFcfa === 0 &&
-    quote.extraStopsFcfa === 0 &&
-    !quote.isNight;
-  const displayedDistanceFcfa = foldRoundingIntoDistance
-    ? quote.distanceFcfa + roundingDeltaFcfa
-    : quote.distanceFcfa;
-  const separateRoundingFcfa = foldRoundingIntoDistance ? 0 : roundingDeltaFcfa;
+  const quote = serverQuote ?? fallbackQuote;
 
   const extraNoteParts: string[] = [];
   if (scheduleMode === 'later') extraNoteParts.push(`Programmé : ${scheduledSlot}`);
@@ -143,10 +171,12 @@ export default function ClientSummaryPage() {
         payer,
         options: {
           extraStops: extraStops.length,
-          loadingHelp,
+          loadingHelp: effectiveHandlingHelpers > 0,
+          handlingHelpers: effectiveHandlingHelpers,
           roundTrip,
           codAmountFcfa,
           driverBoostFcfa,
+          priorityFeeFcfa: driverBoostFcfa,
         },
       });
     },
@@ -315,89 +345,128 @@ export default function ClientSummaryPage() {
           </div>
 
           <Card variant="elevated" padding="lg" className="h-fit space-y-4">
-            <h2 className="text-base font-extrabold text-ink-950">Détail du prix fixe</h2>
+            <button
+              type="button"
+              onClick={() => setBreakdownOpen((v) => !v)}
+              aria-expanded={breakdownOpen}
+              className="flex w-full items-center justify-between text-left"
+            >
+              <div>
+                <h2 className="text-base font-extrabold text-ink-950">Détail du prix garanti</h2>
+                <p className="text-[11px] font-medium text-ink-500">
+                  Calculé côté serveur · figé à la validation
+                </p>
+              </div>
+              {breakdownOpen ? (
+                <ChevronUp className="h-4 w-4 text-ink-500" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-ink-500" />
+              )}
+            </button>
+
             <div className="space-y-2.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-ink-500">Trajet</span>
-                <span className="font-bold">
-                  {pickup.commune} → {dropoff.commune} ({quote.billedKm} km)
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-500">
-                  Forfait {VEHICLE_META[vehicleType].label} ({pricingRule.includedKm} km inclus)
-                </span>
-                <span className="font-mono font-semibold tabular-nums">
-                  {formatFcfa(quote.baseFcfa)}
-                </span>
-              </div>
-              {displayedDistanceFcfa > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-ink-500">Distance supplémentaire ({quote.extraKm} km)</span>
-                  <span className="font-mono font-semibold tabular-nums">
-                    {formatFcfa(displayedDistanceFcfa)}
-                  </span>
-                </div>
-              )}
-              {quote.extraStopsFcfa > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-ink-500">
-                    Arrêts supplémentaires ({extraStops.length})
-                  </span>
-                  <span className="font-mono font-semibold tabular-nums">
-                    +{formatFcfa(quote.extraStopsFcfa)}
-                  </span>
-                </div>
-              )}
-              {quote.optionsFcfa > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-ink-500">Options (chargement / aller-retour)</span>
-                  <span className="font-mono font-semibold tabular-nums">
-                    {formatFcfa(quote.optionsFcfa)}
-                  </span>
-                </div>
-              )}
-              {quote.codFeeFcfa > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-ink-500">
-                    Frais d&apos;encaissement ({formatFcfa(codAmountFcfa)})
-                  </span>
-                  <span className="font-mono font-semibold tabular-nums">
-                    {formatFcfa(quote.codFeeFcfa)}
-                  </span>
-                </div>
-              )}
-              {quote.isNight && (
-                <div className="flex justify-between text-brand-600">
-                  <span>Majoration nuit (dès 21 h · × {quote.nightMultiplier})</span>
-                  <span className="font-mono font-bold tabular-nums">
-                    +{formatFcfa(quote.nightSurchargeFcfa)}
-                  </span>
-                </div>
-              )}
-              {separateRoundingFcfa > 0 && (
-                <div className="flex justify-between text-ink-500">
-                  <span>Arrondi tarifaire (palier 100 F)</span>
-                  <span className="font-mono font-semibold tabular-nums">
-                    +{formatFcfa(separateRoundingFcfa)}
-                  </span>
-                </div>
-              )}
-              {quote.driverBoostFcfa > 0 && (
-                <div className="flex justify-between text-status-success-fg">
-                  <span>Bonus livreur (100 % livreur)</span>
-                  <span className="font-mono font-bold tabular-nums">
-                    +{formatFcfa(quote.driverBoostFcfa)}
-                  </span>
-                </div>
+              {breakdownOpen && (
+                <>
+                  <div className="flex justify-between">
+                    <span className="text-ink-500">Trajet</span>
+                    <span className="font-bold">
+                      {pickup.commune} → {dropoff.commune} ({quote.billedKm} km)
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-ink-500">
+                      Course {VEHICLE_META[vehicleType].label} ({pricingRule.includedKm} km inclus)
+                    </span>
+                    <span className="font-mono font-semibold tabular-nums">
+                      {formatFcfa(quote.coursePriceFcfa)}
+                    </span>
+                  </div>
+                  {quote.longDistanceKm > 0 && (
+                    <p className="text-xs font-medium text-emerald-700">
+                      Réduction longue distance (-20 % au-delà de 20 km) incluse sur{' '}
+                      {quote.longDistanceKm} km
+                    </p>
+                  )}
+                  {quote.extraStopsFcfa > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-ink-500">
+                        Arrêts supplémentaires ({extraStops.length})
+                      </span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        +{formatFcfa(quote.extraStopsFcfa)}
+                      </span>
+                    </div>
+                  )}
+                  {quote.handlingFcfa > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-ink-500">
+                        Manutention ({effectiveHandlingHelpers} aide
+                        {effectiveHandlingHelpers > 1 ? 's' : ''})
+                      </span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        +{formatFcfa(quote.handlingFcfa)}
+                      </span>
+                    </div>
+                  )}
+                  {quote.roundTripFcfa > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-ink-500">Aller-retour</span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        +{formatFcfa(quote.roundTripFcfa)}
+                      </span>
+                    </div>
+                  )}
+                  {quote.isNight && (
+                    <div className="flex justify-between text-brand-600">
+                      <span>Majoration nuit (22 h – 6 h · +20 %)</span>
+                      <span className="font-mono font-bold tabular-nums">
+                        +{formatFcfa(quote.nightSurchargeFcfa)}
+                      </span>
+                    </div>
+                  )}
+                  {quote.priorityFeeFcfa > 0 && (
+                    <div className="flex justify-between text-status-success-fg">
+                      <span>Frais de priorité (100 % livreur)</span>
+                      <span className="font-mono font-bold tabular-nums">
+                        +{formatFcfa(quote.priorityFeeFcfa)}
+                      </span>
+                    </div>
+                  )}
+                  {quote.codFeeFcfa > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-ink-500">
+                        Frais d&apos;encaissement ({formatFcfa(codAmountFcfa)})
+                      </span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        +{formatFcfa(quote.codFeeFcfa)}
+                      </span>
+                    </div>
+                  )}
+                  {quote.clientServiceFeeFcfa > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-ink-500">Frais de service</span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        +{formatFcfa(quote.clientServiceFeeFcfa)}
+                      </span>
+                    </div>
+                  )}
+                  {quote.roundingAdjustmentFcfa > 0 && (
+                    <div className="flex justify-between text-ink-500">
+                      <span>Arrondi tarifaire (multiple de 50 F sup.)</span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        +{formatFcfa(quote.roundingAdjustmentFcfa)}
+                      </span>
+                    </div>
+                  )}
+                </>
               )}
 
               <div className="rounded-2xl bg-surface-muted p-3">
                 <p className="text-xs font-bold text-ink-700">
-                  Arranger le livreur (optionnel · 100 % livreur)
+                  Frais de priorité (optionnel · 100 % livreur)
                 </p>
                 <div className="mt-2 grid grid-cols-4 gap-1.5">
-                  {DRIVER_BOOST_OPTIONS.map((boost) => {
+                  {PRIORITY_FEE_OPTIONS.map((boost) => {
                     const active = driverBoostFcfa === boost;
                     return (
                       <button
@@ -410,7 +479,7 @@ export default function ClientSummaryPage() {
                             : 'rounded-xl border border-surface-border bg-white py-1.5 font-mono text-xs font-semibold text-ink-700 hover:border-brand-300'
                         }
                       >
-                        {boost === 0 ? 'Base' : `+${boost} F`}
+                        {boost === 0 ? 'Standard' : `+${boost} F`}
                       </button>
                     );
                   })}
@@ -421,6 +490,11 @@ export default function ClientSummaryPage() {
                 <span className="font-extrabold text-ink-950">Total à payer</span>
                 <PriceTag amountFcfa={quote.totalFcfa} size="lg" accent />
               </div>
+
+              <p className="text-[11px] leading-relaxed text-ink-500">
+                Annulation gratuite avant acceptation par un livreur, puis{' '}
+                {VEHICLE_META[vehicleType].isHeavy ? '1 000 FCFA' : '300 FCFA'} après acceptation.
+              </p>
             </div>
 
             {error && (

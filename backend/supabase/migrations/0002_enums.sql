@@ -35,6 +35,7 @@ create type public.vehicle_type as enum (
   'tricycle',
   'voiture',
   'bachee',
+  'fourgonnette',
   'camion'
 );
 

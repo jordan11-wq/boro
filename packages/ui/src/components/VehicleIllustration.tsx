@@ -7,6 +7,7 @@ const VEHICLE_ALT: Record<VehicleType, string> = {
   tricycle: 'Tricycle cargo Nomax',
   voiture: 'Voiture de livraison Nomax',
   bachee: 'Camionnette bâchée Nomax',
+  fourgonnette: 'Fourgonnette de livraison Nomax',
   camion: 'Camion de livraison Nomax',
 };
 
@@ -15,6 +16,7 @@ const VEHICLE_SRC: Record<VehicleType, string> = {
   tricycle: '/vehicles/tricycle.jpg',
   voiture: '/vehicles/voiture.jpg',
   bachee: '/vehicles/bachee.jpg',
+  fourgonnette: '/vehicles/fourgonnette.jpg',
   camion: '/vehicles/camion.jpg',
 };
 

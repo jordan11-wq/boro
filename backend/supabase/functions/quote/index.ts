@@ -48,11 +48,12 @@ Deno.serve(async (req) => {
       ...(extraStopsFromRoute !== undefined ? { extraStops: extraStopsFromRoute } : {}),
     };
 
-    const { data, error } = await userClient.rpc('compute_price', {
-      p_vehicle: vehicleType,
+    const { data, error } = await userClient.rpc('compute_quote', {
+      p_vehicle_code: vehicleType,
       p_distance_m: distanceMeters,
       p_options: effectiveOptions,
       p_at: at ?? null,
+      p_driver_id: null,
     });
 
     if (error) {

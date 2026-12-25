@@ -11,7 +11,7 @@ import { DriverWebShell } from '@/components/DriverChrome';
 import { useDriverData } from '@/providers/DriverProviders';
 import { useDriverStore } from '@/stores/useDriverStore';
 
-const PAYOUT_PRESETS = [5000, 10000, 15000] as const;
+const PAYOUT_PRESETS = [1000, 5000, 10000, 15000] as const;
 
 const WEEKLY_DATA = [
   { label: 'Lun', amountFcfa: 15200 },
@@ -75,10 +75,17 @@ export default function DriverEarningsPage() {
             </div>
             <p className="text-4xl font-extrabold tabular-nums">{formatFcfa(balance)}</p>
             <p className="text-xs text-ink-400">
-              Solde minimum requis pour courses en espèces : 2 000 FCFA
+              Retrait minimum : 1 000 FCFA · Blocage réception courses si solde &lt; -2 000 FCFA
+              (commissions cash).
             </p>
+            {balance < -2000 && (
+              <p className="rounded-xl bg-status-danger-bg px-3 py-2 text-xs font-bold text-status-danger-fg">
+                Votre portefeuille est sous -2 000 FCFA. Rechargez via Mobile Money pour recevoir de
+                nouvelles courses.
+              </p>
+            )}
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-4 gap-2">
               {PAYOUT_PRESETS.map((amount) => (
                 <button
                   key={amount}

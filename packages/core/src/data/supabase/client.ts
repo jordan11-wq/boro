@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { normalizeCiPhone } from '../../domain/phone';
+import { computeQuote as computeQuoteLocal, type PriceBreakdown } from '../../domain/pricing';
 import type { UserRole } from '../../domain/roles';
 import type { OrderStatus } from '../../domain/status';
 import { subscribeToAdminRealtime, subscribeToClientRealtime } from '../../realtime';
@@ -238,6 +239,13 @@ export function createSupabaseDataClient(
         priceFcfa: Number(row.price_fcfa),
         commissionFcfa: Number(row.commission_fcfa),
         driverEarningFcfa: Number(row.driver_earning_fcfa),
+        platformRevenueFcfa:
+          row.platform_revenue_fcfa !== undefined ? Number(row.platform_revenue_fcfa) : undefined,
+        priorityFeeFcfa:
+          row.priority_fee_fcfa !== undefined ? Number(row.priority_fee_fcfa) : undefined,
+        serviceFeeFcfa:
+          row.service_fee_fcfa !== undefined ? Number(row.service_fee_fcfa) : undefined,
+        priceBreakdown: (row.price_breakdown as unknown as PriceBreakdown | null) ?? null,
         tipFcfa: Number(row.tip_fcfa),
         codAmountFcfa: Number(row.cod_amount_fcfa),
         codFeeFcfa: Number(row.cod_fee_fcfa),
@@ -345,6 +353,20 @@ export function createSupabaseDataClient(
     },
 
     orders: {
+      async computeQuote({ vehicleCode, distanceMeters, options, at, driverId }) {
+        const { data, error } = await supabase.rpc('compute_quote', {
+          p_vehicle_code: vehicleCode,
+          p_distance_m: Math.max(0, Math.round(distanceMeters)),
+          p_options: (options ?? {}) as unknown as Json,
+          p_at: at ? at.toISOString() : null,
+          p_driver_id: driverId ?? null,
+        });
+        if (!error && data && typeof data === 'object') {
+          return data as unknown as PriceBreakdown;
+        }
+        return computeQuoteLocal(vehicleCode, distanceMeters, options, at);
+      },
+
       async listOrders(filters = {}) {
         let query = supabase.from('orders').select('*').order('created_at', { ascending: false });
         if (filters.clientId) query = query.eq('client_id', filters.clientId);

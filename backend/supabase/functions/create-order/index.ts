@@ -1,4 +1,4 @@
-import { sendTwilioSms } from '../_shared/notifications.ts';
+import { sendSms } from '../_shared/notifications.ts';
 import { computeRouteDistance } from '../_shared/routes.ts';
 import { createOrderBodySchema } from '../_shared/schemas.ts';
 import {
@@ -63,9 +63,9 @@ Deno.serve(async (req) => {
 
     // Envoi best-effort du code de confirmation 4 chiffres par SMS au destinataire (ne bloque jamais la commande)
     if (recipientStop?.contactPhone && deliveryCode) {
-      void sendTwilioSms(
+      void sendSms(
         recipientStop.contactPhone,
-        `Nomax : votre colis #${publicRef} arrive bientôt. Communiquez le code ${deliveryCode} au livreur uniquement à la remise.`,
+        `Nomax : votre colis #${publicRef} arrive bientot. Code de remise : ${deliveryCode}.`,
       );
     }
 

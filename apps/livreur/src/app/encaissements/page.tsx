@@ -43,7 +43,7 @@ export default function DriverCodPage() {
     <DriverWebShell
       active="encaissements"
       pageTitle="Encaissements dus (COD)"
-      pageSubtitle="Reversez l'argent encaissé pour le compte des vendeurs afin de rester sous votre plafond."
+      pageSubtitle="Les montants encaissés pour les vendeurs sont suivis séparément, ajoutés à votre solde dû à Nomax, puis reversés au vendeur (moins frais d'encaissement) le jour même ou à J+1."
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card variant="elevated" padding="lg" className="space-y-4">

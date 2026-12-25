@@ -1,17 +1,17 @@
 'use client';
 
 import {
-  DEFAULT_COD_FEE_FCFA,
   DEFAULT_PRICING,
-  DRIVER_BOOST_OPTIONS,
+  PRIORITY_FEE_OPTIONS,
   VEHICLE_META,
   VEHICLE_TYPES,
-  computeOrderPrice,
+  computeCodFeeFcfa,
+  computeQuote,
   formatFcfa,
   isTerminalOrderStatus,
   reverseGeocodeAbidjan,
   type AbidjanPlaceSuggestion,
-  type FixedPriceVehicleType,
+  type VehicleType,
 } from '@boro/core';
 import {
   BigButton,
@@ -24,7 +24,9 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import {
   CalendarClock,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Clock,
   Crosshair,
   Info,
@@ -49,12 +51,7 @@ import {
   useOrderDraftStore,
 } from '@/stores/useOrderDraftStore';
 
-const FEATURED_VEHICLES: readonly FixedPriceVehicleType[] = [
-  'moto',
-  'tricycle',
-  'voiture',
-  'bachee',
-];
+const FEATURED_VEHICLES: readonly VehicleType[] = VEHICLE_TYPES;
 
 /**
  * Espace de commande client Nomax inspiré directement de Lalamove :
@@ -69,6 +66,7 @@ export function BookingWorkspace() {
   const { data: session } = useClientSession();
   const clientId = session?.user.id ?? '';
   const [showVehicleGuide, setShowVehicleGuide] = useState(false);
+  const [showPriceDetail, setShowPriceDetail] = useState(false);
   const [locatingPickup, setLocatingPickup] = useState(false);
 
   const {
@@ -84,6 +82,7 @@ export function BookingWorkspace() {
     scheduledSlot,
     category,
     loadingHelp,
+    handlingHelpers,
     roundTrip,
     thermalBag,
     codAmountFcfa,
@@ -96,6 +95,7 @@ export function BookingWorkspace() {
     setScheduleMode,
     setScheduledSlot,
     toggleLoadingHelp,
+    setHandlingHelpers,
     toggleRoundTrip,
     toggleThermalBag,
     setCodAmountFcfa,
@@ -129,18 +129,53 @@ export function BookingWorkspace() {
   const latestActive = activeOrders[0];
 
   const dayDate = new Date('2026-12-11T14:00:00Z');
-  const activeQuote = computeOrderPrice({
+  const isHeavyVehicle = VEHICLE_META[vehicleType].isHeavy;
+  const effectiveHandlingHelpers = isHeavyVehicle ? handlingHelpers : 0;
+
+  const fallbackQuote = computeQuote(
     vehicleType,
     distanceMeters,
-    options: {
+    {
       extraStops: extraStops.length,
       roundTrip,
-      loadingHelp,
+      loadingHelp: effectiveHandlingHelpers > 0,
+      handlingHelpers: effectiveHandlingHelpers,
+      codAmountFcfa,
+      priorityFeeFcfa: driverBoostFcfa,
+    },
+    dayDate,
+  );
+
+  const { data: serverQuote } = useQuery({
+    queryKey: [
+      'client-quote',
+      vehicleType,
+      distanceMeters,
+      extraStops.length,
+      effectiveHandlingHelpers,
+      roundTrip,
       codAmountFcfa,
       driverBoostFcfa,
-    },
-    at: dayDate,
+    ],
+    queryFn: () =>
+      data.orders.computeQuote({
+        vehicleCode: vehicleType,
+        distanceMeters,
+        options: {
+          extraStops: extraStops.length,
+          handlingHelpers: effectiveHandlingHelpers,
+          loadingHelp: effectiveHandlingHelpers > 0,
+          roundTrip,
+          priorityFeeFcfa: driverBoostFcfa,
+          codAmountFcfa,
+        },
+        at: dayDate,
+      }),
+    staleTime: 15_000,
   });
+
+  const activeQuote = serverQuote ?? fallbackQuote;
+  const dynamicCodFeeFcfa = computeCodFeeFcfa(codAmountFcfa > 0 ? codAmountFcfa : 15000);
 
   const totalStopsCount = 2 + extraStops.length;
   const isCodEnabled = codAmountFcfa > 0;
@@ -414,16 +449,16 @@ export function BookingWorkspace() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {FEATURED_VEHICLES.map((type) => {
                   const isSelected = vehicleType === type;
                   const meta = VEHICLE_META[type];
-                  const preview = computeOrderPrice({
-                    vehicleType: type,
+                  const preview = computeQuote(
+                    type,
                     distanceMeters,
-                    options: { extraStops: extraStops.length },
-                    at: dayDate,
-                  });
+                    { extraStops: extraStops.length },
+                    dayDate,
+                  );
 
                   return (
                     <button
@@ -513,14 +548,14 @@ export function BookingWorkspace() {
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-ink-500">
-                  Arranger le livreur (optionnel)
+                  Frais de priorité (trouver plus vite)
                 </h2>
                 <span className="rounded-pill bg-status-success-bg px-2.5 py-0.5 text-[11px] font-bold text-status-success-fg">
-                  100 % livreur
+                  100 % livreur · 0 % commission
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-2">
-                {DRIVER_BOOST_OPTIONS.map((boost) => {
+                {PRIORITY_FEE_OPTIONS.map((boost) => {
                   const isSelected = driverBoostFcfa === boost;
                   return (
                     <button
@@ -533,7 +568,7 @@ export function BookingWorkspace() {
                           : 'rounded-xl border border-[#EAE6E0] bg-[#FAF8F5] px-2 py-2 font-mono text-xs font-semibold text-ink-700 transition-all hover:border-brand-300 hover:bg-brand-50/40'
                       }
                     >
-                      {boost === 0 ? 'Base' : `+${boost} F`}
+                      {boost === 0 ? 'Standard' : `+${boost} F`}
                     </button>
                   );
                 })}
@@ -554,9 +589,9 @@ export function BookingWorkspace() {
                 <SpringToggle
                   checked={isCodEnabled}
                   onChange={() => setCodAmountFcfa(isCodEnabled ? 0 : 15000)}
-                  label="Encaisser pour moi"
-                  description="Le livreur récupère le montant de l'article chez le destinataire"
-                  badge={`+${formatFcfa(DEFAULT_COD_FEE_FCFA)}`}
+                  label="Encaissement pour le vendeur"
+                  description="200 F jusqu’à 20 000 F encaissés, puis +1 % au-delà"
+                  badge={`+${formatFcfa(dynamicCodFeeFcfa)}`}
                 />
                 {isCodEnabled && (
                   <div className="flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50/40 px-3.5 py-2.5">
@@ -586,13 +621,38 @@ export function BookingWorkspace() {
                   description="Retour de documents signés ou d'un colis au départ"
                   badge="+60 %"
                 />
-                <SpringToggle
-                  checked={loadingHelp}
-                  onChange={toggleLoadingHelp}
-                  label="Aide au chargement"
-                  description="Manutention pour cartons lourds ou encombrants"
-                  badge="+2 000 FCFA"
-                />
+                {isHeavyVehicle && (
+                  <>
+                    <SpringToggle
+                      checked={loadingHelp}
+                      onChange={toggleLoadingHelp}
+                      label="Manutention (aide au chargement)"
+                      description="2 000 F par aide · Bâchée, Fourgonnette et Camion"
+                      badge={`+${formatFcfa(Math.max(1, handlingHelpers) * 2000)}`}
+                    />
+                    {loadingHelp && (
+                      <div className="flex items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50/40 px-3.5 py-2">
+                        <span className="text-xs font-bold text-ink-700">Nombre d’aides :</span>
+                        <div className="flex gap-1.5">
+                          {[1, 2, 3].map((count) => (
+                            <button
+                              key={count}
+                              type="button"
+                              onClick={() => setHandlingHelpers(count)}
+                              className={
+                                handlingHelpers === count
+                                  ? 'rounded-lg bg-ink-950 px-3 py-1 font-mono text-xs font-bold text-white'
+                                  : 'rounded-lg border border-[#DCD7CF] bg-white px-3 py-1 font-mono text-xs font-semibold text-ink-700 hover:border-brand-400'
+                              }
+                            >
+                              {count} aide{count > 1 ? 's' : ''}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
                 <SpringToggle
                   checked={thermalBag}
                   onChange={toggleThermalBag}
@@ -648,31 +708,142 @@ export function BookingWorkspace() {
             )}
           </div>
 
-          {/* Pied fixe : Prix garanti + Suivant → Récapitulatif */}
-          <div className="sticky bottom-0 z-20 flex items-center justify-between gap-4 border-t border-[#EAE6E0] bg-white/95 px-5 py-4 shadow-sheet backdrop-blur-xl sm:px-6">
-            <div className="min-w-0">
-              <PriceTag amountFcfa={activeQuote.totalFcfa} size="lg" className="font-mono" />
-              <p className="truncate text-xs font-medium text-ink-500">
-                {hasCompleteRoute ? (
-                  <>
-                    {VEHICLE_META[vehicleType].label} ·{' '}
-                    <span className="font-mono">{activeQuote.billedKm} km</span> · {totalStopsCount}{' '}
-                    arrêts
-                  </>
-                ) : (
-                  <>Tarif de base · {VEHICLE_META[vehicleType].label} (jusqu’à 5 km inclus)</>
+          {/* Pied fixe : Prix garanti + détail dépliable + Suivant → Récapitulatif */}
+          <div className="sticky bottom-0 z-20 border-t border-[#EAE6E0] bg-white/95 shadow-sheet backdrop-blur-xl">
+            {showPriceDetail && (
+              <div className="space-y-1.5 border-b border-[#F0ECE6] bg-[#FAF8F5] px-5 py-3 text-xs sm:px-6">
+                <div className="flex justify-between">
+                  <span className="text-ink-600">
+                    Course {VEHICLE_META[vehicleType].label} ({activeQuote.billedKm} km ·{' '}
+                    {DEFAULT_PRICING[vehicleType].includedKm} km inclus)
+                  </span>
+                  <span className="font-mono font-bold text-ink-950">
+                    {formatFcfa(activeQuote.coursePriceFcfa)}
+                  </span>
+                </div>
+                {activeQuote.longDistanceKm > 0 && (
+                  <p className="text-[11px] font-medium text-emerald-700">
+                    Réduction longue distance (-20 % au-delà de 20 km) appliquée sur{' '}
+                    {activeQuote.longDistanceKm} km
+                  </p>
                 )}
-              </p>
+                {activeQuote.extraStopsFcfa > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-ink-600">
+                      Arrêts supplémentaires ({extraStops.length})
+                    </span>
+                    <span className="font-mono font-bold text-ink-950">
+                      +{formatFcfa(activeQuote.extraStopsFcfa)}
+                    </span>
+                  </div>
+                )}
+                {activeQuote.handlingFcfa > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-ink-600">
+                      Manutention ({effectiveHandlingHelpers} aide
+                      {effectiveHandlingHelpers > 1 ? 's' : ''})
+                    </span>
+                    <span className="font-mono font-bold text-ink-950">
+                      +{formatFcfa(activeQuote.handlingFcfa)}
+                    </span>
+                  </div>
+                )}
+                {activeQuote.roundTripFcfa > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-ink-600">Aller-retour</span>
+                    <span className="font-mono font-bold text-ink-950">
+                      +{formatFcfa(activeQuote.roundTripFcfa)}
+                    </span>
+                  </div>
+                )}
+                {activeQuote.nightSurchargeFcfa > 0 && (
+                  <div className="flex justify-between text-brand-600">
+                    <span>Majoration nuit (22 h – 6 h · +20 %)</span>
+                    <span className="font-mono font-bold">
+                      +{formatFcfa(activeQuote.nightSurchargeFcfa)}
+                    </span>
+                  </div>
+                )}
+                {activeQuote.priorityFeeFcfa > 0 && (
+                  <div className="flex justify-between text-status-success-fg">
+                    <span>Frais de priorité (100 % livreur)</span>
+                    <span className="font-mono font-bold">
+                      +{formatFcfa(activeQuote.priorityFeeFcfa)}
+                    </span>
+                  </div>
+                )}
+                {activeQuote.codFeeFcfa > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-ink-600">
+                      Frais d&apos;encaissement ({formatFcfa(codAmountFcfa)})
+                    </span>
+                    <span className="font-mono font-bold text-ink-950">
+                      +{formatFcfa(activeQuote.codFeeFcfa)}
+                    </span>
+                  </div>
+                )}
+                {activeQuote.clientServiceFeeFcfa > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-ink-600">Frais de service client</span>
+                    <span className="font-mono font-bold text-ink-950">
+                      +{formatFcfa(activeQuote.clientServiceFeeFcfa)}
+                    </span>
+                  </div>
+                )}
+                {activeQuote.roundingAdjustmentFcfa > 0 && (
+                  <div className="flex justify-between text-ink-500">
+                    <span>Arrondi au multiple de 50 F supérieur</span>
+                    <span className="font-mono font-semibold">
+                      +{formatFcfa(activeQuote.roundingAdjustmentFcfa)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <PriceTag amountFcfa={activeQuote.totalFcfa} size="lg" className="font-mono" />
+                  <button
+                    type="button"
+                    onClick={() => setShowPriceDetail((v) => !v)}
+                    aria-expanded={showPriceDetail}
+                    className="inline-flex items-center gap-1 rounded-pill bg-[#FAF8F5] px-2.5 py-1 text-[11px] font-bold text-brand-600 hover:bg-brand-50"
+                  >
+                    <span>Détail</span>
+                    {showPriceDetail ? (
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+                <p className="truncate text-xs font-medium text-ink-500">
+                  {hasCompleteRoute ? (
+                    <>
+                      {VEHICLE_META[vehicleType].label} ·{' '}
+                      <span className="font-mono">{activeQuote.billedKm} km</span> ·{' '}
+                      {totalStopsCount} arrêts
+                    </>
+                  ) : (
+                    <>
+                      Tarif de base · {VEHICLE_META[vehicleType].label} (
+                      {DEFAULT_PRICING[vehicleType].includedKm} km inclus)
+                    </>
+                  )}
+                </p>
+              </div>
+              <BigButton
+                type="button"
+                variant="primary"
+                fullWidth={false}
+                onClick={handleProceed}
+                className="boro-btn-magnetic shrink-0 px-7"
+              >
+                Suivant
+              </BigButton>
             </div>
-            <BigButton
-              type="button"
-              variant="primary"
-              fullWidth={false}
-              onClick={handleProceed}
-              className="boro-btn-magnetic shrink-0 px-7"
-            >
-              Suivant
-            </BigButton>
           </div>
         </section>
 
@@ -747,26 +918,21 @@ export function BookingWorkspace() {
             <div className="flex-1 divide-y divide-[#F0ECE6] overflow-y-auto px-6 py-2">
               {VEHICLE_TYPES.map((type) => {
                 const meta = VEHICLE_META[type];
-                const fixedRule = meta.quoteOnly
-                  ? null
-                  : DEFAULT_PRICING[type as FixedPriceVehicleType];
+                const fixedRule = DEFAULT_PRICING[type];
                 const isCurrent = vehicleType === type;
 
                 return (
                   <button
                     key={type}
                     type="button"
-                    disabled={meta.quoteOnly}
                     onClick={() => {
-                      if (!meta.quoteOnly) {
-                        setVehicleType(type as FixedPriceVehicleType);
-                        setShowVehicleGuide(false);
-                      }
+                      setVehicleType(type);
+                      setShowVehicleGuide(false);
                     }}
                     className={
                       isCurrent
                         ? 'flex w-full items-center gap-4 py-4 text-left'
-                        : 'flex w-full items-center gap-4 py-4 text-left transition-opacity hover:opacity-80 disabled:cursor-default'
+                        : 'flex w-full items-center gap-4 py-4 text-left transition-opacity hover:opacity-80'
                     }
                   >
                     <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-xl bg-[#FAF8F5] p-1.5">
@@ -775,18 +941,17 @@ export function BookingWorkspace() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-base font-extrabold text-ink-950">{meta.label}</p>
-                        {fixedRule ? (
-                          <span className="font-mono text-xs font-bold text-brand-600">
-                            Dès {formatFcfa(fixedRule.baseFcfa)}
-                          </span>
-                        ) : (
-                          <span className="text-xs font-bold text-ink-400">Sur devis</span>
-                        )}
+                        <span className="font-mono text-xs font-bold text-brand-600">
+                          Dès {formatFcfa(fixedRule.baseFcfa)}
+                        </span>
                       </div>
                       <p className="mt-0.5 text-sm text-ink-500">
                         {meta.maxDimensionsLabel}, jusqu&apos;à {meta.maxWeightKg} kg
                       </p>
-                      <p className="mt-0.5 text-xs text-ink-400">{meta.usage}</p>
+                      <p className="mt-0.5 text-xs text-ink-400">
+                        {meta.usage} · {fixedRule.includedKm} km inclus puis{' '}
+                        {formatFcfa(fixedRule.perKmFcfa)}/km
+                      </p>
                     </div>
                   </button>
                 );

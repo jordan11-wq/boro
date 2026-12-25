@@ -160,6 +160,279 @@ export interface Database {
         };
         Relationships: [];
       };
+      vehicle_types: {
+        Row: {
+          code: string;
+          name: string;
+          icon: string;
+          description: string;
+          length_cm: number;
+          width_cm: number;
+          height_cm: number;
+          max_weight_kg: number;
+          base_price_fcfa: number;
+          included_km: number;
+          price_per_km_fcfa: number;
+          min_price_fcfa: number;
+          is_heavy: boolean;
+          waiting_fee_per_5min_fcfa: number;
+          cancel_fee_fcfa: number;
+          active: boolean;
+          sort_order: number;
+          updated_at: string;
+        };
+        Insert: {
+          code: string;
+          name: string;
+          icon?: string;
+          description?: string;
+          length_cm?: number;
+          width_cm?: number;
+          height_cm?: number;
+          max_weight_kg?: number;
+          base_price_fcfa: number;
+          included_km?: number;
+          price_per_km_fcfa: number;
+          min_price_fcfa: number;
+          is_heavy?: boolean;
+          waiting_fee_per_5min_fcfa?: number;
+          cancel_fee_fcfa?: number;
+          active?: boolean;
+          sort_order?: number;
+        };
+        Update: {
+          name?: string;
+          icon?: string;
+          description?: string;
+          length_cm?: number;
+          width_cm?: number;
+          height_cm?: number;
+          max_weight_kg?: number;
+          base_price_fcfa?: number;
+          included_km?: number;
+          price_per_km_fcfa?: number;
+          min_price_fcfa?: number;
+          is_heavy?: boolean;
+          waiting_fee_per_5min_fcfa?: number;
+          cancel_fee_fcfa?: number;
+          active?: boolean;
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
+      pricing_settings: {
+        Row: {
+          key: string;
+          value: Json;
+          description: string;
+          updated_at: string;
+        };
+        Insert: {
+          key: string;
+          value: Json;
+          description?: string;
+        };
+        Update: {
+          value?: Json;
+          description?: string;
+        };
+        Relationships: [];
+      };
+      surcharges: {
+        Row: {
+          code: string;
+          label: string;
+          recipient: 'driver_commissionable' | 'driver_100pct' | 'platform_100pct';
+          amount_fcfa: number;
+          percent_rate: number;
+          threshold_fcfa: number;
+          heavy_only: boolean;
+          options_json: Json;
+          active: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          code: string;
+          label: string;
+          recipient: 'driver_commissionable' | 'driver_100pct' | 'platform_100pct';
+          amount_fcfa?: number;
+          percent_rate?: number;
+          threshold_fcfa?: number;
+          heavy_only?: boolean;
+          options_json?: Json;
+          active?: boolean;
+        };
+        Update: {
+          label?: string;
+          recipient?: 'driver_commissionable' | 'driver_100pct' | 'platform_100pct';
+          amount_fcfa?: number;
+          percent_rate?: number;
+          threshold_fcfa?: number;
+          heavy_only?: boolean;
+          options_json?: Json;
+          active?: boolean;
+        };
+        Relationships: [];
+      };
+      commission_rules: {
+        Row: {
+          vehicle_code: string;
+          commission_type: 'percent' | 'fixed';
+          value: number;
+          active: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          vehicle_code: string;
+          commission_type?: 'percent' | 'fixed';
+          value: number;
+          active?: boolean;
+        };
+        Update: {
+          commission_type?: 'percent' | 'fixed';
+          value?: number;
+          active?: boolean;
+        };
+        Relationships: [];
+      };
+      commission_promotions: {
+        Row: {
+          id: string;
+          name: string;
+          vehicle_code: string | null;
+          commission_type: 'percent' | 'fixed';
+          value: number;
+          starts_at: string;
+          ends_at: string;
+          first_n_orders: number | null;
+          active: boolean;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          name: string;
+          vehicle_code?: string | null;
+          commission_type?: 'percent' | 'fixed';
+          value: number;
+          starts_at: string;
+          ends_at: string;
+          first_n_orders?: number | null;
+          active?: boolean;
+          created_by?: string | null;
+        };
+        Update: {
+          name?: string;
+          vehicle_code?: string | null;
+          commission_type?: 'percent' | 'fixed';
+          value?: number;
+          starts_at?: string;
+          ends_at?: string;
+          first_n_orders?: number | null;
+          active?: boolean;
+        };
+        Relationships: [];
+      };
+      driver_wallets: {
+        Row: {
+          driver_id: string;
+          balance_fcfa: number;
+          cod_debt_fcfa: number;
+          blocked_for_dispatch: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          driver_id: string;
+          balance_fcfa?: number;
+          cod_debt_fcfa?: number;
+          blocked_for_dispatch?: boolean;
+        };
+        Update: {
+          balance_fcfa?: number;
+          cod_debt_fcfa?: number;
+          blocked_for_dispatch?: boolean;
+        };
+        Relationships: [];
+      };
+      wallet_transactions: {
+        Row: {
+          id: string;
+          driver_id: string;
+          order_id: string | null;
+          kind: string;
+          amount_fcfa: number;
+          balance_after_fcfa: number;
+          idempotency_key: string;
+          memo: string | null;
+          created_at: string;
+        };
+        Insert: {
+          driver_id: string;
+          order_id?: string | null;
+          kind: string;
+          amount_fcfa: number;
+          balance_after_fcfa: number;
+          idempotency_key: string;
+          memo?: string | null;
+        };
+        Update: {
+          memo?: string | null;
+        };
+        Relationships: [];
+      };
+      cod_collections: {
+        Row: {
+          id: string;
+          order_id: string;
+          driver_id: string | null;
+          seller_id: string;
+          collected_amount_fcfa: number;
+          cod_fee_fcfa: number;
+          seller_net_fcfa: number;
+          status: 'en_attente' | 'encaisse' | 'reverse_vendeur' | 'annule';
+          due_payout_at: string | null;
+          paid_out_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          order_id: string;
+          driver_id?: string | null;
+          seller_id: string;
+          collected_amount_fcfa: number;
+          cod_fee_fcfa: number;
+          seller_net_fcfa: number;
+          status?: 'en_attente' | 'encaisse' | 'reverse_vendeur' | 'annule';
+          due_payout_at?: string | null;
+          paid_out_at?: string | null;
+        };
+        Update: {
+          status?: 'en_attente' | 'encaisse' | 'reverse_vendeur' | 'annule';
+          paid_out_at?: string | null;
+        };
+        Relationships: [];
+      };
+      pricing_change_log: {
+        Row: {
+          id: string;
+          table_name: string;
+          record_key: string;
+          action: 'INSERT' | 'UPDATE' | 'DELETE';
+          changed_by: string | null;
+          old_data: Json | null;
+          new_data: Json | null;
+          created_at: string;
+        };
+        Insert: {
+          table_name: string;
+          record_key: string;
+          action: 'INSERT' | 'UPDATE' | 'DELETE';
+          changed_by?: string | null;
+          old_data?: Json | null;
+          new_data?: Json | null;
+        };
+        Update: never;
+        Relationships: [];
+      };
       pricing: {
         Row: {
           vehicle_type: Database['public']['Enums']['vehicle_type'];
@@ -242,17 +515,24 @@ export interface Database {
           client_id: string;
           driver_id: string | null;
           vehicle_type: Database['public']['Enums']['vehicle_type'];
+          vehicle_code?: string | null;
           status: Database['public']['Enums']['order_status'];
           distance_m: number;
           duration_s: number;
           price_fcfa: number;
+          price_breakdown?: Json | null;
           options: Json;
           options_fcfa: number;
           commission_fcfa: number;
           driver_earning_fcfa: number;
           tip_fcfa: number;
+          priority_fee_fcfa?: number;
           cod_amount_fcfa: number;
           cod_fee_fcfa: number;
+          service_fee_fcfa?: number;
+          platform_revenue_fcfa?: number;
+          waiting_minutes?: number;
+          added_stops_count?: number;
           payment_method: Database['public']['Enums']['payment_method'];
           payer: Database['public']['Enums']['payer'];
           paid_at: string | null;
@@ -735,6 +1015,31 @@ export interface Database {
       };
     };
     Functions: {
+      compute_quote: {
+        Args: {
+          p_vehicle_code: string;
+          p_distance_m: number;
+          p_options?: Json;
+          p_at?: string | null;
+          p_driver_id?: string | null;
+        };
+        Returns: Json;
+      };
+      finalize_order_price: {
+        Args: {
+          p_order_id: string;
+          p_waiting_minutes?: number;
+          p_added_stops?: number;
+        };
+        Returns: Json;
+      };
+      cancel_order_v2: {
+        Args: {
+          p_order_id: string;
+          p_reason?: string | null;
+        };
+        Returns: Json;
+      };
       compute_price: {
         Args: {
           p_vehicle: Database['public']['Enums']['vehicle_type'];
@@ -906,7 +1211,7 @@ export interface Database {
       user_role: 'client' | 'livreur' | 'admin';
       staff_permission: 'super_admin' | 'dispatch' | 'support' | 'comptable';
       account_type: 'particulier' | 'professionnel';
-      vehicle_type: 'moto' | 'tricycle' | 'voiture' | 'bachee' | 'camion';
+      vehicle_type: 'moto' | 'tricycle' | 'voiture' | 'bachee' | 'fourgonnette' | 'camion';
       driver_status: 'en_attente' | 'valide' | 'refuse' | 'suspendu';
       offer_state: 'pending' | 'accepted' | 'refused' | 'expired' | 'cancelled';
       payment_method:

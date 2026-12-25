@@ -12,7 +12,7 @@ import {
   WeeklyBarChart,
 } from '@boro/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Banknote, Package, Power, RefreshCw, Star, Zap } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Banknote, Package, Power, RefreshCw, Star, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -52,6 +52,15 @@ export function DriverCockpit() {
     queryFn: () => data.orders.listOrders({ driverId: activeDriverId }),
     enabled: Boolean(activeDriverId),
   });
+
+  const { data: wallet } = useQuery({
+    queryKey: ['wallet', activeDriverId],
+    queryFn: () => data.wallet.getWallet(activeDriverId),
+    enabled: Boolean(activeDriverId),
+  });
+
+  const walletBalanceFcfa = wallet?.balanceFcfa ?? driver?.walletBalanceFcfa ?? 0;
+  const isBlockedLowBalance = walletBalanceFcfa < -2000;
 
   const currentOffer = offers[0];
   const activeOrder = driverOrders.find((o) => !isTerminalOrderStatus(o.status));
@@ -172,6 +181,34 @@ export function DriverCockpit() {
           </Card>
         </div>
 
+        {/* Alerte blocage portefeuille sous -2 000 FCFA */}
+        {isBlockedLowBalance && (
+          <Card
+            padding="md"
+            className="flex flex-wrap items-center justify-between gap-3 border-status-danger-fg/30 bg-status-danger-bg text-status-danger-fg"
+          >
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+              <div className="text-xs font-semibold leading-relaxed">
+                <p className="text-sm font-extrabold">
+                  Réception des courses suspendue ({formatFcfa(walletBalanceFcfa)})
+                </p>
+                <p>
+                  Votre solde est passé sous le seuil de -2 000 FCFA suite aux commissions sur
+                  courses en espèces. Rechargez votre portefeuille via Mobile Money pour recevoir de
+                  nouvelles courses.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/gains"
+              className="rounded-xl bg-status-danger-fg px-4 py-2 text-xs font-extrabold text-white"
+            >
+              Recharger
+            </Link>
+          </Card>
+        )}
+
         {/* Bandeau course déjà en cours */}
         {activeOrder && (
           <Link href={`/course?id=${activeOrder.publicRef}`} className="block">
@@ -253,13 +290,19 @@ export function DriverCockpit() {
             </div>
 
             <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-brand-600">
+                Votre gain net livreur
+              </p>
               <p className="text-3xl font-extrabold tracking-tight text-ink-950 tabular-nums">
                 {formatFcfa(currentOffer.order.driverEarningFcfa, { showSign: true })}{' '}
                 <span className="text-2xl font-extrabold text-brand-500">net</span>
               </p>
               <p className="mt-0.5 text-xs font-medium text-ink-500">
-                Tarif estimé garanti · Course {formatFcfa(currentOffer.order.priceFcfa)} (commission{' '}
-                {formatFcfa(currentOffer.order.commissionFcfa)})
+                Prix client {formatFcfa(currentOffer.order.priceFcfa)} · Commission{' '}
+                {formatFcfa(currentOffer.order.commissionFcfa)}
+                {currentOffer.order.priceBreakdown?.priorityFeeFcfa
+                  ? ` · Dont +${formatFcfa(currentOffer.order.priceBreakdown.priorityFeeFcfa)} priorité (100 % vous)`
+                  : ''}
               </p>
             </div>
 
@@ -281,7 +324,7 @@ export function DriverCockpit() {
                 </p>
               </div>
               <p className="text-xs font-semibold text-ink-500 tabular-nums">
-                {Math.ceil(currentOffer.order.distanceMeters / 1000)} km · Est.{' '}
+                {(currentOffer.order.distanceMeters / 1000).toFixed(1).replace('.', ',')} km · Est.{' '}
                 {Math.max(8, Math.round(currentOffer.order.durationSeconds / 60))} min · À{' '}
                 {(currentOffer.pickupDistanceMeters / 1000).toFixed(1).replace('.', ',')} km du
                 ramassage

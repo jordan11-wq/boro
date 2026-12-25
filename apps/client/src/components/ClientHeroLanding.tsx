@@ -2,11 +2,12 @@
 
 import {
   DEFAULT_PRICING,
-  DRIVER_BOOST_OPTIONS,
+  PRIORITY_FEE_OPTIONS,
   VEHICLE_META,
-  computeOrderPrice,
+  VEHICLE_TYPES,
+  computeQuote,
   formatFcfa,
-  type FixedPriceVehicleType,
+  type VehicleType,
 } from '@boro/core';
 import { Logo, MotoIcon, PriceTag, StatusBadge, VehicleIllustration } from '@boro/ui';
 import {
@@ -80,12 +81,7 @@ const QUICK_ROUTES = [
   },
 ] as const;
 
-const SHOWCASE_VEHICLES: readonly FixedPriceVehicleType[] = [
-  'moto',
-  'tricycle',
-  'voiture',
-  'bachee',
-];
+const SHOWCASE_VEHICLES: readonly VehicleType[] = VEHICLE_TYPES;
 
 const HOW_IT_WORKS = [
   {
@@ -100,7 +96,7 @@ const HOW_IT_WORKS = [
     step: '02',
     title: 'Voyez votre prix fixe et commandez',
     description:
-      'Choisissez votre véhicule dès 1 000 FCFA (5 km inclus). Votre commande est envoyée aux livreurs indépendants les plus proches.',
+      'Choisissez votre véhicule dès 1 000 FCFA (3 km inclus en moto). Votre commande est envoyée aux livreurs indépendants les plus proches.',
     meta: 'Tarif affiché avant validation',
     icon: MotoIcon,
   },
@@ -136,7 +132,7 @@ export function ClientHeroLanding() {
   const [livePreviewIdx, setLivePreviewIdx] = useState(0);
 
   const [selectedRouteId, setSelectedRouteId] = useState<string>(QUICK_ROUTES[0].id);
-  const [selectedVehicle, setSelectedVehicle] = useState<FixedPriceVehicleType>('moto');
+  const [selectedVehicle, setSelectedVehicle] = useState<VehicleType>('moto');
   const [selectedBoost, setSelectedBoost] = useState<number>(0);
 
   useEffect(() => {
@@ -157,12 +153,12 @@ export function ClientHeroLanding() {
   const activeRoute = QUICK_ROUTES.find((r) => r.id === selectedRouteId) ?? QUICK_ROUTES[0];
   const liveStep = LIVE_PREVIEW_STEPS[livePreviewIdx] ?? LIVE_PREVIEW_STEPS[0];
 
-  const liveEstimate = computeOrderPrice({
-    vehicleType: selectedVehicle,
-    distanceMeters: activeRoute.distanceMeters,
-    options: { driverBoostFcfa: selectedBoost },
-    at: new Date('2026-12-11T14:00:00Z'),
-  });
+  const liveEstimate = computeQuote(
+    selectedVehicle,
+    activeRoute.distanceMeters,
+    { priorityFeeFcfa: selectedBoost },
+    new Date('2026-12-11T14:00:00Z'),
+  );
 
   const handleBookSimulatedRoute = () => {
     selectPreset(activeRoute.presetId);
@@ -322,8 +318,8 @@ export function ClientHeroLanding() {
               </h1>
 
               <p className="boro-hero-rise-2 mx-auto mt-2.5 max-w-xl text-xs font-medium leading-relaxed text-white/80 sm:mt-3.5 sm:text-base">
-                Prix fixe garanti dès 1 000 FCFA (5 km inclus), suivi GPS en direct et remise
-                sécurisée par code SMS à 4 chiffres.
+                Prix fixe garanti dès 1 000 FCFA (3 km inclus en moto), suivi GPS en direct et
+                remise sécurisée par code SMS à 4 chiffres.
               </p>
 
               {/* Boutons d'action : côte à côte compacts sur mobile, généreux sur desktop */}
@@ -361,7 +357,7 @@ export function ClientHeroLanding() {
                 <div className="flex items-center justify-between gap-3 px-3.5 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-xs font-extrabold text-ink-950">{liveStep.route}</p>
-                    <p className="mt-0.5 text-[11px] text-ink-500">Moto · 5 km inclus · Prix fixe</p>
+                    <p className="mt-0.5 text-[11px] text-ink-500">Moto · 3 km inclus · Prix fixe</p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="font-mono text-sm font-extrabold text-[#F2541B]">1 000 FCFA</p>
@@ -408,7 +404,7 @@ export function ClientHeroLanding() {
                         dès 1 000 FCFA
                       </p>
                       <span className="mt-1 inline-block rounded-pill bg-white px-2 py-0.5 text-[9px] font-extrabold text-[#F2541B]">
-                        5 km inclus
+                        3 km inclus
                       </span>
                     </div>
                     <div className="rounded-xl bg-white p-1">
@@ -434,7 +430,7 @@ export function ClientHeroLanding() {
                       <VehicleIllustration type="tricycle" className="h-7 w-10" />
                       <span className="mt-1 text-[10px] font-extrabold text-ink-950">Tricycle</span>
                       <span className="font-mono text-[9px] font-bold text-ink-500">
-                        2 750 FCFA
+                        2 500 FCFA
                       </span>
                     </Link>
                   </div>
@@ -606,7 +602,7 @@ export function ClientHeroLanding() {
                     Estimez votre prix avant de commander
                   </h2>
                   <p className="mt-1 text-sm text-ink-500">
-                    Base Moto 1 000 FCFA (5 km inclus), puis +50 FCFA/km arrondi à la centaine.
+                    Moto dès 1 000 FCFA (3 km inclus, puis 200 FCFA/km · -20 % au-delà de 20 km).
                   </p>
                 </div>
                 <StatusBadge label="Prix fixe garanti" tone="success" />
@@ -646,7 +642,7 @@ export function ClientHeroLanding() {
                     <p className="text-xs font-bold uppercase tracking-wide text-ink-500">
                       2. Choisissez votre véhicule
                     </p>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                       {SHOWCASE_VEHICLES.map((vt) => {
                         const isActive = vt === selectedVehicle;
                         const meta = VEHICLE_META[vt];
@@ -677,14 +673,14 @@ export function ClientHeroLanding() {
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-xs font-bold uppercase tracking-wide text-ink-500">
-                        3. Arranger le livreur (optionnel)
+                        3. Frais de priorité (optionnel)
                       </p>
                       <span className="rounded-pill bg-status-success-bg px-2.5 py-0.5 text-[11px] font-bold text-status-success-fg">
                         100 % pour le livreur
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {DRIVER_BOOST_OPTIONS.map((boost) => {
+                      {PRIORITY_FEE_OPTIONS.map((boost) => {
                         const isActive = selectedBoost === boost;
                         return (
                           <button
@@ -697,7 +693,7 @@ export function ClientHeroLanding() {
                                 : 'rounded-xl border border-[#E5E0D8] bg-[#F6F4F0] px-2 py-2 font-mono text-xs font-semibold text-ink-700 transition-all hover:border-brand-300'
                             }
                           >
-                            {boost === 0 ? 'Tarif de base' : `+${formatFcfa(boost)}`}
+                            {boost === 0 ? 'Standard' : `+${formatFcfa(boost)}`}
                           </button>
                         );
                       })}

@@ -17,9 +17,10 @@ describe('@boro/core mock data layer (Phase 2.1)', () => {
     expect(clients).toHaveLength(5);
 
     const refOrder = orders.find((o) => o.publicRef === 'BR-240801');
-    expect(refOrder?.priceFcfa).toBe(1300);
-    expect(refOrder?.commissionFcfa).toBe(234);
-    expect(refOrder?.driverEarningFcfa).toBe(1066);
+    expect(refOrder?.priceFcfa).toBe(2650);
+    expect(refOrder?.commissionFcfa).toBe(360);
+    expect(refOrder?.driverEarningFcfa).toBe(2040);
+    expect(refOrder?.codFeeFcfa).toBe(250);
   });
 
   it('supports full order lifecycle: create → accept offer → pickup → verify delivery', async () => {

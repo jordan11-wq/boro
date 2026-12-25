@@ -1,11 +1,12 @@
 'use client';
 
 import {
-  DRIVER_BOOST_OPTIONS,
+  PRIORITY_FEE_OPTIONS,
   VEHICLE_META,
-  computeOrderPrice,
+  VEHICLE_TYPES,
+  computeQuote,
   formatFcfa,
-  type FixedPriceVehicleType,
+  type VehicleType,
 } from '@boro/core';
 import { Card, PriceTag, VehicleIllustration } from '@boro/ui';
 import { ArrowRight, Calculator, Clock } from 'lucide-react';
@@ -13,20 +14,20 @@ import { useState } from 'react';
 
 import { SITE_LINKS } from '@/lib/links';
 
-const SIMULATOR_VEHICLES: FixedPriceVehicleType[] = ['moto', 'tricycle', 'voiture', 'bachee'];
+const SIMULATOR_VEHICLES: readonly VehicleType[] = VEHICLE_TYPES;
 
 export function PriceEstimator() {
-  const [vehicle, setVehicle] = useState<FixedPriceVehicleType>('moto');
+  const [vehicle, setVehicle] = useState<VehicleType>('moto');
   const [distanceKm, setDistanceKm] = useState<number>(8);
   const [nightMode, setNightMode] = useState<boolean>(false);
   const [boostFcfa, setBoostFcfa] = useState<number>(0);
 
-  const breakdown = computeOrderPrice({
-    vehicleType: vehicle,
-    distanceMeters: distanceKm * 1000,
-    options: { driverBoostFcfa: boostFcfa },
-    at: new Date(nightMode ? '2026-12-20T22:00:00Z' : '2026-12-20T12:00:00Z'),
-  });
+  const breakdown = computeQuote(
+    vehicle,
+    distanceKm * 1000,
+    { priorityFeeFcfa: boostFcfa },
+    new Date(nightMode ? '2026-12-20T23:00:00Z' : '2026-12-20T12:00:00Z'),
+  );
 
   return (
     <Card
@@ -56,7 +57,7 @@ export function PriceEstimator() {
           <span className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-ink-500">
             1. Choisissez votre véhicule
           </span>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {SIMULATOR_VEHICLES.map((type) => {
               const meta = VEHICLE_META[type];
               const active = vehicle === type;
@@ -115,7 +116,7 @@ export function PriceEstimator() {
           <label className="flex cursor-pointer items-center justify-between rounded-xl border border-ink-200 bg-[#FAF8F5] px-3.5 py-2.5 transition hover:border-brand-300">
             <span className="flex items-center gap-2 text-xs font-bold text-ink-800">
               <Clock className="h-4 w-4 text-brand-600" />
-              Tarif de nuit (≥ 21 h)
+              Course de nuit (22 h – 6 h · +20 %)
             </span>
             <input
               type="checkbox"
@@ -126,7 +127,7 @@ export function PriceEstimator() {
           </label>
 
           <div className="flex items-center justify-between gap-1 rounded-xl border border-ink-200 bg-[#FAF8F5] px-2.5 py-1.5">
-            {DRIVER_BOOST_OPTIONS.map((opt) => (
+            {PRIORITY_FEE_OPTIONS.map((opt) => (
               <button
                 key={opt}
                 type="button"
@@ -152,11 +153,10 @@ export function PriceEstimator() {
               <PriceTag amountFcfa={breakdown.totalFcfa} size="lg" className="text-white" />
             </div>
             <p className="mt-1 text-xs text-white/70">
-              Forfait {formatFcfa(breakdown.baseFcfa)} + distance{' '}
-              {formatFcfa(breakdown.distanceFcfa)}
+              Course {formatFcfa(breakdown.coursePriceFcfa)}
               {breakdown.isNight ? ` + nuit ${formatFcfa(breakdown.nightSurchargeFcfa)}` : ''}
-              {breakdown.driverBoostFcfa > 0
-                ? ` + bonus ${formatFcfa(breakdown.driverBoostFcfa)}`
+              {breakdown.priorityFeeFcfa > 0
+                ? ` + priorité ${formatFcfa(breakdown.priorityFeeFcfa)}`
                 : ''}
             </p>
           </div>

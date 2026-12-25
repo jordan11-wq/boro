@@ -1,6 +1,6 @@
 import { evaluateClientCancellation } from '../../domain/cancellation';
 import { normalizeCiPhone } from '../../domain/phone';
-import { computeOrderPrice } from '../../domain/pricing';
+import { computeOrderPrice, computeQuote as computeQuoteLocal } from '../../domain/pricing';
 import type { UserRole } from '../../domain/roles';
 import { assertOrderTransition, type OrderStatus } from '../../domain/status';
 import { createOrderInputSchema, reportInputSchema } from '../../schemas';
@@ -203,6 +203,11 @@ export function createMockDataClient(options: MockDataClientOptions = {}): BoroD
     },
 
     orders: {
+      async computeQuote({ vehicleCode, distanceMeters, options, at }) {
+        await simulateLatency();
+        return computeQuoteLocal(vehicleCode, distanceMeters, options, at);
+      },
+
       async listOrders(filters = {}) {
         await simulateLatency();
         const state = readState();
@@ -279,7 +284,11 @@ export function createMockDataClient(options: MockDataClientOptions = {}): BoroD
           priceFcfa: quote.totalFcfa,
           commissionFcfa: quote.commissionFcfa,
           driverEarningFcfa: quote.driverEarningFcfa,
-          tipFcfa: quote.driverBoostFcfa,
+          platformRevenueFcfa: quote.platformRevenueFcfa,
+          priorityFeeFcfa: quote.priorityFeeFcfa,
+          serviceFeeFcfa: quote.clientServiceFeeFcfa,
+          priceBreakdown: quote,
+          tipFcfa: quote.priorityFeeFcfa,
           codAmountFcfa: parsed.options?.codAmountFcfa ?? 0,
           codFeeFcfa: quote.codFeeFcfa,
           cancelFeeFcfa: 0,

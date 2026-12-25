@@ -1,4 +1,4 @@
-import type { PricingOptions } from '../domain/pricing';
+import type { PriceBreakdown, PricingOptions } from '../domain/pricing';
 import type { AccountType, DriverStatus, StaffPermission, UserRole } from '../domain/roles';
 import type { OrderStatus } from '../domain/status';
 import type { VehicleType } from '../domain/vehicles';
@@ -106,6 +106,10 @@ export interface OrderRecord {
   priceFcfa: number;
   commissionFcfa: number;
   driverEarningFcfa: number;
+  platformRevenueFcfa?: number;
+  priorityFeeFcfa?: number;
+  serviceFeeFcfa?: number;
+  priceBreakdown?: PriceBreakdown | null;
   tipFcfa: number;
   codAmountFcfa: number;
   codFeeFcfa: number;
@@ -245,6 +249,13 @@ export interface AuthApi {
 }
 
 export interface OrdersApi {
+  computeQuote(input: {
+    vehicleCode: string;
+    distanceMeters: number;
+    options?: PricingOptions;
+    at?: Date;
+    driverId?: string;
+  }): Promise<PriceBreakdown>;
   listOrders(filters?: {
     clientId?: string;
     driverId?: string;

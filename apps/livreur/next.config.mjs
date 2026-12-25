@@ -1,9 +1,10 @@
 /** @type {import('next').NextConfig} */
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.trim() || '';
+const isVercelUnified = Boolean(process.env.VERCEL && basePath);
 
 const nextConfig = {
   ...(basePath ? { basePath } : {}),
-  output: 'export',
+  ...(!isVercelUnified ? { output: 'export' } : {}),
   compress: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,

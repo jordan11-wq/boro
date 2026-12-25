@@ -13,12 +13,12 @@ vi.mock('next/navigation', () => ({
   useParams: () => routeParamsMock,
 }));
 
-import AdminOrderDetailPage from '../src/app/commandes/[id]/page';
-import AdminOrdersPage from '../src/app/commandes/page';
-import AdminDriverDetailPage from '../src/app/livreurs/[id]/page';
-import AdminDriversPage from '../src/app/livreurs/page';
-import AdminDashboardPage from '../src/app/page';
-import AdminPricingPage from '../src/app/tarifs/page';
+import AdminOrderDetailPage from '../src/app/(protected)/commandes/[id]/page';
+import AdminOrdersPage from '../src/app/(protected)/commandes/page';
+import AdminDriverDetailPage from '../src/app/(protected)/livreurs/[id]/page';
+import AdminDriversPage from '../src/app/(protected)/livreurs/page';
+import AdminDashboardPage from '../src/app/(protected)/page';
+import AdminPricingPage from '../src/app/(protected)/tarifs/page';
 import { sanitizeCsvCell } from '../src/lib/csv';
 import { AdminProviders } from '../src/providers/AdminProviders';
 

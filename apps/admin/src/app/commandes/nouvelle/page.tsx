@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  GRAND_ABIDJAN_COMMUNES,
   VEHICLE_META,
   computeOrderPrice,
   formatFcfa,
@@ -14,17 +15,7 @@ import { useState, type FormEvent } from 'react';
 import { AdminShell } from '@/components/AdminShell';
 import { useAdminData } from '@/providers/AdminProviders';
 
-const COMMUNES = [
-  'Marcory',
-  'Cocody',
-  'Plateau',
-  'Treichville',
-  'Koumassi',
-  'Port-Bouët',
-  'Yopougon',
-  'Adjamé',
-  'Abobo',
-];
+const COMMUNES = GRAND_ABIDJAN_COMMUNES;
 
 export default function AdminNewOrderPage() {
   const router = useRouter();

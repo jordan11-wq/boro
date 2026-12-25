@@ -1,6 +1,11 @@
 'use client';
 
-import { ORDER_STATUSES, ORDER_STATUS_LABELS, type OrderStatus } from '@boro/core';
+import {
+  GRAND_ABIDJAN_COMMUNES,
+  ORDER_STATUSES,
+  ORDER_STATUS_LABELS,
+  type OrderStatus,
+} from '@boro/core';
 import { Button, Card, PriceTag, StatusBadge } from '@boro/ui';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle2, Download, Package, Plus, Truck } from 'lucide-react';
@@ -11,17 +16,7 @@ import { AdminKpiStrip, AdminShell } from '@/components/AdminShell';
 import { downloadCsv } from '@/lib/csv';
 import { useAdminData } from '@/providers/AdminProviders';
 
-const COMMUNES = [
-  'Marcory',
-  'Cocody',
-  'Plateau',
-  'Treichville',
-  'Koumassi',
-  'Port-Bouët',
-  'Yopougon',
-  'Adjamé',
-  'Abobo',
-];
+const COMMUNES = GRAND_ABIDJAN_COMMUNES;
 
 export default function AdminOrdersPage() {
   const data = useAdminData();

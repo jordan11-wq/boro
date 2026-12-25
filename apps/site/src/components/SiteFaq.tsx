@@ -23,7 +23,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Quelles communes d’Abidjan sont couvertes ?',
-    a: 'Toutes les communes du Grand Abidjan : Yopougon, Cocody, Marcory, Treichville, Plateau, Adjamé, Koumassi, Port-Bouët, Abobo et Bingerville.',
+    a: 'Toutes les communes du District et du Grand Abidjan : Abobo, Adjamé, Alépé, Anyama, Attécoubé, Azaguié, Bingerville, Bonoua, Brofodoumé, Cocody, Dabou, Grand-Bassam, Jacqueville, Koumassi, Marcory, N’Dotré, Plateau, Port-Bouët, Songon, Treichville et Yopougon.',
   },
 ] as const;
 

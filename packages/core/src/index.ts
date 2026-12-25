@@ -12,6 +12,7 @@ export {
 export {
   ABIDJAN_COMMUNE_CENTERS,
   ABIDJAN_LANDMARKS,
+  GRAND_ABIDJAN_COMMUNES,
   detectAbidjanCommune,
   reverseGeocodeAbidjan,
   searchAbidjanPlaces,

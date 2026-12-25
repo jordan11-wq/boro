@@ -1,6 +1,11 @@
 'use client';
 
-import { ACCOUNT_TYPE_LABELS, sanitizeInternalRedirect, type AccountType } from '@boro/core';
+import {
+  ACCOUNT_TYPE_LABELS,
+  GRAND_ABIDJAN_COMMUNES,
+  sanitizeInternalRedirect,
+  type AccountType,
+} from '@boro/core';
 import { BigButton, Logo, VehicleIllustration } from '@boro/ui';
 import { useMutation } from '@tanstack/react-query';
 import { Store, User } from 'lucide-react';
@@ -10,17 +15,7 @@ import { Suspense, useState, type FormEvent } from 'react';
 
 import { useClientData } from '@/providers/ClientProviders';
 
-const COMMUNES = [
-  'Yopougon',
-  'Cocody',
-  'Marcory',
-  'Plateau',
-  'Adjamé',
-  'Treichville',
-  'Koumassi',
-  'Port-Bouët',
-  'Abobo',
-] as const;
+const COMMUNES = GRAND_ABIDJAN_COMMUNES;
 
 function ClientRegisterContent() {
   const router = useRouter();

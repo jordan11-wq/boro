@@ -1,6 +1,6 @@
 'use client';
 
-import { VEHICLE_META, VEHICLE_TYPES, type VehicleType } from '@boro/core';
+import { GRAND_ABIDJAN_COMMUNES, VEHICLE_META, VEHICLE_TYPES, type VehicleType } from '@boro/core';
 import type { DriverRecord } from '@boro/core/data';
 import { BigButton, Card, PhoneInput, PhotoCapture } from '@boro/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -145,14 +145,11 @@ function DriverOnboardingContent() {
                   onChange={(e) => updateOnboarding({ commune: e.target.value })}
                   className="min-h-[52px] w-full rounded-2xl border border-surface-border bg-surface px-4 text-sm text-ink-950 focus:border-brand-500 focus:outline-none"
                 >
-                  <option>Marcory</option>
-                  <option>Koumassi</option>
-                  <option>Treichville</option>
-                  <option>Port-Bouët</option>
-                  <option>Cocody</option>
-                  <option>Adjamé</option>
-                  <option>Yopougon</option>
-                  <option>Abobo</option>
+                  {GRAND_ABIDJAN_COMMUNES.map((commune) => (
+                    <option key={commune} value={commune}>
+                      {commune}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="sm:col-span-2">

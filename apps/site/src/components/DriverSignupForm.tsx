@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  GRAND_ABIDJAN_COMMUNES,
   computeOrderPrice,
   formatCiPhone,
   formatFcfa,
@@ -16,18 +17,7 @@ import { useState, type FormEvent } from 'react';
 import { SITE_LINKS } from '@/lib/links';
 
 const DRIVER_VEHICLES: FixedPriceVehicleType[] = ['moto', 'tricycle', 'voiture', 'bachee'];
-const COMMUNES = [
-  'Port-Bouët',
-  'Marcory',
-  'Koumassi',
-  'Treichville',
-  'Plateau',
-  'Cocody',
-  'Adjamé',
-  'Yopougon',
-  'Abobo',
-  'Bingerville',
-];
+const COMMUNES = GRAND_ABIDJAN_COMMUNES;
 
 export function DriverSignupForm() {
   const [ridesPerDay, setRidesPerDay] = useState<number>(12);

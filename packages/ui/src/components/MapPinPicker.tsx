@@ -1,21 +1,13 @@
 'use client';
 
+import { ABIDJAN_COMMUNE_CENTERS } from '@boro/core';
 import { Crosshair } from 'lucide-react';
 
 import { MapView, type MapLatLng } from './MapView';
 
-export const ABIDJAN_COMMUNE_COORDS: Record<string, MapLatLng> = {
-  Marcory: { lat: 5.3018, lng: -3.9962 },
-  Cocody: { lat: 5.3605, lng: -3.9871 },
-  Plateau: { lat: 5.3267, lng: -4.0205 },
-  Treichville: { lat: 5.2981, lng: -4.0067 },
-  Koumassi: { lat: 5.2932, lng: -3.9564 },
-  'Port-Bouët': { lat: 5.2544, lng: -3.8922 },
-  Yopougon: { lat: 5.3371, lng: -4.0752 },
-  Adjamé: { lat: 5.3514, lng: -4.0235 },
-  Abobo: { lat: 5.4161, lng: -4.0159 },
-  Bingerville: { lat: 5.3558, lng: -3.8944 },
-};
+export const ABIDJAN_COMMUNE_COORDS: Record<string, MapLatLng> = Object.fromEntries(
+  ABIDJAN_COMMUNE_CENTERS.map((entry) => [entry.commune, entry.point]),
+);
 
 export interface MapPinPickerProps {
   value: MapLatLng;

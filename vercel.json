@@ -2,18 +2,22 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "site": {
-      "root": "apps/site"
+      "root": "apps/site",
+      "framework": "nextjs"
     },
     "client": {
       "root": "apps/client",
+      "framework": "nextjs",
       "buildCommand": "NEXT_PUBLIC_BASE_PATH=/app pnpm build"
     },
     "livreur": {
       "root": "apps/livreur",
+      "framework": "nextjs",
       "buildCommand": "NEXT_PUBLIC_BASE_PATH=/livreur pnpm build"
     },
     "admin": {
       "root": "apps/admin",
+      "framework": "nextjs",
       "buildCommand": "NEXT_PUBLIC_BASE_PATH=/admin pnpm build"
     }
   },

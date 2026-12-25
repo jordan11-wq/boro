@@ -49,7 +49,8 @@ function AdminLoginContent() {
       queryClient.setQueryData(['admin-session'], session);
       void queryClient.invalidateQueries({ queryKey: ['admin-session'] });
       if (typeof window !== 'undefined') {
-        window.location.assign(nextPath);
+        const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/+$/, '');
+        window.location.assign(`${basePath}${nextPath}`);
       } else {
         router.replace(nextPath);
       }

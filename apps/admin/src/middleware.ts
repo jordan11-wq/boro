@@ -21,7 +21,10 @@ export async function middleware(request: NextRequest) {
   // En développement local sans Supabase configuré, laisser la garde client gérer la session locale
   if (!supabaseUrl || !supabaseAnonKey) {
     if (process.env.NODE_ENV === 'production') {
-      return NextResponse.redirect(new URL('/login?err=config', request.url));
+      const configUrl = request.nextUrl.clone();
+      configUrl.pathname = '/login';
+      configUrl.search = '?err=config';
+      return NextResponse.redirect(configUrl);
     }
     return NextResponse.next();
   }
@@ -49,7 +52,9 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    const loginUrl = new URL('/login', request.url);
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = '/login';
+    loginUrl.search = '';
     loginUrl.searchParams.set('next', pathname);
     return NextResponse.redirect(loginUrl);
   }
@@ -61,7 +66,10 @@ export async function middleware(request: NextRequest) {
     .maybeSingle();
 
   if (!profile || profile.role !== 'admin') {
-    return NextResponse.redirect(new URL('/login?err=forbidden', request.url));
+    const forbiddenUrl = request.nextUrl.clone();
+    forbiddenUrl.pathname = '/login';
+    forbiddenUrl.search = '?err=forbidden';
+    return NextResponse.redirect(forbiddenUrl);
   }
 
   return response;

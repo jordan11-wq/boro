@@ -141,7 +141,8 @@ export function AdminShell({
     onSuccess: () => {
       queryClient.clear();
       if (typeof window !== 'undefined') {
-        window.location.assign('/login');
+        const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/+$/, '');
+        window.location.assign(`${basePath}/login`);
       } else {
         router.push('/login');
       }

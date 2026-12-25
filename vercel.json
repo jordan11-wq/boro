@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "site": {
+      "root": "apps/site"
+    },
+    "client": {
+      "root": "apps/client",
+      "buildCommand": "NEXT_PUBLIC_BASE_PATH=/app pnpm build"
+    },
+    "livreur": {
+      "root": "apps/livreur",
+      "buildCommand": "NEXT_PUBLIC_BASE_PATH=/livreur pnpm build"
+    },
+    "admin": {
+      "root": "apps/admin",
+      "buildCommand": "NEXT_PUBLIC_BASE_PATH=/admin pnpm build"
+    }
+  },
+  "rewrites": [
+    { "source": "/app", "destination": { "service": "client" } },
+    { "source": "/app/(.*)", "destination": { "service": "client" } },
+    { "source": "/livreur", "destination": { "service": "livreur" } },
+    { "source": "/livreur/(.*)", "destination": { "service": "livreur" } },
+    { "source": "/admin", "destination": { "service": "admin" } },
+    { "source": "/admin/(.*)", "destination": { "service": "admin" } },
+    { "source": "/(.*)", "destination": { "service": "site" } }
+  ]
+}

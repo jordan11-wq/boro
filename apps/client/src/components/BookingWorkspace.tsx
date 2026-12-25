@@ -2,6 +2,7 @@
 
 import {
   DEFAULT_PRICING,
+  DEFAULT_PRICING_CATALOG,
   PRIORITY_FEE_OPTIONS,
   VEHICLE_META,
   VEHICLE_TYPES,
@@ -11,8 +12,11 @@ import {
   isTerminalOrderStatus,
   reverseGeocodeAbidjan,
   type AbidjanPlaceSuggestion,
+  type PricingCatalogConfig,
+  type VehiclePricingConfig,
   type VehicleType,
 } from '@boro/core';
+import type { BoroSupabaseDataClient } from '@boro/core/data';
 import {
   BigButton,
   MapView,
@@ -128,6 +132,44 @@ export function BookingWorkspace() {
   const activeOrders = (orders ?? []).filter((o) => !isTerminalOrderStatus(o.status));
   const latestActive = activeOrders[0];
 
+  const { data: liveVehiclesCatalog } = useQuery<Partial<PricingCatalogConfig> | undefined>({
+    queryKey: ['client-live-vehicle-tariffs'],
+    queryFn: async () => {
+      const sb = (data as Partial<BoroSupabaseDataClient>)?.supabase as
+        | {
+            from: (table: string) => {
+              select: (cols: string) => Promise<{ data: Record<string, unknown>[] | null }>;
+            };
+          }
+        | undefined;
+      if (!sb) return undefined;
+      const { data: rows } = await sb.from('vehicle_types').select('*');
+      if (!rows || rows.length === 0) return undefined;
+      const vehicles: Record<string, VehiclePricingConfig> = {
+        ...DEFAULT_PRICING_CATALOG.vehicles,
+      };
+      for (const r of rows) {
+        const code = String(r.code);
+        const base = vehicles[code] ?? DEFAULT_PRICING_CATALOG.vehicles.moto!;
+        vehicles[code] = {
+          ...base,
+          code,
+          name: String(r.name ?? base.name),
+          description: String(r.description ?? base.description),
+          basePriceFcfa: Number(r.base_price_fcfa ?? base.basePriceFcfa),
+          includedKm: Number(r.included_km ?? base.includedKm),
+          pricePerKmFcfa: Number(r.price_per_km_fcfa ?? base.pricePerKmFcfa),
+          minPriceFcfa: Number(r.min_price_fcfa ?? base.minPriceFcfa),
+          isHeavy: Boolean(r.is_heavy ?? base.isHeavy),
+          maxWeightKg: Number(r.max_weight_kg ?? base.maxWeightKg),
+          active: Boolean(r.active ?? true),
+        };
+      }
+      return { vehicles };
+    },
+    staleTime: 30_000,
+  });
+
   const dayDate = new Date('2026-12-11T14:00:00Z');
   const isHeavyVehicle = VEHICLE_META[vehicleType].isHeavy;
   const effectiveHandlingHelpers = isHeavyVehicle ? handlingHelpers : 0;
@@ -144,6 +186,7 @@ export function BookingWorkspace() {
       priorityFeeFcfa: driverBoostFcfa,
     },
     dayDate,
+    liveVehiclesCatalog,
   );
 
   const { data: serverQuote } = useQuery({
@@ -458,6 +501,7 @@ export function BookingWorkspace() {
                     distanceMeters,
                     { extraStops: extraStops.length },
                     dayDate,
+                    liveVehiclesCatalog,
                   );
 
                   return (

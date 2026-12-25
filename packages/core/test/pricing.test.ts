@@ -9,9 +9,23 @@ import {
   computeQuote,
   isNightInAbidjan,
   type CommissionPromotionConfig,
+  type PricingCatalogConfig,
   type PricingOptions,
 } from '../src';
 import pricingCases from './fixtures/pricing_cases.json';
+
+/** Grille de référence utilisée pour vérifier les 9 cas théoriques de formule. */
+const SPEC_REFERENCE_CATALOG: Partial<PricingCatalogConfig> = {
+  vehicles: {
+    ...DEFAULT_PRICING_CATALOG.vehicles,
+    moto: { ...DEFAULT_PRICING_CATALOG.vehicles.moto!, basePriceFcfa: 1000, includedKm: 3, pricePerKmFcfa: 200, minPriceFcfa: 1000 },
+    tricycle: { ...DEFAULT_PRICING_CATALOG.vehicles.tricycle!, basePriceFcfa: 2500, includedKm: 3, pricePerKmFcfa: 250, minPriceFcfa: 2500 },
+    voiture: { ...DEFAULT_PRICING_CATALOG.vehicles.voiture!, basePriceFcfa: 2500, includedKm: 3, pricePerKmFcfa: 250, minPriceFcfa: 2500 },
+    bachee: { ...DEFAULT_PRICING_CATALOG.vehicles.bachee!, basePriceFcfa: 8000, includedKm: 5, pricePerKmFcfa: 500, minPriceFcfa: 8000 },
+    fourgonnette: { ...DEFAULT_PRICING_CATALOG.vehicles.fourgonnette!, basePriceFcfa: 10000, includedKm: 5, pricePerKmFcfa: 600, minPriceFcfa: 10000 },
+    camion: { ...DEFAULT_PRICING_CATALOG.vehicles.camion!, basePriceFcfa: 25000, includedKm: 5, pricePerKmFcfa: 900, minPriceFcfa: 25000 },
+  },
+};
 
 interface PricingFixture {
   name: string;
@@ -37,6 +51,7 @@ describe('pricing & commissions engine (computeQuote)', () => {
       fixture.distanceMeters,
       fixture.options,
       new Date(fixture.at),
+      SPEC_REFERENCE_CATALOG,
     );
 
     expect(result.distanceKm).toBe(fixture.expected.distanceKm);
@@ -47,6 +62,22 @@ describe('pricing & commissions engine (computeQuote)', () => {
     expect(result.driverEarningFcfa + result.platformRevenueFcfa).toBe(result.totalFcfa);
     expect(result.isNight).toBe(fixture.expected.isNight);
     expect(result.codFeeFcfa).toBe(fixture.expected.codFeeFcfa);
+  });
+
+  it('keeps Abidjan launch pricing affordable even on long cross-city routes (Yopougon → Bingerville)', () => {
+    const day = new Date('2026-12-11T14:00:00Z');
+    // Moto : 5 km inclus à 1 000 F, puis 50 F/km (-20 % > 20 km)
+    expect(computeQuote('moto', 4000, {}, day).totalFcfa).toBe(1000);
+    expect(computeQuote('moto', 8000, {}, day).totalFcfa).toBe(1150);
+    expect(computeQuote('moto', 28000, {}, day).totalFcfa).toBe(2100);
+    expect(computeQuote('moto', 37000, {}, day).totalFcfa).toBe(2450);
+
+    // Autres véhicules sur 37 km (Yopougon -> Bingerville / Gonzagueville)
+    expect(computeQuote('tricycle', 37000, {}, day).totalFcfa).toBe(4900);
+    expect(computeQuote('voiture', 37000, {}, day).totalFcfa).toBe(4900);
+    expect(computeQuote('bachee', 37000, {}, day).totalFcfa).toBe(10750);
+    expect(computeQuote('fourgonnette', 37000, {}, day).totalFcfa).toBe(14150);
+    expect(computeQuote('camion', 37000, {}, day).totalFcfa).toBe(26450);
   });
 
   it('evaluates Abidjan night boundaries accurately (22:00–05:59)', () => {
@@ -63,6 +94,7 @@ describe('pricing & commissions engine (computeQuote)', () => {
       8000,
       { waitingMinutes: 16, handlingHelpers: 2 },
       new Date('2026-12-11T14:00:00Z'),
+      SPEC_REFERENCE_CATALOG,
     );
     expect(motoWait.waitingFcfa).toBe(200);
     expect(motoWait.handlingFcfa).toBe(0);
@@ -75,6 +107,7 @@ describe('pricing & commissions engine (computeQuote)', () => {
       5000,
       { waitingMinutes: 16, handlingHelpers: 2 },
       new Date('2026-12-11T14:00:00Z'),
+      SPEC_REFERENCE_CATALOG,
     );
     expect(vanHeavy.coursePriceFcfa).toBe(10000);
     expect(vanHeavy.waitingFcfa).toBe(1000);
@@ -97,6 +130,7 @@ describe('pricing & commissions engine (computeQuote)', () => {
       {},
       new Date('2026-12-11T14:00:00Z'),
       {
+        ...SPEC_REFERENCE_CATALOG,
         surcharges: {
           ...DEFAULT_SURCHARGES,
           client_service_fee: {
@@ -121,6 +155,7 @@ describe('pricing & commissions engine (computeQuote)', () => {
       {},
       new Date('2026-12-11T14:00:00Z'),
       {
+        ...SPEC_REFERENCE_CATALOG,
         commissions: {
           ...DEFAULT_COMMISSION_RULES,
           moto: { vehicleCode: 'moto', commissionType: 'percent', value: 25, active: true },
@@ -137,6 +172,7 @@ describe('pricing & commissions engine (computeQuote)', () => {
       {},
       new Date('2026-12-11T14:00:00Z'),
       {
+        ...SPEC_REFERENCE_CATALOG,
         commissions: {
           ...DEFAULT_COMMISSION_RULES,
           moto: { vehicleCode: 'moto', commissionType: 'fixed', value: 250, active: true },
@@ -167,7 +203,7 @@ describe('pricing & commissions engine (computeQuote)', () => {
       8000,
       { driverCompletedOrders: 4 },
       new Date('2026-12-15T12:00:00Z'),
-      { promotions: promos },
+      { ...SPEC_REFERENCE_CATALOG, promotions: promos },
     );
     expect(newDriverQuote.commissionFcfa).toBe(0);
     expect(newDriverQuote.driverEarningFcfa).toBe(2000);
@@ -178,7 +214,7 @@ describe('pricing & commissions engine (computeQuote)', () => {
       8000,
       { driverCompletedOrders: 10 },
       new Date('2026-12-15T12:00:00Z'),
-      { promotions: promos },
+      { ...SPEC_REFERENCE_CATALOG, promotions: promos },
     );
     expect(veteranDriverQuote.commissionFcfa).toBe(300);
     expect(veteranDriverQuote.commissionPromotionId).toBeNull();

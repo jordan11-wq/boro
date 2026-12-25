@@ -96,7 +96,7 @@ const HOW_IT_WORKS = [
     step: '02',
     title: 'Voyez votre prix fixe et commandez',
     description:
-      'Choisissez votre véhicule dès 1 000 FCFA (3 km inclus en moto). Votre commande est envoyée aux livreurs indépendants les plus proches.',
+      'Choisissez votre véhicule dès 1 000 FCFA (5 km inclus en moto). Votre commande est envoyée aux livreurs indépendants les plus proches.',
     meta: 'Tarif affiché avant validation',
     icon: MotoIcon,
   },
@@ -318,7 +318,7 @@ export function ClientHeroLanding() {
               </h1>
 
               <p className="boro-hero-rise-2 mx-auto mt-2.5 max-w-xl text-xs font-medium leading-relaxed text-white/80 sm:mt-3.5 sm:text-base">
-                Prix fixe garanti dès 1 000 FCFA (3 km inclus en moto), suivi GPS en direct et
+                Prix fixe garanti dès 1 000 FCFA (5 km inclus en moto), suivi GPS en direct et
                 remise sécurisée par code SMS à 4 chiffres.
               </p>
 
@@ -357,7 +357,7 @@ export function ClientHeroLanding() {
                 <div className="flex items-center justify-between gap-3 px-3.5 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-xs font-extrabold text-ink-950">{liveStep.route}</p>
-                    <p className="mt-0.5 text-[11px] text-ink-500">Moto · 3 km inclus · Prix fixe</p>
+                    <p className="mt-0.5 text-[11px] text-ink-500">Moto · 5 km inclus · Prix fixe</p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="font-mono text-sm font-extrabold text-[#F2541B]">1 000 FCFA</p>
@@ -404,7 +404,7 @@ export function ClientHeroLanding() {
                         dès 1 000 FCFA
                       </p>
                       <span className="mt-1 inline-block rounded-pill bg-white px-2 py-0.5 text-[9px] font-extrabold text-[#F2541B]">
-                        3 km inclus
+                        5 km inclus
                       </span>
                     </div>
                     <div className="rounded-xl bg-white p-1">
@@ -430,7 +430,7 @@ export function ClientHeroLanding() {
                       <VehicleIllustration type="tricycle" className="h-7 w-10" />
                       <span className="mt-1 text-[10px] font-extrabold text-ink-950">Tricycle</span>
                       <span className="font-mono text-[9px] font-bold text-ink-500">
-                        2 500 FCFA
+                        2 000 FCFA
                       </span>
                     </Link>
                   </div>
@@ -602,7 +602,7 @@ export function ClientHeroLanding() {
                     Estimez votre prix avant de commander
                   </h2>
                   <p className="mt-1 text-sm text-ink-500">
-                    Moto dès 1 000 FCFA (3 km inclus, puis 200 FCFA/km · -20 % au-delà de 20 km).
+                    Moto dès 1 000 FCFA (5 km inclus, puis 50 FCFA/km · −20 % au-delà de 20 km).
                   </p>
                 </div>
                 <StatusBadge label="Prix fixe garanti" tone="success" />

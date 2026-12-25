@@ -53,18 +53,18 @@ describe('apps/client Lalamove flow, mandatory signup gate & Abidjan pricing', (
     const ctaLink = screen.getByRole('link', { name: /Commander maintenant/i });
     expect(ctaLink).toHaveAttribute('href', '/inscription?next=/accueil');
 
-    // Frais de priorité +500 FCFA sur 4 km Moto (1 200 + 500 = 1 700 FCFA)
+    // Frais de priorité +500 FCFA sur 4 km Moto (1 000 + 500 = 1 500 FCFA)
     fireEvent.click(screen.getByRole('button', { name: '+500 FCFA' }));
-    expect(screen.getAllByText('1 700 FCFA').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('1 500 FCFA').length).toBeGreaterThanOrEqual(1);
 
-    // Trajet Yopougon -> Adjamé (8 km) Moto = 2 000 FCFA (1 000 + 5 × 200)
+    // Trajet Yopougon -> Adjamé (8 km) Moto = 1 150 FCFA (1 000 + 3 × 50)
     fireEvent.click(screen.getByRole('button', { name: 'Standard' }));
     fireEvent.click(screen.getByRole('button', { name: /Yopougon → Adjamé/i }));
-    expect(screen.getAllByText('2 000 FCFA').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('1 150 FCFA').length).toBeGreaterThanOrEqual(1);
 
-    // Tricycle 8 km = 3 750 FCFA (2 500 + 5 × 250)
+    // Tricycle 8 km = 2 300 FCFA (2 000 + 3 × 100)
     fireEvent.click(screen.getByRole('button', { name: /Tricycle/i }));
-    expect(screen.getAllByText('3 750 FCFA').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('2 300 FCFA').length).toBeGreaterThanOrEqual(1);
   });
 
   it('requires registration before entering /accueil and supports signup via Lalamove card', async () => {
@@ -165,7 +165,7 @@ describe('apps/client Lalamove flow, mandatory signup gate & Abidjan pricing', (
     });
     expect(screen.getByText('MTN MoMo')).toBeInTheDocument();
     expect(screen.getByText('Moov Money')).toBeInTheDocument();
-    expect(screen.getByText(/3 km inclus/i)).toBeInTheDocument();
+    expect(screen.getByText(/5 km inclus/i)).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Nom du destinataire'), {
       target: { value: 'Yao Serge' },

@@ -17,9 +17,9 @@ describe('@boro/core mock data layer (Phase 2.1)', () => {
     expect(clients).toHaveLength(5);
 
     const refOrder = orders.find((o) => o.publicRef === 'BR-240801');
-    expect(refOrder?.priceFcfa).toBe(2650);
-    expect(refOrder?.commissionFcfa).toBe(360);
-    expect(refOrder?.driverEarningFcfa).toBe(2040);
+    expect(refOrder?.priceFcfa).toBe(1500);
+    expect(refOrder?.commissionFcfa).toBe(187);
+    expect(refOrder?.driverEarningFcfa).toBe(1063);
     expect(refOrder?.codFeeFcfa).toBe(250);
   });
 
@@ -50,7 +50,7 @@ describe('@boro/core mock data layer (Phase 2.1)', () => {
     });
 
     expect(created.status).toBe('en_attente');
-    expect(created.priceFcfa).toBeGreaterThanOrEqual(1300);
+    expect(created.priceFcfa).toBeGreaterThanOrEqual(1250);
     expect(created.deliveryCode).toMatch(/^\d{4}$/);
 
     // Le livreur validé DRV-001 voit l'offre et l'accepte

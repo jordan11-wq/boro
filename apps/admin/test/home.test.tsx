@@ -130,17 +130,17 @@ describe('apps/admin Web-first command center & Phase 2 interactive operations',
         expect(screen.getByRole('heading', { name: 'Tarifs & commissions' })).toBeInTheDocument();
       });
       expect(screen.getByLabelText('Forfait Moto')).toHaveValue(1000);
-      expect(screen.getByLabelText('Forfait Fourgonnette')).toHaveValue(10000);
+      expect(screen.getByLabelText('Forfait Fourgonnette')).toHaveValue(7000);
       fireEvent.click(screen.getByRole('button', { name: /Enregistrer tout/i }));
       await waitFor(() => {
         expect(screen.getByText(/Tarifs, suppléments, seuils et commissions enregistrés/i)).toBeInTheDocument();
       });
 
-      // Onglet Simulateur de prix : Moto 8 km = 2 000 FCFA, commission 300 FCFA, gain livreur 1 700 FCFA
+      // Onglet Simulateur de prix : Moto 8 km = 1 150 FCFA, commission 172 FCFA, gain livreur 978 FCFA
       fireEvent.click(screen.getByRole('button', { name: /Simulateur de prix/i }));
       expect(screen.getByText('Résultat du devis complet')).toBeInTheDocument();
-      expect(screen.getAllByText('2 000 FCFA').length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText('1 700 FCFA').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('1 150 FCFA').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('978 FCFA').length).toBeGreaterThanOrEqual(1);
     },
     15_000,
   );

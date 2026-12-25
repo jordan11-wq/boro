@@ -133,7 +133,7 @@ export function BookingWorkspace() {
   const activeOrders = (orders ?? []).filter((o) => !isTerminalOrderStatus(o.status));
   const latestActive = activeOrders[0];
 
-  const { data: liveVehiclesCatalog } = useQuery<Partial<PricingCatalogConfig> | undefined>({
+  const { data: liveVehiclesCatalog } = useQuery<Partial<PricingCatalogConfig> | null>({
     queryKey: ['client-live-vehicle-tariffs'],
     queryFn: async () => {
       const sb = (data as Partial<BoroSupabaseDataClient>)?.supabase as
@@ -143,9 +143,9 @@ export function BookingWorkspace() {
             };
           }
         | undefined;
-      if (!sb) return undefined;
+      if (!sb) return null;
       const { data: rows } = await sb.from('vehicle_types').select('*');
-      if (!rows || rows.length === 0) return undefined;
+      if (!rows || rows.length === 0) return null;
       const vehicles: Record<string, VehiclePricingConfig> = {
         ...DEFAULT_PRICING_CATALOG.vehicles,
       };
@@ -187,7 +187,7 @@ export function BookingWorkspace() {
       priorityFeeFcfa: driverBoostFcfa,
     },
     dayDate,
-    liveVehiclesCatalog,
+    liveVehiclesCatalog ?? undefined,
   );
 
   const { data: serverQuote } = useQuery({
@@ -502,7 +502,7 @@ export function BookingWorkspace() {
                     distanceMeters,
                     { extraStops: extraStops.length },
                     dayDate,
-                    liveVehiclesCatalog,
+                    liveVehiclesCatalog ?? undefined,
                   );
 
                   return (

@@ -11,15 +11,12 @@ import {
 } from '@boro/core';
 import { Logo, MotoIcon, PriceTag, StatusBadge, VehicleIllustration } from '@boro/ui';
 import {
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   MapPin,
   Menu,
-  MoreVertical,
-  Search,
   ShieldCheck,
-  SlidersHorizontal,
+  Wallet,
   X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -30,11 +27,7 @@ import { useClientSession } from '@/components/ClientAuthGate';
 import { AnimatedCounter, FadeInView } from '@/components/MotionPrimitives';
 import { useOrderDraftStore } from '@/stores/useOrderDraftStore';
 
-/**
- * Emplacement prêt pour la photo de fond (personne / coursier) dès qu'elle sera ajoutée dans `public/`.
- * Exemple : '/images/hero-boro.jpg'
- */
-const HERO_BG_IMAGE_URL: string | null = null;
+const HERO_BG_IMAGE_URL = '/images/hero-nomax-abidjan.jpg';
 
 const HERO_NAV_LINKS = [
   { label: 'Accueil', href: '/' },
@@ -110,12 +103,6 @@ const HOW_IT_WORKS = [
   },
 ] as const;
 
-const LIVE_PREVIEW_STEPS = [
-  { label: 'Livreur en route', eta: '12 min', route: 'Yopougon Siporex → Niangon Nord' },
-  { label: 'Colis récupéré', eta: '8 min', route: 'Passage Carrefour Siporex' },
-  { label: 'Arrivée imminente', eta: '3 min', route: 'Niangon Nord · Code SMS prêt' },
-] as const;
-
 export function ClientHeroLanding() {
   const router = useRouter();
   const { data: session } = useClientSession();
@@ -129,7 +116,6 @@ export function ClientHeroLanding() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [livePreviewIdx, setLivePreviewIdx] = useState(0);
 
   const [selectedRouteId, setSelectedRouteId] = useState<string>(QUICK_ROUTES[0].id);
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleType>('moto');
@@ -142,16 +128,7 @@ export function ClientHeroLanding() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Animation douce du statut temps réel dans l'aperçu Hero (mobile & web)
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setLivePreviewIdx((i) => (i + 1) % LIVE_PREVIEW_STEPS.length);
-    }, 3200);
-    return () => clearInterval(timer);
-  }, []);
-
   const activeRoute = QUICK_ROUTES.find((r) => r.id === selectedRouteId) ?? QUICK_ROUTES[0];
-  const liveStep = LIVE_PREVIEW_STEPS[livePreviewIdx] ?? LIVE_PREVIEW_STEPS[0];
 
   const liveEstimate = computeQuote(
     selectedVehicle,
@@ -217,334 +194,162 @@ export function ClientHeroLanding() {
         </header>
       )}
 
-      <div className="mx-auto max-w-[1380px] px-2.5 py-2.5 sm:px-5 sm:py-4">
-        {/* ================================================================= */}
-        {/* PREMIÈRE VUE COMPACTE, CONTRASTÉE & ANIMÉE (MOBILE + DESKTOP)     */}
-        {/* ================================================================= */}
-        <div className="flex flex-col gap-2.5 sm:gap-3.5 lg:h-[calc(100vh-32px)] lg:max-h-[840px] lg:min-h-[640px]">
-          <section className="relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden rounded-[24px] bg-[#121726] text-white shadow-[0_24px_60px_rgba(18,23,38,0.28)] sm:rounded-[28px]">
-            {/* Emplacement image photo plein cadre (prêt dès réception de la photo) */}
-            {HERO_BG_IMAGE_URL && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-45"
-                style={{ backgroundImage: `url(${HERO_BG_IMAGE_URL})` }}
-              />
-            )}
+      {/* =================================================================== */}
+      {/* HERO PHOTO PLEIN ÉCRAN CINÉMATIQUE — LIVREUR MOTO ABIDJAN           */}
+      {/* =================================================================== */}
+      <section className="relative flex min-h-[580px] flex-col justify-between overflow-hidden bg-[#0B0F1A] text-white sm:min-h-[650px] lg:min-h-[720px]">
+        {/* Photo plein écran HD du livreur moto à Abidjan */}
+        <img
+          src={HERO_BG_IMAGE_URL}
+          alt="Livreur moto Nomax circulant sur un boulevard d'Abidjan"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_25%] sm:object-[68%_25%] lg:object-right"
+        />
 
-            {/* Fond contrasté bleu nuit + lueur orange Nomax animée (lisibilité maximale) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#121726]/95 via-[#181F33]/88 to-[#1F181B]/95"
-            />
-            <div
-              aria-hidden="true"
-              className="boro-glow-drift pointer-events-none absolute -top-20 left-1/2 h-[320px] w-[580px] -translate-x-1/2 rounded-full bg-[#F2541B] blur-[110px]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 right-[-60px] h-[280px] w-[340px] rounded-full bg-[#F2541B]/25 blur-[95px]"
-            />
+        {/* Voiles directionnels cinématiques : contraste parfait à gauche, photo lumineuse à droite */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0F1A]/95 via-[#0B0F1A]/72 via-[46%] to-[#0B0F1A]/15"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0B0F1A]/65 via-transparent via-[28%] to-[#0B0F1A]/85"
+        />
 
-            {/* Barre de navigation intégrée (toujours sur 1 seule ligne sur mobile) */}
-            <header className="relative z-20 flex items-center justify-between gap-2 px-4 pt-4 pb-1 sm:px-8 sm:pt-5">
-              <Link
-                href="/"
-                className="inline-flex shrink-0 items-center transition-transform duration-150 hover:scale-[1.02]"
-              >
-                <Logo size="sm" inverted className="sm:hidden" />
-                <Logo size="md" inverted className="hidden sm:inline-flex" />
-              </Link>
-
-              <nav aria-label="Navigation principale" className="hidden items-center gap-7 lg:flex">
-                {HERO_NAV_LINKS.map((item) => (
-                  <Link
-                    key={item.label}
-                    href={item.href === '/accueil' ? orderEntryHref : item.href}
-                    className="boro-nav-underline text-sm font-semibold text-white/85 transition-colors hover:text-white"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <Link
-                  href={isSignedIn ? '/accueil' : '/connexion?next=/accueil'}
-                  className="boro-btn-magnetic inline-flex h-9 items-center justify-center whitespace-nowrap rounded-pill border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white backdrop-blur-sm hover:bg-white/20 sm:h-10 sm:px-5 sm:text-sm"
-                >
-                  {isSignedIn ? shortUserName : 'Se connecter'}
-                </Link>
-
-                <button
-                  type="button"
-                  aria-label="Ouvrir le menu"
-                  onClick={() => setMobileMenuOpen((v) => !v)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white lg:hidden"
-                >
-                  {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-                </button>
-              </div>
-            </header>
-
-            {mobileMenuOpen && (
-              <div className="relative z-20 mx-4 mt-2 rounded-2xl border border-white/15 bg-[#0D111D]/95 p-3 backdrop-blur-md lg:hidden">
-                <nav className="flex flex-col gap-1">
-                  {HERO_NAV_LINKS.map((item) => (
-                    <Link
-                      key={item.label}
-                      href={item.href === '/accueil' ? orderEntryHref : item.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white/90 hover:bg-white/10"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </nav>
-              </div>
-            )}
-
-            {/* Contenu central Hero — compact sur mobile, aéré sur desktop */}
-            <div className="relative z-10 mx-auto max-w-3xl px-4 pt-3 text-center sm:px-8 sm:pt-2">
-              <div className="boro-hero-rise mb-2.5 inline-flex items-center gap-2 rounded-pill border border-[#F2541B]/45 bg-[#F2541B]/15 px-3 py-1 text-[11px] font-bold text-[#FF9B70] sm:mb-3 sm:px-3.5 sm:text-xs">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-                <span>Abidjan · Livraison de colis dès 1 000 FCFA</span>
-              </div>
-
-              <h1 className="boro-hero-rise-1 text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[54px]">
-                Livraison rapide et
-                <br />
-                <span className="text-[#FF7843]">précise à Abidjan</span>
-              </h1>
-
-              <p className="boro-hero-rise-2 mx-auto mt-2.5 max-w-xl text-xs font-medium leading-relaxed text-white/80 sm:mt-3.5 sm:text-base">
-                Prix fixe garanti dès 1 000 FCFA (5 km inclus en moto), suivi GPS en direct et
-                remise sécurisée par code SMS à 4 chiffres.
-              </p>
-
-              {/* Boutons d'action : côte à côte compacts sur mobile, généreux sur desktop */}
-              <div className="boro-hero-rise-3 mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:mt-5 sm:gap-3">
-                <Link
-                  href={orderEntryHref}
-                  className="boro-btn-magnetic inline-flex min-h-[46px] items-center justify-center gap-2 rounded-pill bg-[#F2541B] px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(242,84,27,0.42)] hover:bg-[#E04610] sm:min-h-[52px] sm:px-7 sm:text-base"
-                >
-                  <span>Commander maintenant</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/inscription?next=/accueil"
-                  className="boro-btn-magnetic inline-flex min-h-[46px] items-center justify-center rounded-pill border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-bold text-white backdrop-blur-sm hover:bg-white/20 sm:min-h-[52px] sm:px-7 sm:text-base"
-                >
-                  Créer un compte
-                </Link>
-              </div>
-            </div>
-
-            {/* =============================================================== */}
-            {/* APERÇU MOBILE COMPACT & ANIMÉ (< 640px) — zéro débordement !    */}
-            {/* =============================================================== */}
-            <div className="relative z-10 mx-auto mt-4 mb-4 w-full max-w-[330px] px-3 sm:hidden">
-              <div className="boro-float-mobile overflow-hidden rounded-2xl border border-white/15 bg-white text-left text-ink-950 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
-                <div className="flex items-center justify-between bg-[#F2541B] px-3.5 py-2 text-white">
-                  <span className="flex items-center gap-1.5 text-[11px] font-extrabold">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />
-                    {liveStep.label}
-                  </span>
-                  <span className="rounded-pill bg-white/20 px-2 py-0.5 font-mono text-[10px] font-bold">
-                    {liveStep.eta}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-3 px-3.5 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-extrabold text-ink-950">{liveStep.route}</p>
-                    <p className="mt-0.5 text-[11px] text-ink-500">Moto · 5 km inclus · Prix fixe</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="font-mono text-sm font-extrabold text-[#F2541B]">1 000 FCFA</p>
-                    <p className="text-[10px] font-semibold text-emerald-700">GPS actif</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* =============================================================== */}
-            {/* APERÇU DOUBLE TÉLÉPHONE ANIMÉ (TABLET & DESKTOP >= 640px)       */}
-            {/* =============================================================== */}
-            <div className="relative z-10 mx-auto mt-5 hidden max-w-2xl items-end justify-center px-3 sm:flex">
-              {/* Téléphone gauche : Commande Colis (flottement lent 60fps) */}
-              <div className="boro-float-left relative z-10 -mr-3 w-[244px] translate-y-4 overflow-hidden rounded-t-[28px] border-[5px] border-b-0 border-[#262E45] bg-[#141822] shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
-                <div className="flex items-center justify-between px-4 pt-2 pb-1.5 font-mono text-[10px] font-bold text-white/90">
-                  <span>14:27</span>
-                  <span className="h-3 w-14 rounded-full bg-black" />
-                  <span>5G · 94%</span>
-                </div>
-
-                <Link
-                  href={orderEntryHref}
-                  className="flex items-center gap-1.5 px-3 pb-2 transition-opacity hover:opacity-90"
-                >
-                  <div className="flex flex-1 items-center gap-1.5 rounded-xl bg-white/10 px-2.5 py-1.5 text-[10px] text-white/80">
-                    <Search className="h-3 w-3 shrink-0" />
-                    <span className="truncate">Choisir départ &amp; arrivée…</span>
-                  </div>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#F2541B] text-white">
-                    <SlidersHorizontal className="h-3.5 w-3.5" />
-                  </span>
-                </Link>
-
-                <div className="bg-white px-3 pt-2 pb-5 text-left text-ink-950">
-                  <Link
-                    href={orderEntryHref}
-                    className="flex items-center justify-between gap-2 rounded-2xl bg-[#F2541B] p-2.5 text-white shadow-sm transition hover:bg-[#E04610]"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-extrabold leading-tight">
-                        Livraison Moto
-                        <br />
-                        dès 1 000 FCFA
-                      </p>
-                      <span className="mt-1 inline-block rounded-pill bg-white px-2 py-0.5 text-[9px] font-extrabold text-[#F2541B]">
-                        5 km inclus
-                      </span>
-                    </div>
-                    <div className="rounded-xl bg-white p-1">
-                      <VehicleIllustration type="moto" className="h-8 w-11" />
-                    </div>
-                  </Link>
-
-                  <div className="mt-2 grid grid-cols-2 gap-2 text-center">
-                    <Link
-                      href={orderEntryHref}
-                      className="flex flex-col items-center rounded-xl border border-brand-200 bg-brand-50/50 p-2 transition hover:border-brand-500"
-                    >
-                      <VehicleIllustration type="moto" className="h-7 w-10" />
-                      <span className="mt-1 text-[10px] font-extrabold text-ink-950">Moto</span>
-                      <span className="font-mono text-[9px] font-bold text-brand-600">
-                        1 000 FCFA
-                      </span>
-                    </Link>
-                    <Link
-                      href={orderEntryHref}
-                      className="flex flex-col items-center rounded-xl border border-surface-border bg-surface-subtle p-2 transition hover:border-brand-300"
-                    >
-                      <VehicleIllustration type="tricycle" className="h-7 w-10" />
-                      <span className="mt-1 text-[10px] font-extrabold text-ink-950">Tricycle</span>
-                      <span className="font-mono text-[9px] font-bold text-ink-500">
-                        2 000 FCFA
-                      </span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              {/* Téléphone droit : Suivi GPS animé (flottement décalé + tracé animé + radar) */}
-              <div className="boro-float-right relative z-20 -ml-3 w-[244px] translate-y-3 overflow-hidden rounded-t-[28px] border-[5px] border-b-0 border-[#262E45] bg-white shadow-[0_28px_65px_rgba(0,0,0,0.5)]">
-                <div className="flex items-center justify-between px-4 pt-2 pb-1 font-mono text-[10px] font-bold text-ink-950">
-                  <span>14:27</span>
-                  <span className="h-3 w-14 rounded-full bg-ink-950" />
-                  <span>4G · 94%</span>
-                </div>
-
-                <div className="flex items-center justify-between border-b border-surface-border px-3 py-1.5 text-ink-950">
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span className="text-[11px] font-extrabold">Suivi en direct</span>
-                  <MoreVertical className="h-3.5 w-3.5 text-ink-500" />
-                </div>
-
-                <div className="relative h-[182px] bg-[#EEF1F5]">
-                  <svg viewBox="0 0 280 210" className="h-full w-full" aria-hidden="true">
-                    <rect width="280" height="210" fill="#EEF1F5" />
-                    <path d="M0 116 Q125 98 280 124 L280 152 Q135 166 0 144 Z" fill="#D5E4F2" />
-                    <g stroke="#DFE4EC" strokeWidth="2" fill="none">
-                      <path d="M15 30 L265 18" />
-                      <path d="M20 75 L265 62" />
-                      <path d="M55 0 L68 210" />
-                      <path d="M225 0 L212 210" />
-                    </g>
-                    <g stroke="#FFFFFF" strokeWidth="6.5" strokeLinecap="round" fill="none">
-                      <path d="M-10 48 L290 32" />
-                      <path d="M-10 92 L290 78" />
-                      <path d="M-10 172 L290 162" />
-                      <path d="M98 -10 L118 220" />
-                      <path d="M175 -10 L162 220" />
-                    </g>
-                    <text x="16" y="34" fill="#6B7280" fontSize="9" fontWeight="800">
-                      YOPOUGON
-                    </text>
-                    <text x="195" y="70" fill="#6B7280" fontSize="9" fontWeight="800">
-                      ADJAMÉ
-                    </text>
-                    <text x="16" y="162" fill="#6B7280" fontSize="9" fontWeight="800">
-                      NIANGON
-                    </text>
-                    <path
-                      d="M116 172 C112 135, 118 112, 134 86 C146 66, 154 52, 162 34"
-                      fill="none"
-                      stroke="#F2541B"
-                      strokeOpacity="0.22"
-                      strokeWidth="10"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M116 172 C112 135, 118 112, 134 86 C146 66, 154 52, 162 34"
-                      fill="none"
-                      stroke="#F2541B"
-                      strokeWidth="3.8"
-                      strokeLinecap="round"
-                      className="boro-route-flow"
-                    />
-                    <circle cx="162" cy="34" r="5" fill="#121726" stroke="#FFFFFF" strokeWidth="2" />
-                  </svg>
-
-                  {/* Point livreur avec onde radar animée */}
-                  <div className="absolute left-[46%] top-[44%] -translate-x-1/2 -translate-y-1/2">
-                    <span className="boro-radar-ping absolute inset-0 rounded-full bg-[#F2541B]" />
-                    <span className="relative flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white bg-[#F2541B] text-white shadow-cta">
-                      <MotoIcon className="h-4 w-4" />
-                    </span>
-                  </div>
-
-                  <div className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-white/95 px-2.5 py-2 text-left shadow-elevated backdrop-blur">
-                    <div className="flex items-center justify-between text-[10px]">
-                      <span className="font-extrabold text-ink-950">{liveStep.label}</span>
-                      <span className="font-mono font-extrabold text-[#F2541B]">
-                        {liveStep.eta}
-                      </span>
-                    </div>
-                    <p className="truncate text-[9px] text-ink-500">{liveStep.route}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* BARRE CHIFFRES CLÉS COMPACTE */}
-          <section
-            aria-label="Chiffres clés Nomax Abidjan"
-            className="shrink-0 rounded-2xl border border-[#E5E0D8] bg-white px-4 py-3.5 text-ink-950 shadow-card sm:px-10 sm:py-4"
+        {/* Barre de navigation transparente sur la photo */}
+        <header className="relative z-20 mx-auto flex w-full max-w-[1320px] items-center justify-between gap-2 px-4 pt-5 pb-2 sm:px-8 sm:pt-6">
+          <Link
+            href="/"
+            className="inline-flex shrink-0 items-center transition-transform duration-150 hover:scale-[1.02]"
           >
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#ECE7E0]">
-              {HERO_STATS.map((stat) => (
-                <div
-                  key={stat.line1}
-                  className="flex items-center justify-center gap-2.5 px-1 sm:gap-3.5 lg:px-6"
+            <Logo size="sm" inverted className="sm:hidden" />
+            <Logo size="md" inverted className="hidden sm:inline-flex" />
+          </Link>
+
+          <nav aria-label="Navigation principale" className="hidden items-center gap-7 lg:flex">
+            {HERO_NAV_LINKS.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href === '/accueil' ? orderEntryHref : item.href}
+                className="boro-nav-underline text-sm font-semibold text-white/90 transition-colors hover:text-white"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            <Link
+              href={isSignedIn ? '/accueil' : '/connexion?next=/accueil'}
+              className="boro-btn-magnetic inline-flex h-10 items-center justify-center whitespace-nowrap rounded-pill border border-white/25 bg-black/25 px-4 text-xs font-bold text-white backdrop-blur-md hover:bg-white/20 sm:h-11 sm:px-5 sm:text-sm"
+            >
+              {isSignedIn ? shortUserName : 'Se connecter'}
+            </Link>
+
+            <button
+              type="button"
+              aria-label="Ouvrir le menu"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white backdrop-blur-md lg:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </header>
+
+        {mobileMenuOpen && (
+          <div className="relative z-20 mx-4 mt-2 rounded-2xl border border-white/15 bg-[#0B0F1A]/95 p-3 backdrop-blur-md lg:hidden">
+            <nav className="flex flex-col gap-1">
+              {HERO_NAV_LINKS.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href === '/accueil' ? orderEntryHref : item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white/90 hover:bg-white/10"
                 >
-                  <AnimatedCounter
-                    target={stat.target}
-                    prefix={stat.prefix}
-                    suffix={stat.suffix}
-                    className="font-mono text-xl font-extrabold tracking-tight text-[#1B2A4E] tabular-nums sm:text-3xl"
-                  />
-                  <span className="text-[11px] font-semibold leading-snug text-ink-500 sm:text-xs">
-                    {stat.line1}
-                    <br />
-                    {stat.line2}
-                  </span>
-                </div>
+                  {item.label}
+                </Link>
               ))}
+            </nav>
+          </div>
+        )}
+
+        {/* Contenu principal aligné à gauche (dégage complètement le livreur à droite) */}
+        <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-1 items-center px-4 py-12 sm:px-8 sm:py-16">
+          <div className="max-w-xl">
+            <div className="boro-hero-rise mb-4 inline-flex items-center gap-2 rounded-pill border border-white/20 bg-black/35 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+              <span>Grand Abidjan · 21 communes · Dès 1 000 FCFA</span>
             </div>
-          </section>
+
+            <h1 className="boro-hero-rise-1 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[62px]">
+              Livraison rapide et
+              <br />
+              <span className="text-[#FF7843]">précise à Abidjan</span>
+            </h1>
+
+            <p className="boro-hero-rise-2 mt-4 max-w-lg text-sm font-medium leading-relaxed text-white/85 sm:text-lg">
+              Prix fixe garanti dès 1 000 FCFA (5 km inclus en moto), suivi GPS en direct et
+              remise sécurisée par code SMS à 4 chiffres.
+            </p>
+
+            <div className="boro-hero-rise-3 mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href={orderEntryHref}
+                className="boro-btn-magnetic inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-pill bg-[#F2541B] px-7 py-3.5 text-base font-extrabold text-white shadow-[0_14px_34px_rgba(242,84,27,0.48)] hover:bg-[#E04610]"
+              >
+                <span>Commander maintenant</span>
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+              <Link
+                href="/inscription?next=/accueil"
+                className="boro-btn-magnetic inline-flex min-h-[54px] items-center justify-center rounded-pill border border-white/30 bg-white/10 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md hover:bg-white/20"
+              >
+                Créer un compte
+              </Link>
+            </div>
+
+            {/* Repères rapides translucides */}
+            <div className="boro-hero-rise-3 mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold text-white/85 sm:text-sm">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-[#FF7843]" />
+                <span>Moto 1 000 FCFA (5 km inclus)</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Wallet className="h-4 w-4 text-[#FF7843]" />
+                <span>Wave · OM · MTN · Moov · Espèces</span>
+              </span>
+            </div>
+          </div>
         </div>
+      </section>
+
+      <div className="mx-auto max-w-[1320px] px-3 sm:px-6">
+        {/* BARRE CHIFFRES CLÉS CHEVAUCHANT LE BAS DE LA HERO */}
+        <section
+          aria-label="Chiffres clés Nomax Abidjan"
+          className="relative z-20 -mt-9 rounded-2xl border border-[#E5E0D8] bg-white px-4 py-4 text-ink-950 shadow-elevated sm:px-10 sm:py-5"
+        >
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#ECE7E0]">
+            {HERO_STATS.map((stat) => (
+              <div
+                key={stat.line1}
+                className="flex items-center justify-center gap-2.5 px-1 sm:gap-3.5 lg:px-6"
+              >
+                <AnimatedCounter
+                  target={stat.target}
+                  prefix={stat.prefix}
+                  suffix={stat.suffix}
+                  className="font-mono text-xl font-extrabold tracking-tight text-[#1B2A4E] tabular-nums sm:text-3xl"
+                />
+                <span className="text-[11px] font-semibold leading-snug text-ink-500 sm:text-xs">
+                  {stat.line1}
+                  <br />
+                  {stat.line2}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* ================================================================= */}
         {/* COMMENT ENVOYER UN COLIS (3 ÉTAPES CLAIRES)                       */}

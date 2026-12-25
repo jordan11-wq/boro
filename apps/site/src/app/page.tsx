@@ -18,7 +18,7 @@ import { SITE_LINKS } from '@/lib/links';
 
 const HERO_KPI = [
   { value: '1 000 FCFA', label: 'Forfait Moto (5 km inclus)' },
-  { value: '10 communes', label: 'Grand Abidjan couvert' },
+  { value: '21 communes', label: 'Grand Abidjan couvert' },
   { value: '4 chiffres', label: 'Code SMS de remise sécurisée' },
   { value: '24 h', label: 'Reversement COD Wave / OM' },
 ] as const;
@@ -75,35 +75,36 @@ export default function HomePage() {
   return (
     <div className="pb-16">
       {/* =================================================================== */}
-      {/* HERO ANIMÉ BLEU NUIT + LUEUR ORANGE NOMAX (inspiré Landing Client)  */}
+      {/* HERO PHOTO PLEIN ÉCRAN CINÉMATIQUE — LIVREUR MOTO ABIDJAN           */}
       {/* =================================================================== */}
-      <section className="relative overflow-hidden bg-[#121726] text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#121726] via-[#171E33] to-[#1D171B]"
+      <section className="relative flex min-h-[540px] items-center overflow-hidden bg-[#0B0F1A] text-white sm:min-h-[600px] lg:min-h-[640px]">
+        <img
+          src="/images/hero-nomax-abidjan.jpg"
+          alt="Livreur moto Nomax à Abidjan avec colis"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_25%] sm:object-[68%_25%] lg:object-right"
         />
         <div
           aria-hidden="true"
-          className="nomax-glow-drift pointer-events-none absolute -top-24 left-1/2 h-[380px] w-[680px] -translate-x-1/2 rounded-full bg-[#F2541B] blur-[120px]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0F1A]/95 via-[#0B0F1A]/74 via-[46%] to-[#0B0F1A]/15"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-28 right-[-80px] h-[300px] w-[380px] rounded-full bg-[#F2541B]/25 blur-[100px]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0B0F1A]/40 via-transparent to-[#0B0F1A]/80"
         />
 
-        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-16">
-          <div className="space-y-6 lg:col-span-6">
-            <div className="nomax-hero-rise inline-flex items-center gap-2 rounded-full border border-[#F2541B]/45 bg-[#F2541B]/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-[#FF9B70]">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+          <div className="max-w-xl space-y-6">
+            <div className="nomax-hero-rise inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white backdrop-blur-md">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-              100 % livraison de colis · Abidjan
+              100 % livraison de colis · Grand Abidjan
             </div>
 
-            <h1 className="nomax-hero-rise-1 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+            <h1 className="nomax-hero-rise-1 text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-[56px]">
               Envoyez vos colis partout à Abidjan,{' '}
               <span className="text-[#FF7843]">prix fixe avant de valider.</span>
             </h1>
 
-            <p className="nomax-hero-rise-2 text-base leading-relaxed text-white/80 sm:text-lg">
+            <p className="nomax-hero-rise-2 text-base leading-relaxed text-white/85 sm:text-lg">
               Particuliers et vendeurs en ligne (Facebook, TikTok, WhatsApp) : commandez un livreur
               vérifié en quelques secondes, suivez-le en direct sur la carte et payez en Wave,
               Orange Money, MTN MoMo, Moov Money ou espèces.
@@ -112,46 +113,42 @@ export default function HomePage() {
             <div className="nomax-hero-rise-3 flex flex-col gap-3 sm:flex-row">
               <a
                 href={SITE_LINKS.clientOrderUrl}
-                className="nomax-btn-magnetic inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_14px_32px_rgba(242,84,27,0.42)] hover:bg-brand-600"
+                className="nomax-btn-magnetic inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-brand-500 px-7 py-3.5 text-base font-extrabold text-white shadow-[0_14px_34px_rgba(242,84,27,0.48)] hover:bg-brand-600"
               >
-                Commander sur le web
+                Commander maintenant
                 <ArrowRight className="h-5 w-5" />
               </a>
               <a
                 href={SITE_LINKS.whatsappOrderUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="nomax-btn-magnetic inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-base font-bold text-white backdrop-blur-sm hover:border-emerald-400 hover:bg-emerald-500/20"
+                className="nomax-btn-magnetic inline-flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-white/30 bg-black/30 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md hover:border-emerald-400 hover:bg-emerald-500/20"
               >
                 <MessageCircle className="h-5 w-5 text-emerald-400" />
                 Commander par WhatsApp
               </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-sm text-white/75">
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-sm text-white/85">
               <a
-                href={SITE_LINKS.playStoreClientUrl}
-                className="inline-flex items-center gap-1.5 font-semibold text-white underline decoration-brand-400 underline-offset-4 hover:text-brand-300"
+                href="#estimer"
+                className="inline-flex items-center gap-1.5 font-bold text-white underline decoration-[#FF7843] underline-offset-4 hover:text-[#FF9B70]"
               >
-                <Smartphone className="h-4 w-4 text-brand-400" />
-                Application Web &amp; Mobile prête
+                <Smartphone className="h-4 w-4 text-[#FF7843]" />
+                Estimer mon tarif en FCFA
               </a>
-              <span className="text-white/30">•</span>
+              <span className="text-white/35">•</span>
               <span>
                 Dès {formatFcfa(DEFAULT_PRICING.moto.baseFcfa)} les{' '}
                 {DEFAULT_PRICING.moto.includedKm} km
               </span>
             </div>
           </div>
-
-          <div className="nomax-hero-rise-2 lg:col-span-6">
-            <PriceEstimator />
-          </div>
         </div>
       </section>
 
       {/* Bandeau repères clés */}
-      <section className="mx-auto -mt-6 max-w-6xl px-4 sm:px-6">
+      <section className="mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
         <div className="relative z-20 grid grid-cols-2 gap-4 rounded-2xl border border-[#E5E0D8] bg-white p-5 shadow-elevated lg:grid-cols-4 lg:divide-x lg:divide-ink-100">
           {HERO_KPI.map((kpi) => (
             <div key={kpi.label} className="px-2 text-center">
@@ -161,6 +158,43 @@ export default function HomePage() {
               <p className="mt-1 text-xs font-semibold text-ink-600">{kpi.label}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Simulateur de tarif interactif */}
+      <section id="estimer" className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+        <div className="grid items-center gap-8 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-5">
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+              Tarifs transparents Abidjan
+            </p>
+            <h2 className="text-3xl font-extrabold text-ink-950">
+              Connaissez le prix exact avant d&apos;appeler le livreur
+            </h2>
+            <p className="text-sm leading-relaxed text-ink-600 sm:text-base">
+              Forfait Moto à {formatFcfa(DEFAULT_PRICING.moto.baseFcfa)} pour les{' '}
+              {DEFAULT_PRICING.moto.includedKm} premiers kilomètres, puis{' '}
+              {formatFcfa(DEFAULT_PRICING.moto.perKmFcfa)}/km avec −20 % automatique au-delà de
+              20 km. Valable sur les 21 communes du Grand Abidjan.
+            </p>
+            <div className="space-y-2 pt-1 text-sm font-semibold text-ink-800">
+              <p className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                Yopougon → Bingerville dès 2 100 FCFA en Moto
+              </p>
+              <p className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                6 types de véhicules : Moto à Camion
+              </p>
+              <p className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                Frais de priorité 100 % reversés au livreur
+              </p>
+            </div>
+          </div>
+          <div className="lg:col-span-7">
+            <PriceEstimator />
+          </div>
         </div>
       </section>
 

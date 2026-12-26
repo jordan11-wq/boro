@@ -75,7 +75,11 @@ const CONTINENT_POLYGONS: ReadonlyArray<ReadonlyArray<readonly [number, number]>
   ],
 ];
 
-function pointInPolygon(lon: number, lat: number, poly: ReadonlyArray<readonly [number, number]>): boolean {
+function pointInPolygon(
+  lon: number,
+  lat: number,
+  poly: ReadonlyArray<readonly [number, number]>,
+): boolean {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const xi = poly[i]![0];
@@ -126,7 +130,6 @@ function buildFibonacciLandDots(totalSamples = 8000): LandDot[] {
 
 // 24 pastilles sur terre bien espacées (12 Rôle A Expéditeurs, 12 Rôle B Livreurs)
 const PIN_COORDS: ReadonlyArray<{ lat: number; lon: number; role: 'A' | 'B' }> = [
-  // Afrique de l'Ouest & Afrique (focus Nomax)
   { lat: 5.36, lon: -4.01, role: 'A' }, // Abidjan
   { lat: 6.82, lon: -5.28, role: 'B' }, // Yamoussoukro
   { lat: 14.69, lon: -17.44, role: 'B' }, // Dakar
@@ -139,17 +142,14 @@ const PIN_COORDS: ReadonlyArray<{ lat: number; lon: number; role: 'A' | 'B' }> =
   { lat: -1.29, lon: 36.82, role: 'A' }, // Nairobi
   { lat: -26.2, lon: 28.05, role: 'B' }, // Johannesburg
   { lat: -4.44, lon: 15.27, role: 'A' }, // Kinshasa
-  // Europe
   { lat: 48.86, lon: 2.35, role: 'A' }, // Paris
   { lat: 40.42, lon: -3.7, role: 'B' }, // Madrid
   { lat: 52.52, lon: 13.4, role: 'B' }, // Berlin
   { lat: 41.9, lon: 12.5, role: 'A' }, // Rome
-  // Amériques
   { lat: 40.71, lon: -74.0, role: 'A' }, // New York
   { lat: 25.76, lon: -80.19, role: 'B' }, // Miami
   { lat: -23.55, lon: -46.63, role: 'A' }, // São Paulo
   { lat: 4.71, lon: -74.07, role: 'B' }, // Bogotá
-  // Moyen-Orient & Asie
   { lat: 25.2, lon: 55.27, role: 'A' }, // Dubaï
   { lat: 19.07, lon: 72.88, role: 'B' }, // Mumbai
   { lat: 35.68, lon: 139.65, role: 'A' }, // Tokyo
@@ -183,9 +183,9 @@ function readThemePalette() {
   return {
     surface: styles.getPropertyValue('--surface').trim() || '#ffffff',
     roleA: styles.getPropertyValue('--role-a').trim() || '#0d7d7c',
-    roleB: styles.getPropertyValue('--role-b').trim() || '#d94816',
-    dotRgb: styles.getPropertyValue('--globe-dot').trim() || '112, 82, 66',
-    halo: styles.getPropertyValue('--globe-halo').trim() || 'rgba(240, 90, 40, 0.18)',
+    roleB: styles.getPropertyValue('--role-b').trim() || '#f05a28',
+    dotRgb: styles.getPropertyValue('--globe-dot').trim() || '100, 116, 139',
+    halo: styles.getPropertyValue('--globe-halo').trim() || 'rgba(240, 90, 40, 0.16)',
   };
 }
 
@@ -194,12 +194,11 @@ function easeOutCubic(t: number): number {
 }
 
 /**
- * 3. Globe connecté en Canvas 2D pur (sans bibliothèque) :
- * - 2 canvas : points continents (sphère de Fibonacci 8000 pts, 6 lots d'opacité, 1 frame sur 2)
- *   + pastilles (24) et 8 connexions A↔B (cycle 11 s : 2,2 s pousse · 0,9 s onde · aller-retour · 0,8 s effacement)
- * - Rotation 1 tour / 220 s, axe incliné 16°, halo radial
- * - Atténuation douce (40 px) sous la zone de texte
- * - Pause hors écran / onglet caché, pas de saut au retour, prefers-reduced-motion, destroy() propre.
+ * Globe terrestre connecté en Canvas 2D pur (sans bibliothèque) :
+ * - 8 000 points sur sphère de Fibonacci filtrés par continents, 6 lots d'opacité (.14 à .78)
+ * - Rotation 1 tour en 220 s, axe incliné 16°, halo radial
+ * - 24 pastilles rondes (12 Expéditeurs, 12 Livreurs) + 8 connexions A↔B en cycle de 11 s
+ * - Atténuation douce (40 px) sous le texte, arrêt hors écran et onglet caché, destroy() propre.
  */
 export function ConnectedGlobe() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -224,7 +223,6 @@ export function ConnectedGlobe() {
       lon: c.lon,
     }));
 
-    // Prépare les couples A-B proches (distance angulaire < 55°)
     const roleAIndices = pins.map((p, idx) => (p.role === 'A' ? idx : -1)).filter((i) => i >= 0);
     const roleBIndices = pins.map((p, idx) => (p.role === 'B' ? idx : -1)).filter((i) => i >= 0);
     const candidatePairs: Array<{ a: number; b: number; dist: number }> = [];
@@ -247,7 +245,6 @@ export function ConnectedGlobe() {
     const cosTilt = Math.cos(tiltRad);
     const sinTilt = Math.sin(tiltRad);
 
-    // Commence orienté vers l'Afrique de l'Ouest / Abidjan
     let angleY = 0.14;
     let width = 0;
     let height = 0;
@@ -279,7 +276,6 @@ export function ConnectedGlobe() {
       return { a: fallback.a, b: fallback.b };
     }
 
-    // Initialise 8 connexions décalées dans le cycle de 11 s
     const initCosY = Math.cos(angleY);
     const initSinY = Math.sin(angleY);
     const initUsed = new Set<string>();
@@ -313,14 +309,12 @@ export function ConnectedGlobe() {
     }
 
     function getTextFadeFactor(x: number, y: number): number {
-      // Sur desktop (>= 1024 px), le texte occupe la moitié gauche (0..49% largeur) avec fondu 40 px
       if (width >= 1024) {
         const textEdge = width * 0.49;
         if (x <= textEdge - 40) return 1;
         if (x >= textEdge) return 0;
         return (textEdge - x) / 40;
       }
-      // Sur mobile/tablette, le texte occupe le haut (0..52% hauteur)
       const textBottom = height * 0.52;
       if (y <= textBottom - 40) return 1;
       if (y >= textBottom) return 0;
@@ -335,22 +329,28 @@ export function ConnectedGlobe() {
       const haloGrad = dotsCtx.createRadialGradient(
         cx,
         cy,
-        radius * 0.68,
+        radius * 0.65,
         cx,
         cy,
-        radius * 1.14,
+        radius * 1.16,
       );
       haloGrad.addColorStop(0, 'transparent');
-      haloGrad.addColorStop(0.75, palette.halo);
+      haloGrad.addColorStop(0.76, palette.halo);
       haloGrad.addColorStop(1, 'transparent');
       dotsCtx.fillStyle = haloGrad;
       dotsCtx.beginPath();
-      dotsCtx.arc(cx, cy, radius * 1.14, 0, Math.PI * 2);
+      dotsCtx.arc(cx, cy, radius * 1.16, 0, Math.PI * 2);
       dotsCtx.fill();
 
-      // 6 lots d'opacité (0.14 à 0.78) selon la profondeur z
+      // Contour très fin de la sphère pour souligner le volume sur fond blanc
+      dotsCtx.strokeStyle = `rgba(${palette.dotRgb}, 0.14)`;
+      dotsCtx.lineWidth = 1;
+      dotsCtx.beginPath();
+      dotsCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      dotsCtx.stroke();
+
       const buckets: Array<Array<[number, number, number]>> = [[], [], [], [], [], []];
-      const opacities = [0.14, 0.27, 0.4, 0.53, 0.66, 0.78];
+      const opacities = [0.16, 0.28, 0.42, 0.56, 0.7, 0.84];
 
       for (let i = 0; i < landDots.length; i += 1) {
         const r = rotatePoint(landDots[i]!, cosY, sinY, cosTilt, sinTilt);
@@ -358,7 +358,7 @@ export function ConnectedGlobe() {
         const sx = cx + r.x * radius;
         const sy = cy + r.y * radius;
         const bucketIdx = Math.min(5, Math.floor(r.z * 6));
-        const dotR = 1.05 + r.z * 0.85;
+        const dotR = 1.15 + r.z * 0.9;
         buckets[bucketIdx]!.push([sx, sy, dotR]);
       }
 
@@ -400,7 +400,6 @@ export function ConnectedGlobe() {
       if (!fxCtx) return;
       fxCtx.clearRect(0, 0, width, height);
 
-      // 1. Connexions A ↔ B (cycle 11 s)
       for (let c = 0; c < connections.length; c += 1) {
         const conn = connections[c]!;
         const pa = pins[conn.aIdx]!;
@@ -410,25 +409,23 @@ export function ConnectedGlobe() {
         if (ra.z < -0.15 && rb.z < -0.15) continue;
 
         const age = conn.age;
-        const growPhase = Math.min(1, age / 2.2); // 0..2.2s
-        const fadeAlpha = age > 10.2 ? Math.max(0, 1 - (age - 10.2) / 0.8) : 1; // 0.8s fade-out
+        const growPhase = Math.min(1, age / 2.2);
+        const fadeAlpha = age > 10.2 ? Math.max(0, 1 - (age - 10.2) / 0.8) : 1;
         const halfProgress = easeOutCubic(growPhase) * 0.5;
         const lift = 0.16;
         const steps = 22;
 
-        // Moitié partant de A (couleur Rôle A)
         const midPt = slerpVec3(pa, pb, 0.5, lift);
         const midRot = rotatePoint(midPt, cosY, sinY, cosTilt, sinTilt);
         const midSx = cx + midRot.x * radius;
         const midSy = cy + midRot.y * radius;
         const lineTextFade = 1 - getTextFadeFactor(midSx, midSy) * 0.72;
-        const baseAlpha = fadeAlpha * lineTextFade * 0.92;
+        const baseAlpha = fadeAlpha * lineTextFade * 0.94;
 
         if (baseAlpha > 0.02 && halfProgress > 0.01) {
-          fxCtx.lineWidth = 1.5;
+          fxCtx.lineWidth = 1.75;
           fxCtx.lineCap = 'round';
 
-          // Segment A -> milieu
           fxCtx.strokeStyle = palette.roleA;
           fxCtx.globalAlpha = baseAlpha;
           fxCtx.beginPath();
@@ -448,7 +445,6 @@ export function ConnectedGlobe() {
           }
           fxCtx.stroke();
 
-          // Segment B -> milieu
           fxCtx.strokeStyle = palette.roleB;
           fxCtx.beginPath();
           started = false;
@@ -468,21 +464,19 @@ export function ConnectedGlobe() {
           fxCtx.stroke();
         }
 
-        // Onde de rencontre au contact (2.2s -> 3.1s, 0.9s, rayon 3 -> 20 px)
         if (age >= 2.2 && age <= 3.1 && midRot.z > 0) {
           const waveT = (age - 2.2) / 0.9;
           const waveR = 3 + easeOutCubic(waveT) * 17;
           fxCtx.beginPath();
           fxCtx.arc(midSx, midSy, waveR, 0, Math.PI * 2);
           fxCtx.strokeStyle = palette.roleB;
-          fxCtx.lineWidth = 1.4;
+          fxCtx.lineWidth = 1.5;
           fxCtx.globalAlpha = (1 - waveT) * lineTextFade * 0.85;
           fxCtx.stroke();
         }
 
-        // Point lumineux aller-retour (3.1s -> 10.2s)
         if (age >= 3.1 && age <= 10.2) {
-          const travel = (age - 3.1) / 7.1; // 0..1
+          const travel = (age - 3.1) / 7.1;
           const posT = travel <= 0.5 ? travel * 2 : (1 - travel) * 2;
           const dotPt = rotatePoint(slerpVec3(pa, pb, posT, lift), cosY, sinY, cosTilt, sinTilt);
           if (dotPt.z > 0) {
@@ -491,20 +485,19 @@ export function ConnectedGlobe() {
             fxCtx.globalAlpha = fadeAlpha * lineTextFade;
             fxCtx.fillStyle = posT < 0.5 ? palette.roleA : palette.roleB;
             fxCtx.beginPath();
-            fxCtx.arc(dx, dy, 3.1, 0, Math.PI * 2);
+            fxCtx.arc(dx, dy, 3.2, 0, Math.PI * 2);
             fxCtx.fill();
           }
         }
       }
 
-      // 2. 24 pastilles rondes (12 Rôle A, 12 Rôle B)
       for (let i = 0; i < pins.length; i += 1) {
         const pin = pins[i]!;
         const r = rotatePoint(pin, cosY, sinY, cosTilt, sinTilt);
         if (r.z <= 0.05) continue;
         const sx = cx + r.x * radius;
         const sy = cy + r.y * radius;
-        const pinR = 4.6 + r.z * 4.4;
+        const pinR = 4.8 + r.z * 4.6;
         const textFade = getTextFadeFactor(sx, sy);
         const pinAlpha = (1 - textFade * 0.88) * Math.min(1, r.z * 2.4);
         if (pinAlpha <= 0.04) continue;
@@ -514,13 +507,12 @@ export function ConnectedGlobe() {
         fxCtx.globalAlpha = pinAlpha;
         fxCtx.fillStyle = palette.surface;
         fxCtx.strokeStyle = color;
-        fxCtx.lineWidth = 1.5;
+        fxCtx.lineWidth = 1.6;
         fxCtx.beginPath();
         fxCtx.arc(sx, sy, pinR, 0, Math.PI * 2);
         fxCtx.fill();
         fxCtx.stroke();
 
-        // Mini icône métier : carré colis pour Rôle A, chevron livraison pour Rôle B
         fxCtx.fillStyle = color;
         const s = pinR * 0.42;
         if (pin.role === 'A') {
@@ -577,7 +569,6 @@ export function ConnectedGlobe() {
       const cx = width >= 1024 ? width * 0.63 : width * 0.5;
       const cy = width >= 1024 ? height * 0.52 : height * 0.66;
 
-      // Points redessinés 1 image sur 2 pour les performances
       if (frameCount % 2 === 0) {
         drawDotsLayer(cx, cy, radius, cosY, sinY);
       }
@@ -657,8 +648,7 @@ export function ConnectedGlobe() {
       attributeFilter: ['data-theme'],
     });
 
-    // Fonction destroy() complète
-    const destroy = () => {
+    return () => {
       destroyed = true;
       stopLoop();
       resizeObserver?.disconnect();
@@ -666,8 +656,6 @@ export function ConnectedGlobe() {
       document.removeEventListener('visibilitychange', onVisibility);
       themeObserver.disconnect();
     };
-
-    return destroy;
   }, []);
 
   return (

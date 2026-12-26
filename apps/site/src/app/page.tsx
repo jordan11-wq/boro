@@ -1,9 +1,8 @@
+import { ConnectedGlobe, PhoneDuo } from '@boro/ui';
 import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
 
-import { ConnectedGlobe } from '@/components/ConnectedGlobe';
 import { FilmSection } from '@/components/FilmSection';
-import { PhoneDuo } from '@/components/PhoneDuo';
 import { PricingSection } from '@/components/PricingSection';
 import { SyncedStepsSection } from '@/components/SyncedStepsSection';
 import { TopicsGridSection } from '@/components/TopicsGridSection';

@@ -337,30 +337,31 @@
 
 .phone-frame {
   container-type: inline-size;
-  border-radius: 13cqw;
-  padding: 2.8cqw;
-  background: linear-gradient(145deg, #5c5550 0%, #1c1816 42%, #4a423d 100%);
+  border-radius: 14cqw;
+  padding: 2.2cqw;
+  background: linear-gradient(145deg, #e2e8f0 0%, #94a3b8 35%, #cbd5e1 68%, #64748b 100%);
   box-shadow:
-    0 24px 50px -18px rgba(15, 10, 7, 0.45),
-    inset 0 1px 1px rgba(255, 255, 255, 0.36);
+    0 26px 56px -18px rgba(15, 23, 42, 0.32),
+    0 8px 20px -8px rgba(15, 23, 42, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
   position: relative;
 }
 
 .phone-bezel {
   position: relative;
-  border-radius: 10.6cqw;
-  background: #0d0c0c;
-  padding: 2cqw;
+  border-radius: 12cqw;
+  background: #111114;
+  padding: 2.2cqw;
   overflow: hidden;
 }
 
 .phone-screen {
   position: relative;
-  border-radius: 9cqw;
+  border-radius: 10cqw;
   overflow: hidden;
-  aspect-ratio: 9 / 19.2;
-  background: var(--surface);
-  color: var(--text);
+  aspect-ratio: 9 / 19.3;
+  background: #ffffff;
+  color: #18181b;
 }
 
 .phone-screen::after {

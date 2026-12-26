@@ -223,6 +223,139 @@
   animation: boroShimmer 1.3s infinite linear;
 }
 
+/* ========================================================================= */
+/* GLOBE + DUO DE TÉLÉPHONES + COLIS 3D (partagés avec @boro/ui)             */
+/* ========================================================================= */
+@keyframes parcelFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 9px, 0);
+  }
+  50% {
+    transform: translate3d(0, -13px, 0);
+  }
+}
+
+@keyframes parcelSpin {
+  0% {
+    transform: rotateX(-18deg) rotateY(0deg);
+  }
+  100% {
+    transform: rotateX(-18deg) rotateY(360deg);
+  }
+}
+
+@keyframes parcelShadowPulse {
+  0%,
+  100% {
+    transform: scale(1.06);
+    opacity: 0.34;
+  }
+  50% {
+    transform: scale(0.72);
+    opacity: 0.16;
+  }
+}
+
+.parcel-3d-floater {
+  animation: parcelFloat 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.parcel-3d-cube {
+  animation: parcelSpin 18s linear infinite;
+  will-change: transform;
+}
+
+.parcel-3d-shadow {
+  animation: parcelShadowPulse 6.5s ease-in-out infinite;
+}
+
+.phone-duo-scene {
+  perspective: 1500px;
+}
+
+@keyframes phoneIdleSway {
+  0%,
+  100% {
+    transform: rotateY(-19deg) rotateX(4deg);
+  }
+  50% {
+    transform: rotateY(-3deg) rotateX(6deg);
+  }
+}
+
+.phone-duo-rig {
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.phone-duo-rig.is-idle {
+  animation: phoneIdleSway 9s ease-in-out infinite;
+}
+
+.phone-frame {
+  container-type: inline-size;
+  border-radius: 14cqw;
+  padding: 2.2cqw;
+  background: linear-gradient(145deg, #e2e8f0 0%, #94a3b8 35%, #cbd5e1 68%, #64748b 100%);
+  box-shadow:
+    0 26px 56px -18px rgba(15, 23, 42, 0.32),
+    0 8px 20px -8px rgba(15, 23, 42, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  position: relative;
+}
+
+.phone-bezel {
+  position: relative;
+  border-radius: 12cqw;
+  background: #111114;
+  padding: 2.2cqw;
+  overflow: hidden;
+}
+
+.phone-screen {
+  position: relative;
+  border-radius: 10cqw;
+  overflow: hidden;
+  aspect-ratio: 9 / 19.3;
+  background: #ffffff;
+  color: #18181b;
+}
+
+.phone-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.05) 28%,
+    transparent 46%
+  );
+  z-index: 20;
+}
+
+@keyframes phoneSlideInRight {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.phone-slide-in {
+  animation: phoneSlideInRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.is-paused-anim,
+.is-paused-anim * {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .boro-hero-rise,
   .boro-hero-rise-1,
@@ -233,7 +366,12 @@
   .boro-float-mobile,
   .boro-route-flow,
   .boro-radar-ping,
-  .boro-glow-drift {
+  .boro-glow-drift,
+  .parcel-3d-floater,
+  .parcel-3d-cube,
+  .parcel-3d-shadow,
+  .phone-duo-rig.is-idle,
+  .phone-slide-in {
     animation: none !important;
   }
 }

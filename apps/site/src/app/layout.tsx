@@ -16,19 +16,27 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Nomax – Livraison de colis à la demande à Abidjan',
   description:
-    'Expédiez vos colis à Abidjan en moto, tricycle, voiture ou bâchée. Prix fixe affiché avant validation, suivi GPS en direct et encaissement à la livraison pour les vendeurs en ligne.',
+    'Nomax relie expéditeurs et livreurs en temps réel sur les 21 communes du Grand Abidjan. Prix fixe en FCFA affiché avant validation, suivi GPS en direct et preuve de remise.',
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#F2541B',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F6F2ED' },
+    { media: '(prefers-color-scheme: dark)', color: '#16100D' },
+  ],
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('nomax-theme');var t=(s==='dark'||s==='light')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr">
-      <body className="min-h-screen bg-[#FAF8F5] text-ink-950 selection:bg-brand-500/20 selection:text-brand-700">
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen antialiased selection:bg-[#F05A28]/20">
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />

@@ -45,8 +45,8 @@ describe('apps/client Lalamove flow, mandatory signup gate & Abidjan pricing', (
     );
 
     expect(screen.getByText(/Livraison rapide et/i)).toBeInTheDocument();
-    expect(screen.getByText('+200')).toBeInTheDocument();
-    expect(screen.getByText('+1 000')).toBeInTheDocument();
+    expect(screen.getByText('21')).toBeInTheDocument();
+    expect(screen.getByText('1 000 F')).toBeInTheDocument();
     expect(screen.getAllByText('1 000 FCFA').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/TikTok/i)).not.toBeInTheDocument();
     expect(screen.queryByText('Espace Pro')).not.toBeInTheDocument();

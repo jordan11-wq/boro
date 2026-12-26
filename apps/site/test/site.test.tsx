@@ -5,11 +5,18 @@ import BecomeDriverPage from '../src/app/devenir-livreur/page';
 import HomePage from '../src/app/page';
 
 describe('@boro/site', () => {
-  it('renders client landing page with live FCFA price estimator', () => {
+  it('renders Nomax connected landing page with 3-part hero, interactive topics, and FCFA estimator', () => {
     render(<HomePage />);
-    expect(screen.getByText(/Envoyez vos colis partout à Abidjan/i)).toBeInTheDocument();
+    expect(screen.getByText(/Les expéditeurs cherchent des livreurs\./i)).toBeInTheDocument();
+    expect(screen.getByText(/Nomax les relie en temps réel\./i)).toBeInTheDocument();
+    expect(screen.getByText(/Que voulez-vous savoir \?/i)).toBeInTheDocument();
     expect(screen.getByText(/Estimer le prix en FCFA/i)).toBeInTheDocument();
-    expect(screen.getByText(/Vendez sur Facebook, TikTok et WhatsApp/i)).toBeInTheDocument();
+
+    // Ouvre le sujet Vendeurs en ligne (COD)
+    const vendorsBtn = screen.getByRole('button', { name: /Vendeurs en ligne \(COD\)/i });
+    fireEvent.click(vendorsBtn);
+    expect(vendorsBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/Vous vendez sur WhatsApp, Facebook ou TikTok/i)).toBeInTheDocument();
   });
 
   it('validates driver pre-signup phone in +225 format on /devenir-livreur', () => {

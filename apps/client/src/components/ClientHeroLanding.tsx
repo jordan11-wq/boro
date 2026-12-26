@@ -24,10 +24,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useClientSession } from '@/components/ClientAuthGate';
-import { AnimatedCounter, FadeInView } from '@/components/MotionPrimitives';
+import { FadeInView } from '@/components/MotionPrimitives';
 import { useOrderDraftStore } from '@/stores/useOrderDraftStore';
-
-const HERO_BG_IMAGE_URL = '/images/hero-nomax-abidjan.jpg';
 
 const HERO_NAV_LINKS = [
   { label: 'Accueil', href: '/' },
@@ -36,11 +34,11 @@ const HERO_NAV_LINKS = [
   { label: 'Mes courses', href: '/historique' },
 ] as const;
 
-const HERO_STATS = [
-  { target: 200, prefix: '+', suffix: '', line1: 'boutiques', line2: 'partenaires' },
-  { target: 1000, prefix: '+', suffix: '', line1: 'clients actifs', line2: 'à Abidjan' },
-  { target: 98, prefix: '', suffix: ' %', line1: 'colis livrés', line2: "à l'heure" },
-  { target: 500, prefix: '+', suffix: '', line1: 'livraisons', line2: 'chaque jour' },
+const HERO_PILLARS = [
+  { value: '21', line1: 'communes du', line2: 'Grand Abidjan' },
+  { value: '1 000 F', line1: 'moto dès', line2: '5 km inclus' },
+  { value: '6', line1: 'types de', line2: 'véhicules' },
+  { value: 'PIN + photo', line1: 'preuve de', line2: 'livraison' },
 ] as const;
 
 const QUICK_ROUTES = [
@@ -195,27 +193,28 @@ export function ClientHeroLanding() {
       )}
 
       {/* =================================================================== */}
-      {/* HERO PHOTO PLEIN ÉCRAN CINÉMATIQUE — LIVREUR MOTO ABIDJAN           */}
+      {/* HERO ÉPURÉE — TÉLÉPHONE INTERACTIF EN DIRECT (SANS PHOTO LIVREUR)   */}
       {/* =================================================================== */}
-      <section className="relative flex min-h-[580px] flex-col justify-between overflow-hidden bg-[#0B0F1A] text-white sm:min-h-[650px] lg:min-h-[720px]">
-        {/* Photo plein écran HD du livreur moto à Abidjan */}
-        <img
-          src={HERO_BG_IMAGE_URL}
-          alt="Livreur moto Nomax circulant sur un boulevard d'Abidjan"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_25%] sm:object-[68%_25%] lg:object-right"
-        />
-
-        {/* Voiles directionnels cinématiques : contraste parfait à gauche, photo lumineuse à droite */}
+      <section
+        className="relative flex min-h-[580px] flex-col justify-between overflow-hidden text-white sm:min-h-[640px]"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 60% at 74% 48%, rgba(240, 90, 40, 0.28) 0%, rgba(28, 17, 13, 0.96) 56%, #140D0A 100%)',
+        }}
+      >
+        {/* Quadrillage discret de fond */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0F1A]/95 via-[#0B0F1A]/72 via-[46%] to-[#0B0F1A]/15"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0B0F1A]/65 via-transparent via-[28%] to-[#0B0F1A]/85"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255, 198, 170, 0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 198, 170, 0.14) 1px, transparent 1px)',
+            backgroundSize: '64px 64px',
+            maskImage: 'radial-gradient(circle at 70% 50%, black 20%, transparent 78%)',
+          }}
         />
 
-        {/* Barre de navigation transparente sur la photo */}
+        {/* Barre de navigation transparente */}
         <header className="relative z-20 mx-auto flex w-full max-w-[1320px] items-center justify-between gap-2 px-4 pt-5 pb-2 sm:px-8 sm:pt-6">
           <Link
             href="/"
@@ -240,7 +239,7 @@ export function ClientHeroLanding() {
           <div className="flex shrink-0 items-center gap-2.5">
             <Link
               href={isSignedIn ? '/accueil' : '/connexion?next=/accueil'}
-              className="boro-btn-magnetic inline-flex h-10 items-center justify-center whitespace-nowrap rounded-pill border border-white/25 bg-black/25 px-4 text-xs font-bold text-white backdrop-blur-md hover:bg-white/20 sm:h-11 sm:px-5 sm:text-sm"
+              className="boro-btn-magnetic inline-flex h-10 items-center justify-center whitespace-nowrap rounded-pill border border-white/25 bg-white/10 px-4 text-xs font-bold text-white backdrop-blur-md hover:bg-white/20 sm:h-11 sm:px-5 sm:text-sm"
             >
               {isSignedIn ? shortUserName : 'Se connecter'}
             </Link>
@@ -249,7 +248,7 @@ export function ClientHeroLanding() {
               type="button"
               aria-label="Ouvrir le menu"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white backdrop-blur-md lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -257,7 +256,7 @@ export function ClientHeroLanding() {
         </header>
 
         {mobileMenuOpen && (
-          <div className="relative z-20 mx-4 mt-2 rounded-2xl border border-white/15 bg-[#0B0F1A]/95 p-3 backdrop-blur-md lg:hidden">
+          <div className="relative z-20 mx-4 mt-2 rounded-2xl border border-white/15 bg-[#1C130F]/95 p-3 backdrop-blur-md lg:hidden">
             <nav className="flex flex-col gap-1">
               {HERO_NAV_LINKS.map((item) => (
                 <Link
@@ -273,78 +272,131 @@ export function ClientHeroLanding() {
           </div>
         )}
 
-        {/* Contenu principal aligné à gauche (dégage complètement le livreur à droite) */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-1 items-center px-4 py-12 sm:px-8 sm:py-16">
-          <div className="max-w-xl">
-            <div className="boro-hero-rise mb-4 inline-flex items-center gap-2 rounded-pill border border-white/20 bg-black/35 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+        {/* Grille 2 colonnes : promesse à gauche, aperçu téléphone interactif à droite */}
+        <div className="relative z-10 mx-auto grid w-full max-w-[1320px] flex-1 grid-cols-1 items-center gap-10 px-4 py-10 sm:px-8 sm:py-14 lg:grid-cols-12">
+          <div className="max-w-xl lg:col-span-7">
+            <div className="boro-hero-rise mb-4 inline-flex items-center gap-2 rounded-pill border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
               <span>Grand Abidjan · 21 communes · Dès 1 000 FCFA</span>
             </div>
 
-            <h1 className="boro-hero-rise-1 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[62px]">
+            <h1 className="boro-hero-rise-1 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[58px]">
               Livraison rapide et
               <br />
               <span className="text-[#FF7843]">précise à Abidjan</span>
             </h1>
 
-            <p className="boro-hero-rise-2 mt-4 max-w-lg text-sm font-medium leading-relaxed text-white/85 sm:text-lg">
+            <p className="boro-hero-rise-2 mt-4 max-w-lg text-sm font-medium leading-relaxed text-white/80 sm:text-lg">
               Prix fixe garanti dès 1 000 FCFA (5 km inclus en moto), suivi GPS en direct et
-              remise sécurisée par code SMS à 4 chiffres.
+              remise sécurisée par photo + code PIN à 4 chiffres.
             </p>
 
             <div className="boro-hero-rise-3 mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href={orderEntryHref}
-                className="boro-btn-magnetic inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-pill bg-[#F2541B] px-7 py-3.5 text-base font-extrabold text-white shadow-[0_14px_34px_rgba(242,84,27,0.48)] hover:bg-[#E04610]"
+                className="boro-btn-magnetic inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-pill bg-[#F05A28] px-7 py-3.5 text-base font-extrabold text-white shadow-[0_14px_34px_rgba(240,90,40,0.45)] hover:bg-[#DD4B1B]"
               >
                 <span>Commander maintenant</span>
                 <ArrowRight className="h-5 w-5" />
               </Link>
               <Link
                 href="/inscription?next=/accueil"
-                className="boro-btn-magnetic inline-flex min-h-[54px] items-center justify-center rounded-pill border border-white/30 bg-white/10 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md hover:bg-white/20"
+                className="boro-btn-magnetic inline-flex min-h-[54px] items-center justify-center rounded-pill border border-white/25 bg-white/10 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md hover:bg-white/20"
               >
                 Créer un compte
               </Link>
             </div>
 
-            {/* Repères rapides translucides */}
-            <div className="boro-hero-rise-3 mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold text-white/85 sm:text-sm">
+            <div className="boro-hero-rise-3 mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold text-white/80 sm:text-sm">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#FF7843]" />
+                <CheckCircle2 className="h-4 w-4 text-[#FF8659]" />
                 <span>Moto 1 000 FCFA (5 km inclus)</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Wallet className="h-4 w-4 text-[#FF7843]" />
+                <Wallet className="h-4 w-4 text-[#FF8659]" />
                 <span>Wave · OM · MTN · Moov · Espèces</span>
               </span>
+            </div>
+          </div>
+
+          {/* Colonne droite : Aperçu smartphone interactif connecté à l'estimateur */}
+          <div className="flex justify-center lg:col-span-5">
+            <div className="relative w-full max-w-[330px]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 rounded-full bg-[#F05A28]/25 blur-3xl"
+              />
+              <div className="relative rounded-[38px] border border-white/20 bg-gradient-to-br from-[#3C332E] via-[#1B1512] to-[#342B26] p-2.5 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.75)]">
+                <div className="rounded-[30px] bg-[#FAF7F3] p-4 text-ink-950">
+                  <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-[#1B1512]/80" />
+
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-full bg-[#0D7D7C] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                      Nomax · En direct
+                    </span>
+                    <span className="font-mono text-[11px] font-bold text-ink-500">
+                      {liveEstimate.billedKm} km · ~{activeRoute.eta}
+                    </span>
+                  </div>
+
+                  <p className="mt-3 text-sm font-extrabold text-ink-950">{activeRoute.label}</p>
+
+                  <div className="mt-3 flex items-center gap-3 rounded-2xl border border-[#E5E0D8] bg-white p-3">
+                    <VehicleIllustration type={selectedVehicle} className="h-11 w-14 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-extrabold text-ink-950">
+                        {VEHICLE_META[selectedVehicle].label}
+                      </p>
+                      <p className="text-[11px] text-ink-500">
+                        Max {VEHICLE_META[selectedVehicle].maxWeightKg} kg · Suivi GPS + PIN
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 rounded-2xl bg-[#16100D] p-3.5 text-white">
+                    <div className="flex items-center justify-between text-[11px] text-white/70">
+                      <span>Prix fixe affiché</span>
+                      <span className="font-semibold text-emerald-400">Garanti</span>
+                    </div>
+                    <p className="mt-1 font-mono text-2xl font-extrabold text-white">
+                      {formatFcfa(liveEstimate.totalFcfa)}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleBookSimulatedRoute}
+                    className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#F05A28] px-4 text-xs font-extrabold text-white transition hover:bg-[#DD4B1B]"
+                  >
+                    <span>Lancer cette livraison</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-[1320px] px-3 sm:px-6">
-        {/* BARRE CHIFFRES CLÉS CHEVAUCHANT LE BAS DE LA HERO */}
+        {/* BARRE REPÈRES CLÉS RÉELS */}
         <section
-          aria-label="Chiffres clés Nomax Abidjan"
+          aria-label="Repères Nomax Abidjan"
           className="relative z-20 -mt-9 rounded-2xl border border-[#E5E0D8] bg-white px-4 py-4 text-ink-950 shadow-elevated sm:px-10 sm:py-5"
         >
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#ECE7E0]">
-            {HERO_STATS.map((stat) => (
+            {HERO_PILLARS.map((pillar) => (
               <div
-                key={stat.line1}
+                key={pillar.line1}
                 className="flex items-center justify-center gap-2.5 px-1 sm:gap-3.5 lg:px-6"
               >
-                <AnimatedCounter
-                  target={stat.target}
-                  prefix={stat.prefix}
-                  suffix={stat.suffix}
-                  className="font-mono text-xl font-extrabold tracking-tight text-[#1B2A4E] tabular-nums sm:text-3xl"
-                />
+                <span className="font-mono text-xl font-extrabold tracking-tight text-[#1B1512] sm:text-2xl">
+                  {pillar.value}
+                </span>
                 <span className="text-[11px] font-semibold leading-snug text-ink-500 sm:text-xs">
-                  {stat.line1}
+                  {pillar.line1}
                   <br />
-                  {stat.line2}
+                  {pillar.line2}
                 </span>
               </div>
             ))}

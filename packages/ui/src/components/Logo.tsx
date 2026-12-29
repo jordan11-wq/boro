@@ -47,14 +47,14 @@ export function Logo({
 
   const topOrange = resolvedTone === 'hero' ? '#FFFFFF' : '#F6642E';
   const leftOrange = resolvedTone === 'hero' ? '#FFE4D9' : '#F05A28';
-  const rightFace = resolvedTone === 'light' ? '#1B1512' : resolvedTone === 'hero' ? '#1B1512' : '#2C211C';
-  const tapeColor = resolvedTone === 'light' ? '#0D7D7C' : '#2DD4BF';
+  const rightFace = resolvedTone === 'light' ? '#0F172A' : resolvedTone === 'hero' ? '#0F172A' : '#1E293B';
+  const tapeColor = resolvedTone === 'light' ? '#0D7D7C' : '#38BDF8';
   const speedNotchBg =
     resolvedTone === 'light'
       ? 'var(--surface, #FFFFFF)'
       : resolvedTone === 'hero'
         ? '#F05A28'
-        : '#16100D';
+        : '#0B1220';
 
   return (
     <div

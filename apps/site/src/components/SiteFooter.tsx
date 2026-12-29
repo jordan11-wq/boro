@@ -12,15 +12,15 @@ export function SiteFooter() {
       <footer
         className="nomax-panel px-6 py-12 sm:px-10"
         style={{
-          backgroundColor: '#16100D',
-          borderColor: 'rgba(255, 236, 224, 0.12)',
-          color: '#E6D8CE',
+          backgroundColor: '#0B1220',
+          borderColor: 'rgba(148, 163, 184, 0.16)',
+          color: '#E2E8F0',
         }}
       >
         <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-4">
           <div className="space-y-3 md:col-span-2">
             <Logo size="md" inverted />
-            <p className="max-w-md text-sm text-[#C5B4A9]">
+            <p className="max-w-md text-sm text-slate-300">
               FastLivrô est une plateforme 100 % livraison de colis à la demande en Côte d&apos;Ivoire.
               21 communes du Grand Abidjan, prix fixe affiché avant validation et paiement Wave,
               Orange Money, MTN MoMo, Moov Money ou espèces.
@@ -28,8 +28,8 @@ export function SiteFooter() {
           </div>
 
           <div className="space-y-2.5 text-sm">
-            <p className="font-bold text-[#FAF4EF]">Découvrir</p>
-            <ul className="space-y-2 text-[#C5B4A9]">
+            <p className="font-bold text-white">Découvrir</p>
+            <ul className="space-y-2 text-slate-300">
               <li>
                 <Link href="/#publics" className="transition hover:text-[#FF8659]">
                   Expéditeurs &amp; Livreurs
@@ -59,8 +59,8 @@ export function SiteFooter() {
           </div>
 
           <div className="space-y-2.5 text-sm">
-            <p className="font-bold text-[#FAF4EF]">Applications &amp; Contact</p>
-            <ul className="space-y-2 text-[#C5B4A9]">
+            <p className="font-bold text-white">Applications &amp; Contact</p>
+            <ul className="space-y-2 text-slate-300">
               <li>
                 <a href={SITE_LINKS.clientOrderUrl} className="transition hover:text-[#FF8659]">
                   Ouvrir FastLivrô Client
@@ -90,7 +90,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#9E8C81]">
+        <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-400">
           <p>© {new Date().getFullYear()} FastLivrô Côte d&apos;Ivoire — 100 % livraison de colis.</p>
           <p>Abidjan, Côte d&apos;Ivoire · Mentions &amp; politique de confidentialité disponibles dans l&apos;application.</p>
         </div>

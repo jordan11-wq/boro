@@ -1,7 +1,7 @@
 'use client';
 
 import { formatCiPhone, isTerminalOrderStatus } from '@boro/core';
-import { Logo } from '@boro/ui';
+import { Logo, ThemeToggle } from '@boro/ui';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -102,8 +102,8 @@ export function ClientWebShell({
   const initials = getClientInitials(profile);
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#FAF8F5] text-ink-950">
-      <header className="sticky top-0 z-30 border-b border-[#EAE6E0] bg-white/95 backdrop-blur-xl">
+    <div className="client-canvas flex min-h-screen w-full flex-col bg-[#F4F7FB] text-ink-950">
+      <header className="client-surface sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-4 lg:gap-8">
             {/* Bouton tiroir mobile (style Lalamove) */}
@@ -140,11 +140,12 @@ export function ClientWebShell({
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
             <Link
               href="/profil"
               aria-label="Paramètres"
-              className="hidden h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-[#FAF8F5] hover:text-ink-950 md:flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-slate-100 hover:text-ink-950 md:flex"
             >
               <Settings className="h-4 w-4" />
             </Link>

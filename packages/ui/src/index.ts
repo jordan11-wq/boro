@@ -48,6 +48,7 @@ export { PriceTag, type PriceTagProps, type PriceTagSize } from './components/Pr
 export { Spinner, type SpinnerProps, type SpinnerSize } from './components/Spinner';
 export { StarRating, type StarRatingProps } from './components/StarRating';
 export { StatusBadge, type StatusBadgeProps } from './components/StatusBadge';
+export { ThemeToggle } from './components/ThemeToggle';
 export {
   StatusTimeline,
   type StatusTimelineProps,

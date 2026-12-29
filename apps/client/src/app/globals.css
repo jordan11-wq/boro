@@ -2,10 +2,42 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-muted: #edf2f8;
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --brand: #f05a28;
+  --role-a: #1d4ed8;
+  --role-b: #f05a28;
+  --globe-dot: 100, 116, 139;
+  --globe-halo: rgba(37, 99, 235, 0.14);
+}
+
+[data-theme='dark'] {
+  --bg: #0b1220;
+  --surface: #111b2e;
+  --surface-muted: #18243b;
+  --border: rgba(226, 232, 240, 0.12);
+  --border-strong: rgba(226, 232, 240, 0.26);
+  --text: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --brand: #ff7746;
+  --role-a: #60a5fa;
+  --role-b: #ff875c;
+  --globe-dot: 148, 163, 184;
+  --globe-halo: rgba(59, 130, 246, 0.24);
+}
+
 @layer base {
   html,
   body {
-    @apply bg-[#F6F4F0] text-ink-950 font-sans antialiased;
+    background-color: var(--bg);
+    color: var(--text);
+    @apply font-sans antialiased;
     font-size: 16px;
     line-height: 1.55;
   }
@@ -17,6 +49,22 @@
     letter-spacing: -0.025em;
     line-height: 1.1;
   }
+}
+
+/* Adaptation automatique du thème sombre bleu nuit dans l'App Client */
+[data-theme='dark'] .client-surface {
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+[data-theme='dark'] .client-canvas {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+[data-theme='dark'] .client-muted-text {
+  color: var(--text-secondary) !important;
 }
 
 /* ========================================================================= */
@@ -224,118 +272,25 @@
 }
 
 /* ========================================================================= */
-/* GLOBE + DUO DE TÉLÉPHONES + COLIS 3D (partagés avec @boro/ui)             */
+/* SMARTPHONES RÉALISTES — COQUE FINE BLEU NUIT, SANS OMBRE GRISE NI 3D      */
 /* ========================================================================= */
-@keyframes parcelFloat {
-  0%,
-  100% {
-    transform: translate3d(0, 9px, 0);
-  }
-  50% {
-    transform: translate3d(0, -13px, 0);
-  }
-}
-
-@keyframes parcelSpin {
-  0% {
-    transform: rotateX(-18deg) rotateY(0deg);
-  }
-  100% {
-    transform: rotateX(-18deg) rotateY(360deg);
-  }
-}
-
-@keyframes parcelShadowPulse {
-  0%,
-  100% {
-    transform: scale(1.06);
-    opacity: 0.34;
-  }
-  50% {
-    transform: scale(0.72);
-    opacity: 0.16;
-  }
-}
-
-.parcel-3d-floater {
-  animation: parcelFloat 6.5s ease-in-out infinite;
-  will-change: transform;
-}
-
-.parcel-3d-cube {
-  animation: parcelSpin 18s linear infinite;
-  will-change: transform;
-}
-
-.parcel-3d-shadow {
-  animation: parcelShadowPulse 6.5s ease-in-out infinite;
-}
-
-.phone-duo-scene {
-  perspective: 1500px;
-}
-
-@keyframes phoneIdleSway {
-  0%,
-  100% {
-    transform: rotateY(-19deg) rotateX(4deg);
-  }
-  50% {
-    transform: rotateY(-3deg) rotateX(6deg);
-  }
-}
-
-.phone-duo-rig {
-  transform-style: preserve-3d;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.phone-duo-rig.is-idle {
-  animation: phoneIdleSway 9s ease-in-out infinite;
-}
-
 .phone-frame {
   container-type: inline-size;
-  border-radius: 14cqw;
-  padding: 2.2cqw;
-  background: linear-gradient(145deg, #e2e8f0 0%, #94a3b8 35%, #cbd5e1 68%, #64748b 100%);
-  box-shadow:
-    0 26px 56px -18px rgba(15, 23, 42, 0.32),
-    0 8px 20px -8px rgba(15, 23, 42, 0.16),
-    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  border-radius: 13cqw;
+  padding: 2.8cqw;
+  background: #0f172a;
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.26);
   position: relative;
-}
-
-.phone-bezel {
-  position: relative;
-  border-radius: 12cqw;
-  background: #111114;
-  padding: 2.2cqw;
-  overflow: hidden;
 }
 
 .phone-screen {
   position: relative;
-  border-radius: 10cqw;
+  border-radius: 10.5cqw;
   overflow: hidden;
-  aspect-ratio: 9 / 19.3;
+  aspect-ratio: 9 / 19.2;
   background: #ffffff;
-  color: #18181b;
-}
-
-.phone-screen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    130deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.05) 28%,
-    transparent 46%
-  );
-  z-index: 20;
+  color: #0f172a;
 }
 
 @keyframes phoneSlideInRight {
@@ -348,7 +303,7 @@
 }
 
 .phone-slide-in {
-  animation: phoneSlideInRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: phoneSlideInRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .is-paused-anim,
@@ -367,10 +322,6 @@
   .boro-route-flow,
   .boro-radar-ping,
   .boro-glow-drift,
-  .parcel-3d-floater,
-  .parcel-3d-cube,
-  .parcel-3d-shadow,
-  .phone-duo-rig.is-idle,
   .phone-slide-in {
     animation: none !important;
   }

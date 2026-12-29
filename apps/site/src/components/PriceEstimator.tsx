@@ -170,7 +170,7 @@ export function PriceEstimator() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-4 rounded-xl bg-[#16100D] p-5 text-white sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 rounded-xl bg-[#0F172A] p-5 text-white sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-white/65">
               Prix estimé ({VEHICLE_META[vehicle].label} · {breakdown.billedKm} km)

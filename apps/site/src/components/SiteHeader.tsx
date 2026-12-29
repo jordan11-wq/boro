@@ -1,11 +1,10 @@
 'use client';
 
-import { Logo } from '@boro/ui';
+import { Logo, ThemeToggle } from '@boro/ui';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { SITE_LINKS } from '@/lib/links';
 
 const NAV_ITEMS = [

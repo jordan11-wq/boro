@@ -3,58 +3,58 @@
 @tailwind utilities;
 
 /* ========================================================================= */
-/* 0. VARIABLES DE THÈME NOMAX (clair par défaut / sombre teinté marque)     */
-/*    Contraste >= 4,5:1 garanti · Rôle A (Teal) vs Rôle B (Orange Nomax)    */
+/* 0. VARIABLES DE THÈME FASTLIVRÔ — BLEU NUIT & BLANC PUR (ZÉRO MARRON)     */
+/*    Contraste >= 4,5:1 · Rôle A (Bleu Royal) vs Rôle B (Orange FastLivrô)  */
 /* ========================================================================= */
 :root {
   --ease-nomax: cubic-bezier(0.22, 1, 0.36, 1);
-  --bg: #f6f2ed;
+  --bg: #f4f7fb;
   --surface: #ffffff;
-  --surface-muted: #f2ece4;
-  --surface-tint-a: #ebf7f6;
-  --surface-tint-b: #fff2ec;
-  --header-bg: rgba(246, 242, 237, 0.88);
-  --border: rgba(34, 24, 18, 0.11);
-  --border-strong: rgba(34, 24, 18, 0.24);
-  --text: #1b1512;
-  --text-secondary: #584c45;
-  --btn-bg: #d94816;
-  --btn-hover: #be3b0e;
+  --surface-muted: #edf2f8;
+  --surface-tint-a: #eff6ff;
+  --surface-tint-b: #fff3ed;
+  --header-bg: rgba(255, 255, 255, 0.9);
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.2);
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --btn-bg: #e84e1b;
+  --btn-hover: #cf4112;
   --btn-text: #ffffff;
   --brand: #f05a28;
-  --brand-text: #c73f10;
-  --accent: #0d7d7c;
-  --role-a: #0d7d7c;
-  --role-b: #d94816;
-  --globe-dot: 112, 82, 66;
-  --globe-halo: rgba(240, 90, 40, 0.18);
-  --grid-line: rgba(27, 21, 18, 0.08);
-  --shadow-panel: 0 1px 2px rgba(27, 21, 18, 0.04), 0 12px 32px -18px rgba(27, 21, 18, 0.12);
+  --brand-text: #d64616;
+  --accent: #1d4ed8;
+  --role-a: #1d4ed8;
+  --role-b: #e84e1b;
+  --globe-dot: 100, 116, 139;
+  --globe-halo: rgba(37, 99, 235, 0.14);
+  --grid-line: rgba(15, 23, 42, 0.06);
+  --shadow-panel: 0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 26px -18px rgba(15, 23, 42, 0.1);
 }
 
 [data-theme='dark'] {
-  --bg: #16100d;
-  --surface: #211813;
-  --surface-muted: #2a1f19;
-  --surface-tint-a: #122626;
-  --surface-tint-b: #2c1a13;
-  --header-bg: rgba(22, 16, 13, 0.88);
-  --border: rgba(255, 236, 224, 0.12);
-  --border-strong: rgba(255, 236, 224, 0.26);
-  --text: #faf4ef;
-  --text-secondary: #c5b4a9;
+  --bg: #0b1220;
+  --surface: #111b2e;
+  --surface-muted: #18243b;
+  --surface-tint-a: #13223e;
+  --surface-tint-b: #24191a;
+  --header-bg: rgba(11, 18, 32, 0.9);
+  --border: rgba(226, 232, 240, 0.11);
+  --border-strong: rgba(226, 232, 240, 0.24);
+  --text: #f8fafc;
+  --text-secondary: #cbd5e1;
   --btn-bg: #f05a28;
-  --btn-hover: #ff7142;
+  --btn-hover: #ff7040;
   --btn-text: #ffffff;
   --brand: #ff7746;
-  --brand-text: #ff8659;
-  --accent: #38d6cc;
-  --role-a: #38d6cc;
-  --role-b: #ff8659;
-  --globe-dot: 245, 206, 184;
-  --globe-halo: rgba(255, 119, 70, 0.26);
-  --grid-line: rgba(255, 232, 218, 0.09);
-  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.25), 0 16px 36px -18px rgba(0, 0, 0, 0.55);
+  --brand-text: #ff875c;
+  --accent: #60a5fa;
+  --role-a: #60a5fa;
+  --role-b: #ff875c;
+  --globe-dot: 148, 163, 184;
+  --globe-halo: rgba(59, 130, 246, 0.24);
+  --grid-line: rgba(148, 163, 184, 0.1);
+  --shadow-panel: 0 1px 2px rgba(2, 6, 23, 0.35), 0 14px 32px -18px rgba(2, 6, 23, 0.6);
 }
 
 @layer base {
@@ -111,12 +111,12 @@
 }
 
 /* ========================================================================= */
-/* 12. MOUVEMENT GLOBAL : UNE SEULE COURBE cubic-bezier(.22,1,.36,1)         */
+/* MOUVEMENT GLOBAL : FLUIDE, NATUREL, ZÉRO 3D ARTIFICIELLE                  */
 /* ========================================================================= */
 @keyframes nomaxHeroEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 16px, 0);
   }
   to {
     opacity: 1;
@@ -125,30 +125,29 @@
 }
 
 .nomax-hero-enter {
-  animation: nomaxHeroEnter 0.8s var(--ease-nomax) both;
+  animation: nomaxHeroEnter 0.75s var(--ease-nomax) both;
 }
 
 .nomax-hero-enter-delay-1 {
-  animation: nomaxHeroEnter 0.8s var(--ease-nomax) 0.1s both;
+  animation: nomaxHeroEnter 0.75s var(--ease-nomax) 0.1s both;
 }
 
 .nomax-hero-enter-delay-2 {
-  animation: nomaxHeroEnter 0.8s var(--ease-nomax) 0.2s both;
+  animation: nomaxHeroEnter 0.75s var(--ease-nomax) 0.2s both;
 }
 
 .nomax-hero-enter-delay-3 {
-  animation: nomaxHeroEnter 0.8s var(--ease-nomax) 0.3s both;
+  animation: nomaxHeroEnter 0.75s var(--ease-nomax) 0.3s both;
 }
 
-/* Révélations au défilement en CSS pur (contenu visible par défaut si non supporté) */
 @keyframes nomaxSectionReveal {
   from {
-    opacity: 0.25;
-    transform: translate3d(0, 28px, 0) scale(0.985);
+    opacity: 0.35;
+    transform: translate3d(0, 22px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -156,11 +155,10 @@
   .nomax-scroll-reveal {
     animation: nomaxSectionReveal linear both;
     animation-timeline: view();
-    animation-range: entry 0% entry 55%;
+    animation-range: entry 0% entry 45%;
   }
 }
 
-/* Boutons : réduction à 98 % à l'appui, flèche +4 px au survol */
 .nomax-btn {
   transition:
     transform 0.22s var(--ease-nomax),
@@ -182,200 +180,25 @@
 }
 
 /* ========================================================================= */
-/* 4. OBJETS 3D CSS PUR — 3 COUCHES INDÉPENDANTES (perspective / float / spin)*/
+/* SMARTPHONES RÉALISTES — COQUE FINE BLEU NUIT, SANS OMBRE GRISE NI 3D      */
 /* ========================================================================= */
-.parcel-3d-stage {
-  perspective: 900px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  pointer-events: none;
-  user-select: none;
-}
-
-@keyframes parcelFloat {
-  0%,
-  100% {
-    transform: translate3d(0, 9px, 0);
-  }
-  50% {
-    transform: translate3d(0, -13px, 0);
-  }
-}
-
-@keyframes parcelSpin {
-  0% {
-    transform: rotateX(-18deg) rotateY(0deg);
-  }
-  100% {
-    transform: rotateX(-18deg) rotateY(360deg);
-  }
-}
-
-@keyframes parcelShadowPulse {
-  0%,
-  100% {
-    transform: scale(1.06);
-    opacity: 0.34;
-  }
-  50% {
-    transform: scale(0.72);
-    opacity: 0.16;
-  }
-}
-
-.parcel-3d-floater {
-  transform-style: preserve-3d;
-  animation: parcelFloat 6.5s ease-in-out infinite;
-  will-change: transform;
-}
-
-.parcel-3d-cube {
-  position: relative;
-  width: var(--cube-size, 64px);
-  height: var(--cube-size, 64px);
-  transform-style: preserve-3d;
-  animation: parcelSpin 18s linear infinite;
-  will-change: transform;
-}
-
-.parcel-3d-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  border-radius: 4px;
-  border: 1px solid rgba(58, 30, 12, 0.26);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.parcel-3d-face::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 24%;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 240, 224, 0.58) 0%,
-    rgba(240, 90, 40, 0.42) 52%,
-    rgba(255, 240, 224, 0.52) 100%
-  );
-}
-
-.parcel-face-front {
-  background: linear-gradient(155deg, #de9f64 0%, #c88044 100%);
-  transform: rotateY(0deg) translateZ(calc(var(--cube-size, 64px) / 2));
-}
-
-.parcel-face-back {
-  background: linear-gradient(155deg, #c67f43 0%, #ad6830 100%);
-  transform: rotateY(180deg) translateZ(calc(var(--cube-size, 64px) / 2));
-}
-
-.parcel-face-right {
-  background: linear-gradient(155deg, #b87138 0%, #995826 100%);
-  transform: rotateY(90deg) translateZ(calc(var(--cube-size, 64px) / 2));
-}
-
-.parcel-face-left {
-  background: linear-gradient(155deg, #cf8a4e 0%, #b16c34 100%);
-  transform: rotateY(-90deg) translateZ(calc(var(--cube-size, 64px) / 2));
-}
-
-.parcel-face-top {
-  background: linear-gradient(145deg, #f2be89 0%, #e19e61 100%);
-  transform: rotateX(90deg) translateZ(calc(var(--cube-size, 64px) / 2));
-}
-
-.parcel-face-bottom {
-  background: #77421c;
-  transform: rotateX(-90deg) translateZ(calc(var(--cube-size, 64px) / 2));
-}
-
-.parcel-3d-shadow {
-  width: calc(var(--cube-size, 64px) * 0.92);
-  height: calc(var(--cube-size, 64px) * 0.24);
-  margin-top: 18px;
-  border-radius: 9999px;
-  background: radial-gradient(closest-side, rgba(20, 12, 8, 0.65), transparent 100%);
-  filter: blur(7px);
-  animation: parcelShadowPulse 6.5s ease-in-out infinite;
-}
-
-/* ========================================================================= */
-/* 5. DUO DE TÉLÉPHONES — PERSPECTIVE 1500 px + SLIDE + BALANCEMENT          */
-/* ========================================================================= */
-.phone-duo-scene {
-  perspective: 1500px;
-}
-
-@keyframes phoneIdleSway {
-  0%,
-  100% {
-    transform: rotateY(-19deg) rotateX(4deg);
-  }
-  50% {
-    transform: rotateY(-3deg) rotateX(6deg);
-  }
-}
-
-.phone-duo-rig {
-  transform-style: preserve-3d;
-  transition: transform 0.5s var(--ease-nomax);
-  will-change: transform;
-}
-
-.phone-duo-rig.is-idle {
-  animation: phoneIdleSway 9s ease-in-out infinite;
-}
-
 .phone-frame {
   container-type: inline-size;
-  border-radius: 14cqw;
-  padding: 2.2cqw;
-  background: linear-gradient(145deg, #e2e8f0 0%, #94a3b8 35%, #cbd5e1 68%, #64748b 100%);
-  box-shadow:
-    0 26px 56px -18px rgba(15, 23, 42, 0.32),
-    0 8px 20px -8px rgba(15, 23, 42, 0.16),
-    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  border-radius: 13cqw;
+  padding: 2.8cqw;
+  background: #0f172a;
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.26);
   position: relative;
-}
-
-.phone-bezel {
-  position: relative;
-  border-radius: 12cqw;
-  background: #111114;
-  padding: 2.2cqw;
-  overflow: hidden;
 }
 
 .phone-screen {
   position: relative;
-  border-radius: 10cqw;
+  border-radius: 10.5cqw;
   overflow: hidden;
-  aspect-ratio: 9 / 19.3;
+  aspect-ratio: 9 / 19.2;
   background: #ffffff;
-  color: #18181b;
-}
-
-.phone-screen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    130deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.04) 28%,
-    transparent 45%
-  );
-  z-index: 20;
+  color: #0f172a;
 }
 
 @keyframes phoneSlideInRight {
@@ -388,114 +211,48 @@
 }
 
 .phone-slide-in {
-  animation: phoneSlideInRight 0.7s var(--ease-nomax) both;
+  animation: phoneSlideInRight 0.65s var(--ease-nomax) both;
 }
 
 /* ========================================================================= */
-/* 6. SECTION FILM & 8. SOL EN PERSPECTIVE                                   */
-/* ========================================================================= */
-@keyframes floorScroll {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 0 88px;
-  }
-}
-
-.perspective-floor-wrap {
-  perspective: 420px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.perspective-floor-grid {
-  position: absolute;
-  left: -30%;
-  right: -30%;
-  bottom: -40%;
-  height: 120%;
-  transform: rotateX(68deg);
-  transform-origin: center bottom;
-  background-size: 88px 88px;
-  animation: floorScroll 5s linear infinite;
-  will-change: background-position;
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, transparent 86%);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, transparent 86%);
-}
-
-.perspective-floor-dark {
-  background-image:
-    linear-gradient(to right, rgba(255, 134, 89, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 134, 89, 0.22) 1px, transparent 1px);
-}
-
-.perspective-floor-light {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-}
-
-@keyframes filmStageUnfold {
-  from {
-    transform: perspective(1200px) rotateX(24deg) scale(0.78);
-    opacity: 0.7;
-  }
-  to {
-    transform: perspective(1200px) rotateX(0deg) scale(1);
-    opacity: 1;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  .film-screen-stage {
-    animation: filmStageUnfold linear both;
-    animation-timeline: view();
-    animation-range: entry 5% cover 48%;
-  }
-}
-
-/* ========================================================================= */
-/* 8. CARTES SUJETS (PENCEMENT 5° + MONTÉE 5 px + DÉPLIAGE 0,62 s)           */
+/* CARTES SUJETS — LIFT 2D PROPRE (SANS 3D)                                  */
 /* ========================================================================= */
 .topic-card {
   transition:
-    transform 0.35s var(--ease-nomax),
+    transform 0.28s var(--ease-nomax),
     border-color 0.25s var(--ease-nomax),
     background-color 0.25s var(--ease-nomax);
-  transform-origin: center center;
 }
 
 .topic-card:hover {
-  transform: translate3d(0, -5px, 0) rotate(-1.6deg) perspective(600px) rotateX(5deg);
+  transform: translate3d(0, -4px, 0);
 }
 
 .topic-card .topic-icon {
-  transition: transform 0.35s var(--ease-nomax);
+  transition: transform 0.28s var(--ease-nomax);
 }
 
 .topic-card:hover .topic-icon {
-  transform: scale(1.14);
+  transform: scale(1.1);
 }
 
 @keyframes topicDrawerUnfold {
   from {
     opacity: 0;
-    transform: scaleY(0.86) translate3d(0, -10px, 0);
+    transform: translate3d(0, -8px, 0);
   }
   to {
     opacity: 1;
-    transform: scaleY(1) translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .topic-drawer {
-  transform-origin: top center;
-  animation: topicDrawerUnfold 0.62s var(--ease-nomax) both;
+  animation: topicDrawerUnfold 0.45s var(--ease-nomax) both;
 }
 
 /* ========================================================================= */
-/* 9. BARRE DE PROGRESSION DES ÉTAPES SYNCHRONISÉES (6 s)                    */
+/* BARRE DE PROGRESSION DES ÉTAPES SYNCHRONISÉES (6 s)                       */
 /* ========================================================================= */
 @keyframes stepProgressFill {
   from {
@@ -516,9 +273,6 @@
   animation-play-state: paused !important;
 }
 
-/* ========================================================================= */
-/* PRÉFÉRENCE « RÉDUIRE LES ANIMATIONS »                                     */
-/* ========================================================================= */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -529,13 +283,7 @@
   .nomax-hero-enter-delay-2,
   .nomax-hero-enter-delay-3,
   .nomax-scroll-reveal,
-  .parcel-3d-floater,
-  .parcel-3d-cube,
-  .parcel-3d-shadow,
-  .phone-duo-rig.is-idle,
   .phone-slide-in,
-  .perspective-floor-grid,
-  .film-screen-stage,
   .topic-drawer,
   .step-progress-bar {
     animation: none !important;

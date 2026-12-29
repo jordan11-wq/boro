@@ -21,13 +21,21 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#F2541B',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F4F7FB' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B1220' },
+  ],
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('nomax-theme');var t=(s==='dark'||s==='light')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr">
-      <body className="min-h-screen bg-[#FAF8F5] text-ink-950 selection:bg-brand-500/20 selection:text-brand-700">
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen antialiased selection:bg-brand-500/20 selection:text-brand-700">
         <ClientProviders>{children}</ClientProviders>
       </body>
     </html>

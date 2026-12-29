@@ -16,6 +16,7 @@ import {
   PhoneDuo,
   PriceTag,
   StatusBadge,
+  ThemeToggle,
   VehicleIllustration,
 } from '@boro/ui';
 import {
@@ -151,11 +152,11 @@ export function ClientHeroLanding() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F4F0] text-ink-950">
+    <div className="client-canvas min-h-screen bg-[#F4F7FB] text-ink-950">
       {/* Barre de navigation flottante au scroll */}
       {scrolled && (
         <header className="fixed inset-x-0 top-2.5 z-50 mx-auto max-w-[1320px] px-3 sm:px-4">
-          <div className="flex h-14 items-center justify-between gap-3 rounded-2xl border border-[#E5E0D8] bg-white/95 px-4 shadow-glass backdrop-blur-md sm:h-16 sm:px-5">
+          <div className="client-surface flex h-14 items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/95 px-3 shadow-glass backdrop-blur-md sm:h-16 sm:px-5">
             <Link href="/" className="inline-flex shrink-0 items-center">
               <Logo size="sm" />
             </Link>
@@ -165,32 +166,33 @@ export function ClientHeroLanding() {
                 <Link
                   key={item.label}
                   href={item.href === '/accueil' ? orderEntryHref : item.href}
-                  className="boro-nav-underline text-sm font-semibold text-ink-700 transition-colors hover:text-brand-600"
+                  className="boro-nav-underline client-muted-text text-sm font-semibold text-ink-700 transition-colors hover:text-brand-600"
                 >
                   {item.label}
                 </Link>
               ))}
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <ThemeToggle />
               {isSignedIn ? (
                 <Link
                   href="/profil"
-                  className="hidden whitespace-nowrap rounded-pill px-3.5 py-2 text-sm font-bold text-ink-700 transition-colors hover:bg-surface-muted hover:text-ink-950 sm:inline-flex"
+                  className="client-muted-text hidden whitespace-nowrap rounded-pill px-3.5 py-2 text-sm font-bold text-ink-700 transition-colors hover:bg-surface-muted hover:text-ink-950 sm:inline-flex"
                 >
                   {session?.user.fullName}
                 </Link>
               ) : (
                 <Link
                   href="/connexion?next=/accueil"
-                  className="hidden whitespace-nowrap rounded-pill px-3.5 py-2 text-sm font-bold text-ink-700 transition-colors hover:bg-surface-muted hover:text-ink-950 sm:inline-flex"
+                  className="client-muted-text hidden whitespace-nowrap rounded-pill px-3.5 py-2 text-sm font-bold text-ink-700 transition-colors hover:bg-surface-muted hover:text-ink-950 sm:inline-flex"
                 >
                   Se connecter
                 </Link>
               )}
               <Link
                 href={orderEntryHref}
-                className="boro-btn-magnetic inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill bg-brand-500 px-4 py-2 text-xs font-extrabold text-white shadow-cta sm:px-5 sm:py-2.5 sm:text-sm"
+                className="boro-btn-magnetic inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill bg-brand-500 px-3.5 py-2 text-xs font-extrabold text-white shadow-cta sm:px-5 sm:py-2.5 sm:text-sm"
               >
                 <span>Commander</span>
                 <ArrowRight className="h-4 w-4" />
@@ -201,13 +203,13 @@ export function ClientHeroLanding() {
       )}
 
       {/* =================================================================== */}
-      {/* HERO BLANCHE ÉPURÉE — GLOBE TERRESTRE + DUO DE TÉLÉPHONES ANIMÉS    */}
+      {/* HERO ÉPURÉE (CLAIR / SOMBRE BLEU NUIT) — GLOBE + DUO TÉLÉPHONES     */}
       {/* =================================================================== */}
-      <section className="relative flex min-h-[600px] flex-col justify-between overflow-hidden border-b border-[#E5E0D8] bg-white text-ink-950 sm:min-h-[660px]">
+      <section className="client-surface relative flex min-h-[600px] flex-col justify-between overflow-hidden border-b border-slate-200/80 bg-white text-ink-950 sm:min-h-[660px]">
         {/* Globe terrestre connecté en rotation derrière la hero */}
         <ConnectedGlobe />
 
-        {/* Barre de navigation claire sur fond blanc */}
+        {/* Barre de navigation avec switch Clair/Sombre visible sur mobile & desktop */}
         <header className="relative z-20 mx-auto flex w-full max-w-[1320px] items-center justify-between gap-2 px-4 pt-5 pb-2 sm:px-8 sm:pt-6">
           <Link
             href="/"
@@ -222,17 +224,19 @@ export function ClientHeroLanding() {
               <Link
                 key={item.label}
                 href={item.href === '/accueil' ? orderEntryHref : item.href}
-                className="boro-nav-underline text-sm font-semibold text-ink-700 transition-colors hover:text-brand-600"
+                className="boro-nav-underline client-muted-text text-sm font-semibold text-ink-700 transition-colors hover:text-brand-600"
               >
                 {item.label}
               </Link>
             ))}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <ThemeToggle />
+
             <Link
               href={isSignedIn ? '/accueil' : '/connexion?next=/accueil'}
-              className="boro-btn-magnetic inline-flex h-10 items-center justify-center whitespace-nowrap rounded-pill border border-[#E5E0D8] bg-white/90 px-4 text-xs font-bold text-ink-900 backdrop-blur-md hover:border-brand-400 hover:text-brand-600 sm:h-11 sm:px-5 sm:text-sm"
+              className="boro-btn-magnetic client-surface inline-flex h-10 items-center justify-center whitespace-nowrap rounded-pill border border-slate-200 bg-white/90 px-3.5 text-xs font-bold text-ink-900 backdrop-blur-md hover:border-brand-400 hover:text-brand-600 sm:h-11 sm:px-5 sm:text-sm"
             >
               {isSignedIn ? shortUserName : 'Se connecter'}
             </Link>
@@ -241,7 +245,7 @@ export function ClientHeroLanding() {
               type="button"
               aria-label="Ouvrir le menu"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E0D8] bg-white/90 text-ink-900 backdrop-blur-md lg:hidden"
+              className="client-surface flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-ink-900 backdrop-blur-md lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -249,14 +253,14 @@ export function ClientHeroLanding() {
         </header>
 
         {mobileMenuOpen && (
-          <div className="relative z-20 mx-4 mt-2 rounded-2xl border border-[#E5E0D8] bg-white/95 p-3 shadow-elevated backdrop-blur-md lg:hidden">
+          <div className="client-surface relative z-20 mx-4 mt-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-elevated backdrop-blur-md lg:hidden">
             <nav className="flex flex-col gap-1">
               {HERO_NAV_LINKS.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href === '/accueil' ? orderEntryHref : item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-ink-800 hover:bg-[#F6F4F0]"
+                  className="rounded-xl px-3.5 py-2.5 text-sm font-semibold hover:bg-slate-100/60"
                 >
                   {item.label}
                 </Link>
@@ -265,44 +269,44 @@ export function ClientHeroLanding() {
           </div>
         )}
 
-        {/* Grille 2 colonnes : promesse à gauche, duo de 2 téléphones animés + colis 3D à droite */}
+        {/* Grille 2 colonnes : promesse à gauche, 2 smartphones réalistes à droite */}
         <div className="relative z-10 mx-auto grid w-full max-w-[1320px] flex-1 grid-cols-1 items-center gap-10 px-4 pt-8 pb-16 sm:px-8 sm:pt-12 sm:pb-20 lg:grid-cols-[1.06fr_0.94fr]">
           <div className="max-w-xl">
-            <div className="boro-hero-rise mb-4 inline-flex items-center gap-2 rounded-pill border border-[#E5E0D8] bg-white/90 px-3.5 py-1.5 text-xs font-bold text-ink-800 shadow-sm backdrop-blur-md">
+            <div className="boro-hero-rise client-surface mb-4 inline-flex items-center gap-2 rounded-pill border border-slate-200 bg-white/90 px-3.5 py-1.5 text-xs font-bold shadow-sm backdrop-blur-md">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
               <span>Grand Abidjan · 21 communes · Dès 1 000 FCFA</span>
             </div>
 
-            <h1 className="boro-hero-rise-1 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-ink-950 sm:text-5xl lg:text-[56px]">
+            <h1 className="boro-hero-rise-1 text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[56px]">
               Livraison rapide et
               <br />
               <span className="text-[#F05A28]">précise à Abidjan</span>
             </h1>
 
-            <p className="boro-hero-rise-2 mt-4 max-w-lg text-sm font-medium leading-relaxed text-ink-600 sm:text-lg">
-              Les expéditeurs cherchent des livreurs, les livreurs cherchent des colis — FastLivrô les
-              relie en temps réel à prix fixe dès 1 000 FCFA avec suivi GPS et code PIN.
+            <p className="boro-hero-rise-2 client-muted-text mt-4 max-w-lg text-sm font-medium leading-relaxed text-ink-600 sm:text-lg">
+              Les expéditeurs cherchent des livreurs, les livreurs cherchent des colis — FastLivrô
+              les relie en temps réel à prix fixe dès 1 000 FCFA avec suivi GPS et code PIN.
             </p>
 
             <div className="boro-hero-rise-3 mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href={orderEntryHref}
-                className="boro-btn-magnetic inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-pill bg-[#F05A28] px-7 py-3.5 text-base font-extrabold text-white shadow-[0_14px_30px_rgba(240,90,40,0.32)] hover:bg-[#D94816]"
+                className="boro-btn-magnetic inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-pill bg-[#F05A28] px-7 py-3.5 text-base font-extrabold text-white shadow-[0_14px_30px_rgba(240,90,40,0.3)] hover:bg-[#D94816]"
               >
                 <span>Commander maintenant</span>
                 <ArrowRight className="h-5 w-5" />
               </Link>
               <Link
                 href="/inscription?next=/accueil"
-                className="boro-btn-magnetic inline-flex min-h-[54px] items-center justify-center rounded-pill border border-[#D6CFC6] bg-white/90 px-6 py-3.5 text-base font-bold text-ink-900 backdrop-blur-md hover:border-brand-400 hover:text-brand-600"
+                className="boro-btn-magnetic client-surface inline-flex min-h-[54px] items-center justify-center rounded-pill border border-slate-300 bg-white/90 px-6 py-3.5 text-base font-bold backdrop-blur-md hover:border-brand-400 hover:text-brand-600"
               >
                 Créer un compte
               </Link>
             </div>
 
-            <div className="boro-hero-rise-3 mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold text-ink-600 sm:text-sm">
+            <div className="boro-hero-rise-3 client-muted-text mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold text-ink-600 sm:text-sm">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#0D7D7C]" />
+                <CheckCircle2 className="h-4 w-4 text-[#1D4ED8]" />
                 <span>Moto 1 000 FCFA (5 km inclus)</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -312,7 +316,7 @@ export function ClientHeroLanding() {
             </div>
           </div>
 
-          {/* Colonne droite : 2 vrais smartphones modernes animés + 2 colis 3D */}
+          {/* Colonne droite : 2 smartphones réalistes (zéro 3D, zéro ombre grise) */}
           <div className="w-full">
             <PhoneDuo />
           </div>

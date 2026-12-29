@@ -147,11 +147,6 @@ export function TopicsGridSection() {
         <span key={t.anchor} id={t.anchor} className="sr-only" aria-hidden="true" />
       ))}
 
-      {/* Sol en perspective dans les couleurs claires du thème */}
-      <div className="perspective-floor-wrap absolute inset-0" aria-hidden="true">
-        <div className="perspective-floor-grid perspective-floor-light" />
-      </div>
-
       <div className="relative z-10 mx-auto max-w-6xl">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: 'var(--brand-text)' }}>

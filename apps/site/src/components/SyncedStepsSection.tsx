@@ -190,9 +190,8 @@ export function SyncedStepsSection() {
           {/* Téléphone synchronisé à droite */}
           <div className="flex justify-center md:col-span-5">
             <div className="phone-frame w-full max-w-[300px]">
-              <div className="phone-bezel">
-                <div className="pointer-events-none absolute left-1/2 top-[3.4cqw] z-30 h-[4cqw] w-[26cqw] -translate-x-1/2 rounded-full bg-black" />
-                <div className="phone-screen p-[6cqw] pt-[12cqw]">
+              <div className="phone-screen p-[6cqw] pt-[12cqw]">
+                <div className="pointer-events-none absolute left-1/2 top-[3.4cqw] z-30 h-[3.8cqw] w-[24cqw] -translate-x-1/2 rounded-full bg-[#0F172A]" />
                   {active === 0 && (
                     <div className="flex h-full flex-col justify-between">
                       <div className="space-y-[3.8cqw]">
@@ -302,7 +301,6 @@ export function SyncedStepsSection() {
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
   );
 }

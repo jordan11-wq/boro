@@ -1,47 +1,125 @@
 'use client';
 
-import { Pause, Play, RotateCcw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, MapPin, Pause, Play, ShieldCheck, Wallet } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
-type FilmTab = 'expediteurs' | 'livreurs';
+import { SITE_LINKS } from '@/lib/links';
 
-const TABS: ReadonlyArray<{
-  id: FilmTab;
-  label: string;
-  duration: string;
-  headline: string;
-  caption: string;
-}> = [
+type ShowcaseTab = 'expediteurs' | 'livreurs';
+
+interface StoryMoment {
+  step: string;
+  badge: string;
+  title: string;
+  detail: string;
+  accent: 'blue' | 'orange' | 'green';
+}
+
+const STORIES: Record<
+  ShowcaseTab,
   {
-    id: 'expediteurs',
-    label: 'Expéditeurs',
-    duration: '0:24',
-    headline: 'Du point de ramassage à la remise sécurisée par code PIN',
+    label: string;
+    subtitle: string;
+    imageSrc: string;
+    imageAlt: string;
+    headline: string;
+    caption: string;
+    ctaLabel: string;
+    ctaHref: string;
+    external: boolean;
+    moments: readonly StoryMoment[];
+  }
+> = {
+  expediteurs: {
+    label: 'Envoyer un colis',
+    subtitle: 'Particuliers & boutiques',
+    imageSrc: '/images/story-expediteur.jpg',
+    imageAlt: 'Remise d’un colis scellé à un livreur FastLivrô dans une rue de Cocody à Abidjan',
+    headline: 'Envoyez un colis à un proche ou à un client en 2 minutes.',
     caption:
-      'Vous indiquez deux points à Abidjan, le prix fixe apparaît immédiatement, un livreur proche accepte et vous suivez le trajet en direct.',
+      'Vous indiquez le départ et l’arrivée, le prix fixe s’affiche immédiatement, vous suivez le livreur sur la carte et votre proche confirme la réception par code PIN.',
+    ctaLabel: 'Envoyer un colis maintenant',
+    ctaHref: SITE_LINKS.clientOrderUrl,
+    external: true,
+    moments: [
+      {
+        step: '01',
+        badge: 'Prix fixe affiché',
+        title: 'Cocody Angré → Marcory Zone 4 · 1 350 FCFA',
+        detail: 'Calculé sur la route réelle avant validation — zéro négociation.',
+        accent: 'blue',
+      },
+      {
+        step: '02',
+        badge: 'Suivi GPS en direct',
+        title: 'Kouadio B. (Moto) arrive au ramassage dans 4 min',
+        detail: 'Partagez le lien de suivi à votre parent ou client sur WhatsApp.',
+        accent: 'orange',
+      },
+      {
+        step: '03',
+        badge: 'Remise sécurisée',
+        title: 'Colis remis en main propre · Photo + Code PIN 4829',
+        detail: 'Preuve photo au départ et à l’arrivée archivée dans votre historique.',
+        accent: 'green',
+      },
+    ],
   },
-  {
-    id: 'livreurs',
-    label: 'Livreurs',
-    duration: '0:24',
-    headline: 'Des courses proches avec le gain net visible avant d’accepter',
+  livreurs: {
+    label: 'Livrer avec FastLivrô',
+    subtitle: 'Livreurs indépendants',
+    imageSrc: '/images/story-livreur.jpg',
+    imageAlt: 'Livreur partenaire FastLivrô vérifiant sa prochaine course sur son smartphone à Abidjan',
+    headline: 'Voyez votre gain net avant d’accepter et encaissez vite.',
     caption:
-      'Choisissez la commission plafonnée ou l’abonnement journalier à 0 %, encaissez sur votre portefeuille et retirez vers Mobile Money.',
+      'Activez le mode En ligne quand vous voulez. Choisissez la commission plafonnée ou le pass journalier 0 % commission dès 1 000 F/jour.',
+    ctaLabel: 'Devenir livreur partenaire',
+    ctaHref: '/devenir-livreur',
+    external: false,
+    moments: [
+      {
+        step: '01',
+        badge: 'Course à 600 m',
+        title: 'Gain net affiché : 1 700 FCFA avant d’accepter',
+        detail: 'Distance exacte, commune d’arrivée et véhicule indiqués clairement.',
+        accent: 'orange',
+      },
+      {
+        step: '02',
+        badge: 'Pass jour 0 %',
+        title: 'Gardez 100 % de vos courses dès 1 000 F/jour',
+        detail: 'Comparatif automatique chaque soir pour choisir le mode le plus rentable.',
+        accent: 'blue',
+      },
+      {
+        step: '03',
+        badge: 'Retrait rapide',
+        title: 'Portefeuille crédité vers Wave, OM, MTN ou Moov',
+        detail: '100 % des frais de priorité, bonus pluie et pourboires vous reviennent.',
+        accent: 'green',
+      },
+    ],
   },
-];
+};
+
+const ACCENT_CLASSES: Record<StoryMoment['accent'], string> = {
+  blue: 'bg-blue-600 text-white',
+  orange: 'bg-[#F05A28] text-white',
+  green: 'bg-emerald-600 text-white',
+};
 
 /**
- * 6. Section film — toujours sombre même en mode clair :
- * - Lueur de marque sur dégradé très foncé, sol en perspective 420 px / 68° / 88 px (5 s)
- * - 2 onglets (un par public avec durée réelle)
- * - Écran 16:9 incliné 24° / 78 % qui se redresse au défilement
- * - Animation SVG interactive où Expéditeur et Livreur se rejoignent autour du logo FastLivrô (sans lecture auto avec son).
+ * Section démonstration réaliste (toujours bleu nuit profond) :
+ * - Vraies photographies éditoriales d'Abidjan (Expéditeurs & Livreurs)
+ * - Scénario interactif en 3 temps avec cartes en direct (lecture / pause / choix d'étape)
+ * - Zéro 3D artificielle, zéro marron, conversion directe vers l'appli.
  */
 export function FilmSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [activeTab, setActiveTab] = useState<FilmTab>('expediteurs');
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0); // 0..1 sur 24s (boucle visuelle 8s accélérée)
+  const [activeTab, setActiveTab] = useState<ShowcaseTab>('expediteurs');
+  const [stepIdx, setStepIdx] = useState(0);
+  const [playing, setPlaying] = useState(true);
   const [inView, setInView] = useState(true);
 
   useEffect(() => {
@@ -49,7 +127,7 @@ export function FilmSection() {
     if (!el || typeof IntersectionObserver === 'undefined') return;
     const obs = new IntersectionObserver(
       (entries) => setInView(Boolean(entries[0]?.isIntersecting)),
-      { threshold: 0.05 },
+      { threshold: 0.1 },
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -57,293 +135,191 @@ export function FilmSection() {
 
   useEffect(() => {
     if (!playing || !inView) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      if (document.hidden) {
-        last = now;
-        raf = requestAnimationFrame(tick);
-        return;
-      }
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      setProgress((prev) => {
-        const next = prev + dt / 8;
-        if (next >= 1) {
-          setPlaying(false);
-          return 1;
-        }
-        return next;
-      });
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, inView]);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setStepIdx((prev) => (prev + 1) % 3);
+    }, 4500);
+    return () => window.clearInterval(id);
+  }, [playing, inView, activeTab]);
 
-  const currentTab = TABS.find((t) => t.id === activeTab) ?? TABS[0]!;
-  const half = Math.min(1, progress * 1.45);
-  const met = progress >= 0.68;
-
-  const handleTogglePlay = () => {
-    if (progress >= 1) {
-      setProgress(0);
-      setPlaying(true);
-    } else {
-      setPlaying((v) => !v);
-    }
-  };
+  const story = STORIES[activeTab];
+  const currentMoment = story.moments[stepIdx] ?? story.moments[0]!;
 
   return (
     <section
       ref={sectionRef}
       id="apercu"
-      aria-label="Présentation animée FastLivrô"
-      className={`nomax-panel nomax-scroll-reveal relative overflow-hidden px-4 py-14 text-white sm:px-8 sm:py-20 ${!inView ? 'is-paused-anim' : ''}`}
+      aria-label="FastLivrô en conditions réelles à Abidjan"
+      className="nomax-panel nomax-scroll-reveal relative overflow-hidden px-4 py-14 text-white sm:px-8 sm:py-20"
       style={{
         background:
-          'radial-gradient(ellipse 68% 54% at 50% 38%, rgba(240, 90, 40, 0.28) 0%, rgba(28, 17, 13, 0.96) 58%, #130C09 100%)',
-        borderColor: 'rgba(255, 224, 206, 0.14)',
+          'radial-gradient(ellipse 75% 55% at 50% 0%, rgba(37, 99, 235, 0.24) 0%, rgba(11, 18, 32, 0.98) 62%, #0B1220 100%)',
+        borderColor: 'rgba(148, 163, 184, 0.16)',
       }}
     >
-      {/* Sol en perspective qui avance vers nous */}
-      <div className="perspective-floor-wrap absolute inset-0" aria-hidden="true">
-        <div className="perspective-floor-grid perspective-floor-dark" />
-      </div>
+      <div className="relative z-10 mx-auto max-w-6xl">
+        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-400">
+              FastLivrô en conditions réelles
+            </p>
+            <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-4xl">
+              {story.headline}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+              {story.caption}
+            </p>
+          </div>
 
-      <div className="relative z-10 mx-auto max-w-5xl">
-        <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF8659]">
-            Voir la connexion en action
-          </p>
-          <h2 className="mt-3 text-2xl font-normal uppercase tracking-wide text-white sm:text-4xl">
-            Un trajet. Deux écrans. Zéro incertitude.
-          </h2>
-
-          {/* Onglets par public avec durée réelle */}
+          {/* Onglets par public */}
           <div
             role="tablist"
-            aria-label="Choisir un aperçu par public"
-            className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 p-1.5 backdrop-blur-sm"
+            aria-label="Choisir le point de vue"
+            className="inline-flex shrink-0 flex-wrap items-center gap-1.5 rounded-full border border-white/15 bg-white/5 p-1.5 backdrop-blur-sm"
           >
-            {TABS.map((tab) => {
-              const selected = tab.id === activeTab;
+            {(['expediteurs', 'livreurs'] as const).map((tabKey) => {
+              const item = STORIES[tabKey];
+              const selected = tabKey === activeTab;
               return (
                 <button
-                  key={tab.id}
+                  key={tabKey}
                   type="button"
                   role="tab"
                   aria-selected={selected}
                   onClick={() => {
-                    setActiveTab(tab.id);
-                    setProgress(0);
-                    setPlaying(false);
+                    setActiveTab(tabKey);
+                    setStepIdx(0);
                   }}
-                  className="nomax-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold"
+                  className="nomax-btn inline-flex min-h-[44px] items-center rounded-full px-5 text-sm font-semibold"
                   style={{
                     backgroundColor: selected ? '#F05A28' : 'transparent',
-                    color: selected ? '#FFFFFF' : 'rgba(255, 244, 238, 0.78)',
+                    color: selected ? '#FFFFFF' : 'rgba(226, 232, 240, 0.82)',
                   }}
                 >
-                  <span>{tab.label}</span>
-                  <span className="font-mono text-xs opacity-80">{tab.duration}</span>
+                  {item.label}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Écran 16:9 qui se redresse au défilement */}
-        <div className="film-screen-stage relative mx-auto mt-10 aspect-video w-full max-w-4xl overflow-hidden rounded-[14px] border border-white/15 bg-[#1B120E] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.8)]">
-          {/* Scène SVG interactive : A (Expéditeur) et B (Livreur) se rejoignent autour du logo FastLivrô */}
-          <svg
-            viewBox="0 0 960 540"
-            className="h-full w-full"
-            role="img"
-            aria-label={`Animation FastLivrô pour ${currentTab.label}`}
-          >
-            <defs>
-              <radialGradient id="nomaxCenterGlow" cx="50%" cy="50%" r="48%">
-                <stop offset="0%" stopColor="#F05A28" stopOpacity={met ? '0.45' : '0.18'} />
-                <stop offset="100%" stopColor="#F05A28" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-
-            {/* Quadrillage discret interne */}
-            <rect width="960" height="540" fill="#18100C" />
-            <circle cx="480" cy="260" r="240" fill="url(#nomaxCenterGlow)" />
-
-            {/* Piste de trajectoire */}
-            <path
-              d="M 150 260 Q 315 140 480 260"
-              fill="none"
-              stroke="rgba(56, 214, 204, 0.22)"
-              strokeWidth="3"
-              strokeDasharray="6 8"
+        {/* Scène photographique 16:9 réaliste + carte de suivi en direct */}
+        <div className="relative mt-9 overflow-hidden rounded-[14px] border border-white/15 bg-[#0F172A]">
+          <div className="relative aspect-[16/10] w-full sm:aspect-video">
+            <img
+              key={story.imageSrc}
+              src={story.imageSrc}
+              alt={story.imageAlt}
+              className="h-full w-full object-cover object-center transition-opacity duration-500"
             />
-            <path
-              d="M 810 260 Q 645 140 480 260"
-              fill="none"
-              stroke="rgba(255, 134, 89, 0.22)"
-              strokeWidth="3"
-              strokeDasharray="6 8"
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1220]/90 via-[#0B1220]/25 to-transparent"
             />
 
-            {/* Arc actif Rôle A (Teal) vers le centre */}
-            <path
-              d="M 150 260 Q 315 140 480 260"
-              fill="none"
-              stroke="#38D6CC"
-              strokeWidth="4"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray="100"
-              strokeDashoffset={100 - half * 100}
-            />
-
-            {/* Arc actif Rôle B (Orange FastLivrô) vers le centre */}
-            <path
-              d="M 810 260 Q 645 140 480 260"
-              fill="none"
-              stroke="#FF8659"
-              strokeWidth="4"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray="100"
-              strokeDashoffset={100 - half * 100}
-            />
-
-            {/* Nœud Expéditeur (gauche) */}
-            <g transform="translate(150, 260)">
-              <circle r="34" fill="#122626" stroke="#38D6CC" strokeWidth="2.5" />
-              <rect x="-11" y="-11" width="22" height="22" rx="4" fill="#38D6CC" />
-              <text
-                y="62"
-                textAnchor="middle"
-                fill="#FAF4EF"
-                fontSize="15"
-                fontWeight="600"
-                fontFamily="Plus Jakarta Sans, sans-serif"
-              >
-                {activeTab === 'expediteurs' ? 'Expéditeur · Cocody' : 'Colis prêt · Yopougon'}
-              </text>
-            </g>
-
-            {/* Nœud Livreur (droite) */}
-            <g transform="translate(810, 260)">
-              <circle r="34" fill="#2C1A13" stroke="#FF8659" strokeWidth="2.5" />
-              <polygon points="-8,-10 12,0 -8,10 -3,0" fill="#FF8659" />
-              <text
-                y="62"
-                textAnchor="middle"
-                fill="#FAF4EF"
-                fontSize="15"
-                fontWeight="600"
-                fontFamily="Plus Jakarta Sans, sans-serif"
-              >
-                {activeTab === 'expediteurs' ? 'Livreur proche · Moto' : 'Vous · Gain net affiché'}
-              </text>
-            </g>
-
-            {/* Centre : Logo FastLivrô + onde de rencontre */}
-            <g transform="translate(480, 260)">
-              {met && (
-                <circle
-                  r={46 + (progress - 0.68) * 140}
-                  fill="none"
-                  stroke="#FF8659"
-                  strokeWidth="2"
-                  opacity={Math.max(0, 1 - (progress - 0.68) * 3)}
-                />
-              )}
-              <circle
-                r="46"
-                fill={met ? '#F05A28' : '#241813'}
-                stroke={met ? '#FFB396' : 'rgba(255,255,255,0.22)'}
-                strokeWidth="2.5"
-              />
-              <text
-                y="5"
-                textAnchor="middle"
-                fill="#FFFFFF"
-                fontSize="13"
-                fontWeight="800"
-                letterSpacing="0.8"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                FastLivrô
-              </text>
-            </g>
-
-            {/* Légende bas d'écran */}
-            <text
-              x="480"
-              y="435"
-              textAnchor="middle"
-              fill="#FAF4EF"
-              fontSize="20"
-              fontWeight="600"
-              fontFamily="Plus Jakarta Sans, sans-serif"
-            >
-              {currentTab.headline}
-            </text>
-            <text
-              x="480"
-              y="470"
-              textAnchor="middle"
-              fill="rgba(250, 244, 239, 0.7)"
-              fontSize="14"
-              fontFamily="Plus Jakarta Sans, sans-serif"
-            >
-              {met
-                ? 'Mise en relation confirmée · Suivi GPS actif + code PIN 4 chiffres'
-                : 'Appuyez sur Lecture pour voir la mise en relation en direct'}
-            </text>
-          </svg>
-
-          {/* Bouton lecture central (jamais de lecture auto avec son) */}
-          {!playing && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-              <button
-                type="button"
-                onClick={handleTogglePlay}
-                aria-label={progress >= 1 ? 'Rejouer la démonstration' : 'Lancer la démonstration'}
-                className="nomax-btn flex h-20 w-20 items-center justify-center rounded-full border border-white/30 bg-[#F05A28] text-white shadow-[0_18px_40px_rgba(240,90,40,0.5)] hover:bg-[#ff6d3d]"
-              >
-                {progress >= 1 ? (
-                  <RotateCcw className="h-8 w-8" />
-                ) : (
-                  <Play className="ml-1 h-8 w-8 fill-current" />
-                )}
-              </button>
-            </div>
-          )}
-
-          {/* Barre de contrôle discrète en bas quand actif */}
-          {playing && (
+            {/* Contrôle lecture / pause discret en haut à droite */}
             <button
               type="button"
-              onClick={handleTogglePlay}
-              aria-label="Mettre en pause la démonstration"
-              className="nomax-btn absolute bottom-4 right-4 inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-black/60 px-4 text-xs font-bold text-white backdrop-blur-md"
+              onClick={() => setPlaying((v) => !v)}
+              aria-label={playing ? 'Mettre en pause le scénario' : 'Lire le scénario'}
+              className="nomax-btn absolute right-3 top-3 inline-flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-[#0B1220]/75 px-3.5 text-xs font-bold text-white backdrop-blur-md sm:right-5 sm:top-5"
             >
-              <Pause className="h-4 w-4" />
-              Pause
+              {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              <span>{playing ? 'En direct' : 'Lecture'}</span>
             </button>
-          )}
 
-          {/* Barre de progression 3 px */}
-          <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10">
-            <div
-              className="h-full origin-left bg-[#F05A28]"
-              style={{ transform: `scaleX(${progress})` }}
-            />
+            {/* Carte de statut réaliste en bas de l'image */}
+            <div className="absolute inset-x-3 bottom-3 sm:inset-x-6 sm:bottom-6">
+              <div
+                key={`${activeTab}-${stepIdx}`}
+                className="flex flex-col justify-between gap-3 rounded-xl border border-white/15 bg-[#0B1220]/85 p-4 backdrop-blur-md sm:flex-row sm:items-center sm:p-5"
+              >
+                <div className="flex items-start gap-3.5">
+                  <span
+                    className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${ACCENT_CLASSES[currentMoment.accent]}`}
+                  >
+                    {currentMoment.accent === 'green' ? (
+                      <CheckCircle2 className="h-5 w-5" />
+                    ) : currentMoment.accent === 'blue' ? (
+                      <MapPin className="h-5 w-5" />
+                    ) : activeTab === 'livreurs' ? (
+                      <Wallet className="h-5 w-5" />
+                    ) : (
+                      <ShieldCheck className="h-5 w-5" />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] font-bold text-sky-400">
+                        ÉTAPE {currentMoment.step}
+                      </span>
+                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                        {currentMoment.badge}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm font-bold text-white sm:text-base">
+                      {currentMoment.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-300 sm:text-sm">
+                      {currentMoment.detail}
+                    </p>
+                  </div>
+                </div>
+
+                {story.external ? (
+                  <a
+                    href={story.ctaHref}
+                    className="nomax-btn inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#F05A28] px-4 text-xs font-bold text-white hover:bg-[#DC4B1C] sm:text-sm"
+                  >
+                    <span>{story.ctaLabel}</span>
+                    <ArrowRight className="nomax-arrow h-4 w-4" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <Link
+                    href={story.ctaHref}
+                    className="nomax-btn inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#F05A28] px-4 text-xs font-bold text-white hover:bg-[#DC4B1C] sm:text-sm"
+                  >
+                    <span>{story.ctaLabel}</span>
+                    <ArrowRight className="nomax-arrow h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 3 boutons d'étapes cliquables sous la photo */}
+          <div className="grid grid-cols-1 divide-y divide-white/10 border-t border-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            {story.moments.map((moment, idx) => {
+              const isCurrent = idx === stepIdx;
+              return (
+                <button
+                  key={moment.step}
+                  type="button"
+                  onClick={() => {
+                    setStepIdx(idx);
+                    setPlaying(false);
+                  }}
+                  className="flex items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/5"
+                  style={{
+                    backgroundColor: isCurrent ? 'rgba(59, 130, 246, 0.14)' : 'transparent',
+                  }}
+                >
+                  <span
+                    className="font-mono text-xs font-bold"
+                    style={{ color: isCurrent ? '#FF875C' : '#94A3B8' }}
+                  >
+                    {moment.step}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-white sm:text-sm">{moment.badge}</p>
+                    <p className="mt-0.5 truncate text-xs text-slate-400">{moment.title}</p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
-
-        <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-white/75">
-          {currentTab.caption}
-        </p>
       </div>
     </section>
   );

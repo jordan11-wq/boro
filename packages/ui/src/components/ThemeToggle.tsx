@@ -51,20 +51,20 @@ export function ThemeToggle() {
       aria-checked={isDark}
       aria-label={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
       onClick={toggle}
-      className="inline-flex h-11 min-w-[44px] items-center justify-center rounded-full px-1 focus-visible:outline-none"
+      className="inline-flex h-11 min-w-[44px] shrink-0 items-center justify-center rounded-full px-0.5 focus-visible:outline-none"
     >
       <span
         className="relative inline-flex h-[28px] w-[52px] items-center rounded-full border p-[2px] transition-colors duration-300"
         style={{
-          borderColor: 'var(--border-strong)',
-          backgroundColor: 'var(--surface-muted)',
+          borderColor: 'var(--border-strong, rgba(15, 23, 42, 0.2))',
+          backgroundColor: 'var(--surface-muted, #E2E8F0)',
         }}
       >
         <span
           className="flex h-[22px] w-[22px] items-center justify-center rounded-full shadow-sm transition-transform duration-300"
           style={{
-            backgroundColor: 'var(--surface)',
-            color: 'var(--brand-text)',
+            backgroundColor: 'var(--surface, #FFFFFF)',
+            color: isDark ? '#60A5FA' : '#F05A28',
             transform: isDark ? 'translateX(24px)' : 'translateX(0px)',
             transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
           }}

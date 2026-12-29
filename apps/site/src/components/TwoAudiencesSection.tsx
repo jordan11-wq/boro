@@ -82,8 +82,8 @@ export function TwoAudiencesSection() {
                 className="relative flex h-56 items-end justify-center overflow-hidden px-6 pt-8"
                 style={{ backgroundColor: item.tintVar }}
               >
-                <div className="w-60 translate-y-4 rounded-t-[28px] border-x-[6px] border-t-[6px] border-[#1b1512] bg-[var(--surface)] p-4 shadow-xl">
-                  <div className="mx-auto mb-3 h-1.5 w-14 rounded-full bg-[#1b1512]/25" />
+                <div className="w-60 translate-y-4 rounded-t-[28px] border-x-[6px] border-t-[6px] border-[#0F172A] bg-[var(--surface)] p-4">
+                  <div className="mx-auto mb-3 h-1.5 w-14 rounded-full bg-[#0F172A]/25" />
                   <div className="flex items-center justify-between text-[11px] font-bold">
                     <span style={{ color: item.accentVar }}>{item.phoneHeader}</span>
                     {item.id === 'expediteurs' ? (

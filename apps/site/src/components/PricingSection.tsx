@@ -253,7 +253,7 @@ export function PricingSection() {
                 <Link
                   href="/devenir-livreur"
                   className="nomax-btn mt-7 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold text-white"
-                  style={{ backgroundColor: plan.recommended ? 'var(--btn-bg)' : '#1b1512' }}
+                  style={{ backgroundColor: plan.recommended ? 'var(--btn-bg)' : '#0F172A' }}
                 >
                   <span>Ouvrir mon compte livreur</span>
                   <ArrowRight className="nomax-arrow h-4 w-4" aria-hidden="true" />

@@ -127,7 +127,7 @@ export function Logo({
               WORDMARK_CLASSES[size],
             )}
             style={{
-              color: resolvedTone === 'light' ? 'var(--text, #1B1512)' : '#FFFFFF',
+              color: resolvedTone === 'light' ? 'var(--text, #0F172A)' : '#FFFFFF',
             }}
           >
             FastLivrô

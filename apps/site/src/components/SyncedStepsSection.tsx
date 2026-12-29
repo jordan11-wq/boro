@@ -1,7 +1,8 @@
 'use client';
 
 import { computeQuote, formatFcfa } from '@boro/core';
-import { CheckCircle2, MapPin, Navigation, ShieldCheck } from 'lucide-react';
+import { RealisticPhoneFrame } from '@boro/ui';
+import { CheckCircle2, MapPin, Navigation, ShieldCheck, Signal, Wifi } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface StepItem {
@@ -187,120 +188,124 @@ export function SyncedStepsSection() {
             })}
           </div>
 
-          {/* Téléphone synchronisé à droite */}
+          {/* Smartphone 2D réaliste synchronisé à droite */}
           <div className="flex justify-center md:col-span-5">
-            <div className="phone-frame w-full max-w-[300px]">
-              <div className="phone-screen p-[6cqw] pt-[12cqw]">
-                <div className="pointer-events-none absolute left-1/2 top-[3.4cqw] z-30 h-[3.8cqw] w-[24cqw] -translate-x-1/2 rounded-full bg-[#0F172A]" />
+            <RealisticPhoneFrame className="w-full max-w-[290px]">
+              <div className="flex h-full flex-col justify-between bg-white text-[#0F172A]">
+                {/* Barre système + Dynamic Island */}
+                <div className="flex items-center justify-between px-[5.5cqw] pt-[3.2cqw] pb-[1.4cqw] text-[3cqw] font-bold text-[#0F172A]">
+                  <span>9:41</span>
+                  <div className="flex h-[4.4cqw] w-[26cqw] items-center justify-end rounded-full bg-[#090D16] px-[2.2cqw]">
+                    <span className="h-[2cqw] w-[2cqw] rounded-full bg-[#1E3A5F] ring-[0.6cqw] ring-[#1E293B]" />
+                  </div>
+                  <div className="flex items-center gap-[1.3cqw]">
+                    <Signal className="h-[3cqw] w-[3cqw]" />
+                    <Wifi className="h-[3cqw] w-[3cqw]" />
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between px-[5.5cqw] pt-[3cqw] pb-[4.5cqw]">
                   {active === 0 && (
-                    <div className="flex h-full flex-col justify-between">
+                    <>
                       <div className="space-y-[3.8cqw]">
-                        <span
-                          className="inline-block rounded-full px-[3cqw] py-[1cqw] text-[3.3cqw] font-bold uppercase text-white"
-                          style={{ backgroundColor: 'var(--role-a)' }}
-                        >
+                        <span className="inline-block rounded-full bg-[#1D4ED8] px-[3cqw] py-[1cqw] text-[3.1cqw] font-bold uppercase text-white">
                           Étape 01 · Demande
                         </span>
-                        <p className="text-[5cqw] font-bold leading-tight">Nouvelle livraison</p>
-                        <div
-                          className="rounded-[4cqw] border p-[4cqw]"
-                          style={{
-                            borderColor: 'var(--brand)',
-                            backgroundColor: 'var(--surface-muted)',
-                          }}
-                        >
-                          <p className="text-[3cqw] font-semibold uppercase" style={{ color: 'var(--text-secondary)' }}>
+                        <p className="text-[4.8cqw] font-extrabold leading-tight text-[#0F172A]">
+                          Nouvelle livraison
+                        </p>
+                        <div className="rounded-[4cqw] border border-[#F05A28] bg-[#F8FAFC] p-[3.8cqw]">
+                          <p className="text-[2.9cqw] font-bold uppercase text-[#64748B]">
                             Votre demande
                           </p>
-                          <p className="mt-[1.5cqw] min-h-[11cqw] text-[3.8cqw] font-bold leading-snug">
+                          <p className="mt-[1.4cqw] min-h-[11cqw] text-[3.6cqw] font-bold leading-snug text-[#0F172A]">
                             {TYPED_QUERY.slice(0, typedLen)}
-                            <span className="ml-0.5 inline-block h-[4cqw] w-[0.7cqw] animate-pulse bg-[var(--brand)] align-middle" />
+                            <span className="ml-0.5 inline-block h-[3.8cqw] w-[0.7cqw] animate-pulse bg-[#F05A28] align-middle" />
                           </p>
                         </div>
-                        <div className="flex items-center gap-[2cqw] text-[3.4cqw]" style={{ color: 'var(--text-secondary)' }}>
-                          <MapPin className="h-[3.8cqw] w-[3.8cqw]" style={{ color: 'var(--role-a)' }} />
+                        <div className="flex items-center gap-[2cqw] text-[3.2cqw] font-semibold text-[#475569]">
+                          <MapPin className="h-[3.6cqw] w-[3.6cqw] text-[#1D4ED8]" />
                           <span>21 communes du Grand Abidjan</span>
                         </div>
                       </div>
-                      <div
-                        className="rounded-[3.5cqw] py-[3cqw] text-center text-[3.8cqw] font-bold text-white"
-                        style={{ backgroundColor: 'var(--brand)' }}
-                      >
-                        Calculer le prix fixe
+                      <div className="space-y-[2.2cqw]">
+                        <div className="rounded-[3.4cqw] bg-[#F05A28] py-[2.8cqw] text-center text-[3.6cqw] font-bold text-white">
+                          Calculer le prix fixe
+                        </div>
+                        <div className="mx-auto h-[1.1cqw] w-[32cqw] rounded-full bg-[#0F172A]/20" />
                       </div>
-                    </div>
+                    </>
                   )}
 
                   {active === 1 && (
-                    <div className="flex h-full flex-col justify-between">
+                    <>
                       <div className="space-y-[3.8cqw]">
-                        <span
-                          className="inline-block rounded-full px-[3cqw] py-[1cqw] text-[3.3cqw] font-bold uppercase text-white"
-                          style={{ backgroundColor: 'var(--role-b)' }}
-                        >
+                        <span className="inline-block rounded-full bg-[#F05A28] px-[3cqw] py-[1cqw] text-[3.1cqw] font-bold uppercase text-white">
                           Étape 02 · Prix fixe
                         </span>
-                        <p className="text-[5cqw] font-bold leading-tight">Devis serveur garanti</p>
-                        <div
-                          className="rounded-[4.5cqw] border p-[4.5cqw]"
-                          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-tint-b)' }}
-                        >
-                          <p className="text-[3.3cqw]" style={{ color: 'var(--text-secondary)' }}>
+                        <p className="text-[4.8cqw] font-extrabold leading-tight text-[#0F172A]">
+                          Devis serveur garanti
+                        </p>
+                        <div className="rounded-[4.2cqw] border border-[#F05A28]/25 bg-[#FFF4EE] p-[4.2cqw]">
+                          <p className="text-[3.1cqw] font-semibold text-[#475569]">
                             Moto · {sampleQuote.billedKm} km · Abidjan
                           </p>
-                          <p className="mt-[1cqw] font-mono text-[8cqw] font-extrabold" style={{ color: 'var(--brand-text)' }}>
+                          <p className="mt-[1cqw] font-mono text-[7.6cqw] font-extrabold text-[#EA580C]">
                             {formatFcfa(sampleQuote.totalFcfa)}
                           </p>
-                          <p className="mt-[1.5cqw] text-[3.2cqw] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                          <p className="mt-[1.4cqw] text-[3cqw] font-semibold text-[#64748B]">
                             Wave · Orange Money · MTN · Moov · Espèces
                           </p>
                         </div>
                       </div>
-                      <div
-                        className="flex items-center justify-center gap-[2cqw] rounded-[3.5cqw] py-[3cqw] text-[3.7cqw] font-bold text-white"
-                        style={{ backgroundColor: 'var(--role-a)' }}
-                      >
-                        <Navigation className="h-[4cqw] w-[4cqw]" />
-                        Livreur trouvé à 4 min
+                      <div className="space-y-[2.2cqw]">
+                        <div className="flex items-center justify-center gap-[2cqw] rounded-[3.4cqw] bg-[#1D4ED8] py-[2.8cqw] text-[3.5cqw] font-bold text-white">
+                          <Navigation className="h-[3.8cqw] w-[3.8cqw]" />
+                          Livreur trouvé à 4 min
+                        </div>
+                        <div className="mx-auto h-[1.1cqw] w-[32cqw] rounded-full bg-[#0F172A]/20" />
                       </div>
-                    </div>
+                    </>
                   )}
 
                   {active === 2 && (
-                    <div className="flex h-full flex-col justify-between">
-                      <div className="space-y-[3.8cqw]">
-                        <span className="inline-block rounded-full bg-emerald-600 px-[3cqw] py-[1cqw] text-[3.3cqw] font-bold uppercase text-white">
+                    <>
+                      <div className="space-y-[3.5cqw]">
+                        <span className="inline-block rounded-full bg-emerald-600 px-[3cqw] py-[1cqw] text-[3.1cqw] font-bold uppercase text-white">
                           Étape 03 · Remise sécurisée
                         </span>
-                        <p className="text-[5cqw] font-bold leading-tight">Suivi en direct & PIN</p>
-                        <div
-                          className="space-y-[2.5cqw] rounded-[4.5cqw] border p-[4cqw]"
-                          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-muted)' }}
-                        >
-                          <div className="flex items-center gap-[2cqw] text-[3.5cqw] font-bold">
-                            <CheckCircle2 className="h-[4cqw] w-[4cqw] text-emerald-500" />
+                        <p className="text-[4.8cqw] font-extrabold leading-tight text-[#0F172A]">
+                          Suivi en direct &amp; PIN
+                        </p>
+                        <div className="space-y-[2.4cqw] rounded-[4.2cqw] border border-[#E2E8F0] bg-[#F8FAFC] p-[3.8cqw]">
+                          <div className="flex items-center gap-[2cqw] text-[3.4cqw] font-bold text-[#0F172A]">
+                            <CheckCircle2 className="h-[3.8cqw] w-[3.8cqw] text-emerald-500" />
                             <span>Photo prise au ramassage</span>
                           </div>
-                          <div className="flex items-center gap-[2cqw] text-[3.5cqw] font-bold">
-                            <CheckCircle2 className="h-[4cqw] w-[4cqw] text-emerald-500" />
+                          <div className="flex items-center gap-[2cqw] text-[3.4cqw] font-bold text-[#0F172A]">
+                            <CheckCircle2 className="h-[3.8cqw] w-[3.8cqw] text-emerald-500" />
                             <span>Position GPS partagée</span>
                           </div>
-                          <div className="flex items-center gap-[2cqw] text-[3.5cqw] font-bold">
-                            <ShieldCheck className="h-[4cqw] w-[4cqw]" style={{ color: 'var(--brand)' }} />
+                          <div className="flex items-center gap-[2cqw] text-[3.4cqw] font-bold text-[#0F172A]">
+                            <ShieldCheck className="h-[3.8cqw] w-[3.8cqw] text-[#F05A28]" />
                             <span>Code PIN destinataire : 4829</span>
                           </div>
                         </div>
                       </div>
-                      <div className="rounded-[3.5cqw] bg-emerald-600 py-[3cqw] text-center text-[3.8cqw] font-bold text-white">
-                        Colis livré & photo archivée
+                      <div className="space-y-[2.2cqw]">
+                        <div className="rounded-[3.4cqw] bg-emerald-600 py-[2.8cqw] text-center text-[3.6cqw] font-bold text-white">
+                          Colis livré &amp; photo archivée
+                        </div>
+                        <div className="mx-auto h-[1.1cqw] w-[32cqw] rounded-full bg-[#0F172A]/20" />
                       </div>
-                    </div>
+                    </>
                   )}
                 </div>
               </div>
-            </div>
+            </RealisticPhoneFrame>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
   );
 }

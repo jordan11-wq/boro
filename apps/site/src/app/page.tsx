@@ -53,7 +53,7 @@ export default function HomePage() {
               className="nomax-hero-enter-delay-1 mt-5 max-w-xl text-base leading-relaxed sm:text-lg"
               style={{ color: 'var(--text-secondary)' }}
             >
-              Livraison de colis à la demande partout à Abidjan — moto, tricycle, voiture, bâchée,
+              Livraison de colis à la demande partout à Abidjan : moto, tricycle, voiture, bâchée,
               fourgonnette ou camion. Vous voyez le prix fixe en FCFA avant de confirmer, puis vous
               suivez votre colis jusqu&apos;à la remise.
             </p>

@@ -51,20 +51,45 @@
   }
 }
 
-/* Adaptation automatique du thème sombre bleu nuit dans l'App Client */
-[data-theme='dark'] .client-surface {
+/* Adaptation automatique du thème sombre bleu nuit dans toute l'App Client */
+[data-theme='dark'] .client-surface,
+[data-theme='dark'] .bg-white {
   background-color: var(--surface) !important;
   color: var(--text) !important;
   border-color: var(--border) !important;
 }
 
-[data-theme='dark'] .client-canvas {
+[data-theme='dark'] .client-canvas,
+[data-theme='dark'] .bg-\[\#FAF8F5\],
+[data-theme='dark'] .bg-\[\#F6F4F0\],
+[data-theme='dark'] .bg-\[\#F4F7FB\] {
   background-color: var(--bg) !important;
   color: var(--text) !important;
 }
 
-[data-theme='dark'] .client-muted-text {
+[data-theme='dark'] .client-muted-text,
+[data-theme='dark'] .text-ink-500,
+[data-theme='dark'] .text-ink-600,
+[data-theme='dark'] .text-ink-700 {
   color: var(--text-secondary) !important;
+}
+
+[data-theme='dark'] .text-ink-950,
+[data-theme='dark'] .text-ink-900 {
+  color: var(--text) !important;
+}
+
+[data-theme='dark'] .border-\[\#EAE6E0\],
+[data-theme='dark'] .border-\[\#E5E0D8\],
+[data-theme='dark'] .border-\[\#F0ECE6\] {
+  border-color: var(--border) !important;
+}
+
+/* Garder les écrans de smartphone nets en blanc même en mode sombre */
+[data-theme='dark'] .phone-screen,
+[data-theme='dark'] .phone-screen .bg-white {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
 }
 
 /* ========================================================================= */
@@ -272,23 +297,23 @@
 }
 
 /* ========================================================================= */
-/* SMARTPHONES RÉALISTES — COQUE FINE BLEU NUIT, SANS OMBRE GRISE NI 3D      */
+/* SMARTPHONES 2D RÉALISTES — RAIL TITANE FIN, ZÉRO OMBRE GRISE, ZÉRO 3D     */
 /* ========================================================================= */
 .phone-frame {
   container-type: inline-size;
-  border-radius: 13cqw;
-  padding: 2.8cqw;
-  background: #0f172a;
-  border: 1.5px solid rgba(148, 163, 184, 0.32);
-  box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.26);
+  border-radius: 13.5cqw;
+  padding: 2.2cqw;
+  background: linear-gradient(155deg, #334155 0%, #0f172a 48%, #1e293b 100%);
+  border: 1.5px solid #475569;
+  box-shadow: none;
   position: relative;
 }
 
 .phone-screen {
   position: relative;
-  border-radius: 10.5cqw;
+  border-radius: 11.2cqw;
   overflow: hidden;
-  aspect-ratio: 9 / 19.2;
+  aspect-ratio: 9 / 19.3;
   background: #ffffff;
   color: #0f172a;
 }
@@ -304,6 +329,60 @@
 
 .phone-slide-in {
   animation: phoneSlideInRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes phoneFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes phoneFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 7px, 0);
+  }
+}
+
+.phone-float-a {
+  animation: phoneFloatA 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.phone-float-b {
+  animation: phoneFloatB 6.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes phoneRouteFlow {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+
+.phone-route-dash {
+  animation: phoneRouteFlow 1.8s linear infinite;
+}
+
+@keyframes phoneMapCourierGlide {
+  0%,
+  100% {
+    transform: translate3d(-18px, -12px, 0);
+  }
+  50% {
+    transform: translate3d(24px, 12px, 0);
+  }
+}
+
+.phone-map-courier {
+  animation: phoneMapCourierGlide 4.8s ease-in-out infinite;
 }
 
 .is-paused-anim,
@@ -322,7 +401,11 @@
   .boro-route-flow,
   .boro-radar-ping,
   .boro-glow-drift,
-  .phone-slide-in {
+  .phone-slide-in,
+  .phone-float-a,
+  .phone-float-b,
+  .phone-route-dash,
+  .phone-map-courier {
     animation: none !important;
   }
 }

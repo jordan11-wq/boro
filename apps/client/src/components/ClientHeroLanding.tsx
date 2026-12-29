@@ -284,7 +284,7 @@ export function ClientHeroLanding() {
             </h1>
 
             <p className="boro-hero-rise-2 client-muted-text mt-4 max-w-lg text-sm font-medium leading-relaxed text-ink-600 sm:text-lg">
-              Les expéditeurs cherchent des livreurs, les livreurs cherchent des colis — FastLivrô
+              Les expéditeurs cherchent des livreurs, les livreurs cherchent des colis. FastLivrô
               les relie en temps réel à prix fixe dès 1 000 FCFA avec suivi GPS et code PIN.
             </p>
 
@@ -327,18 +327,18 @@ export function ClientHeroLanding() {
         {/* BARRE REPÈRES CLÉS RÉELS */}
         <section
           aria-label="Repères FastLivrô Abidjan"
-          className="relative z-20 -mt-9 rounded-2xl border border-[#E5E0D8] bg-white px-4 py-4 text-ink-950 shadow-elevated sm:px-10 sm:py-5"
+          className="client-surface relative z-20 -mt-9 rounded-2xl border border-slate-200/80 bg-white px-4 py-4 text-ink-950 shadow-elevated sm:px-10 sm:py-5"
         >
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#ECE7E0]">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-slate-200/60">
             {HERO_PILLARS.map((pillar) => (
               <div
                 key={pillar.line1}
                 className="flex items-center justify-center gap-2.5 px-1 sm:gap-3.5 lg:px-6"
               >
-                <span className="font-mono text-xl font-extrabold tracking-tight text-[#1B1512] sm:text-2xl">
+                <span className="font-mono text-xl font-extrabold tracking-tight sm:text-2xl">
                   {pillar.value}
                 </span>
-                <span className="text-[11px] font-semibold leading-snug text-ink-500 sm:text-xs">
+                <span className="client-muted-text text-[11px] font-semibold leading-snug text-ink-500 sm:text-xs">
                   {pillar.line1}
                   <br />
                   {pillar.line2}
@@ -353,10 +353,10 @@ export function ClientHeroLanding() {
         {/* ================================================================= */}
         <section className="mx-auto max-w-[1160px] py-10 sm:py-16">
           <FadeInView className="mx-auto max-w-2xl text-center">
-            <h2 className="text-2xl font-extrabold tracking-tight text-[#1B2A4E] sm:text-4xl">
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
               Comment envoyer un colis avec FastLivrô
             </h2>
-            <p className="mt-2 text-sm text-ink-500 sm:text-base">
+            <p className="client-muted-text mt-2 text-sm text-ink-500 sm:text-base">
               Trois étapes simples pour expédier un colis partout à Abidjan, sans négociation.
             </p>
           </FadeInView>
@@ -366,22 +366,22 @@ export function ClientHeroLanding() {
               const Icon = item.icon;
               return (
                 <FadeInView key={item.step}>
-                  <div className="boro-card-lift flex h-full flex-col justify-between rounded-2xl border border-[#E5E0D8] bg-white p-5 shadow-card sm:p-6">
+                  <div className="boro-card-lift client-surface flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6">
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
                           <Icon className="h-5 w-5" />
                         </span>
-                        <span className="font-mono text-2xl font-bold text-ink-200">
+                        <span className="font-mono text-2xl font-bold text-slate-300">
                           {item.step}
                         </span>
                       </div>
-                      <h3 className="mt-4 text-lg font-extrabold text-ink-950">{item.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-ink-500">
+                      <h3 className="mt-4 text-lg font-extrabold">{item.title}</h3>
+                      <p className="client-muted-text mt-2 text-sm leading-relaxed text-ink-500">
                         {item.description}
                       </p>
                     </div>
-                    <div className="mt-5 flex items-center gap-2 border-t border-surface-border pt-3.5 text-xs font-bold text-ink-700">
+                    <div className="client-muted-text mt-5 flex items-center gap-2 border-t border-slate-200/50 pt-3.5 text-xs font-bold text-ink-700">
                       <CheckCircle2 className="h-4 w-4 text-status-success-fg" />
                       <span>{item.meta}</span>
                     </div>
@@ -397,13 +397,13 @@ export function ClientHeroLanding() {
         {/* ================================================================= */}
         <section className="mx-auto max-w-[1160px] pb-12 sm:pb-16">
           <FadeInView>
-            <div className="space-y-6 rounded-2xl border border-[#E5E0D8] bg-white p-5 shadow-card sm:p-8">
+            <div className="client-surface space-y-6 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-xl font-extrabold tracking-tight text-[#1B2A4E] sm:text-2xl">
+                  <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
                     Estimez votre prix avant de commander
                   </h2>
-                  <p className="mt-1 text-sm text-ink-500">
+                  <p className="client-muted-text mt-1 text-sm text-ink-500">
                     Moto dès 1 000 FCFA (5 km inclus, puis 50 FCFA/km · −20 % au-delà de 20 km).
                   </p>
                 </div>
@@ -412,7 +412,7 @@ export function ClientHeroLanding() {
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <div className="space-y-2.5">
-                  <p className="text-xs font-bold uppercase tracking-wide text-ink-500">
+                  <p className="client-muted-text text-xs font-bold uppercase tracking-wide text-ink-500">
                     1. Exemple de trajet à Abidjan
                   </p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -425,12 +425,12 @@ export function ClientHeroLanding() {
                           onClick={() => setSelectedRouteId(route.id)}
                           className={
                             isActive
-                              ? 'flex items-center justify-between rounded-2xl border-2 border-brand-500 bg-brand-50/70 px-4 py-3 text-left text-sm font-bold text-ink-950 shadow-sm transition-all'
-                              : 'flex items-center justify-between rounded-2xl border border-[#E5E0D8] bg-[#F6F4F0] px-4 py-3 text-left text-sm font-semibold text-ink-700 transition-all hover:border-ink-200 hover:bg-surface-muted'
+                              ? 'flex items-center justify-between rounded-2xl border-2 border-brand-500 bg-brand-500/10 px-4 py-3 text-left text-sm font-bold shadow-sm transition-all'
+                              : 'client-surface flex items-center justify-between rounded-2xl border border-slate-200/80 bg-slate-50 px-4 py-3 text-left text-sm font-semibold transition-all hover:border-brand-300'
                           }
                         >
                           <span className="truncate">{route.label}</span>
-                          <span className="ml-2 shrink-0 font-mono text-xs font-bold text-ink-500">
+                          <span className="client-muted-text ml-2 shrink-0 font-mono text-xs font-bold text-ink-500">
                             {route.distanceMeters / 1000} km
                           </span>
                         </button>
@@ -441,7 +441,7 @@ export function ClientHeroLanding() {
 
                 <div className="space-y-4">
                   <div className="space-y-2.5">
-                    <p className="text-xs font-bold uppercase tracking-wide text-ink-500">
+                    <p className="client-muted-text text-xs font-bold uppercase tracking-wide text-ink-500">
                       2. Choisissez votre véhicule
                     </p>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -455,15 +455,15 @@ export function ClientHeroLanding() {
                             onClick={() => setSelectedVehicle(vt)}
                             className={
                               isActive
-                                ? 'flex flex-col items-center rounded-2xl border-2 border-brand-500 bg-brand-50/60 p-2.5 text-center shadow-sm transition-all'
-                                : 'flex flex-col items-center rounded-2xl border border-[#E5E0D8] bg-white p-2.5 text-center transition-all hover:border-ink-200 hover:bg-[#F6F4F0]'
+                                ? 'flex flex-col items-center rounded-2xl border-2 border-brand-500 bg-brand-500/10 p-2.5 text-center shadow-sm transition-all'
+                                : 'client-surface flex flex-col items-center rounded-2xl border border-slate-200/80 bg-white p-2.5 text-center transition-all hover:border-brand-300'
                             }
                           >
                             <VehicleIllustration type={vt} className="h-9 w-12" />
-                            <span className="mt-1 text-xs font-extrabold text-ink-950">
+                            <span className="mt-1 text-xs font-extrabold">
                               {meta.label}
                             </span>
-                            <span className="font-mono text-[10px] font-medium text-ink-500">
+                            <span className="client-muted-text font-mono text-[10px] font-medium text-ink-500">
                               Max {meta.maxWeightKg} kg
                             </span>
                           </button>
@@ -474,7 +474,7 @@ export function ClientHeroLanding() {
 
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-bold uppercase tracking-wide text-ink-500">
+                      <p className="client-muted-text text-xs font-bold uppercase tracking-wide text-ink-500">
                         3. Frais de priorité (optionnel)
                       </p>
                       <span className="rounded-pill bg-status-success-bg px-2.5 py-0.5 text-[11px] font-bold text-status-success-fg">
@@ -491,8 +491,8 @@ export function ClientHeroLanding() {
                             onClick={() => setSelectedBoost(boost)}
                             className={
                               isActive
-                                ? 'rounded-xl border-2 border-[#121726] bg-[#121726] px-2 py-2 font-mono text-xs font-bold text-white shadow-card transition-all'
-                                : 'rounded-xl border border-[#E5E0D8] bg-[#F6F4F0] px-2 py-2 font-mono text-xs font-semibold text-ink-700 transition-all hover:border-brand-300'
+                                ? 'rounded-xl border-2 border-[#1D4ED8] bg-[#1D4ED8] px-2 py-2 font-mono text-xs font-bold text-white shadow-card transition-all'
+                                : 'client-surface rounded-xl border border-slate-200/80 bg-slate-50 px-2 py-2 font-mono text-xs font-semibold transition-all hover:border-brand-300'
                             }
                           >
                             {boost === 0 ? 'Standard' : `+${formatFcfa(boost)}`}
@@ -504,7 +504,7 @@ export function ClientHeroLanding() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#121726] p-5 text-white">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#0B1220] p-5 text-white">
                 <div>
                   <p className="text-xs font-medium text-white/70">
                     Prix fixe garanti · {VEHICLE_META[selectedVehicle].label} (
@@ -571,8 +571,8 @@ export function ClientHeroLanding() {
           </div>
 
           <div className="mx-auto mt-6 flex max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-white/50">
-            <p>© {new Date().getFullYear()} FastLivrô Côte d&apos;Ivoire — Tous droits réservés.</p>
-            <p>100 % livraison de colis · Abidjan (+225)</p>
+            <p>© {new Date().getFullYear()} FastLivrô Côte d&apos;Ivoire. Tous droits réservés.</p>
+            <p>100 % livraison de colis à Abidjan (+225)</p>
           </div>
         </footer>
       </div>

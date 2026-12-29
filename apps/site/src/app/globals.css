@@ -180,23 +180,23 @@
 }
 
 /* ========================================================================= */
-/* SMARTPHONES RÉALISTES — COQUE FINE BLEU NUIT, SANS OMBRE GRISE NI 3D      */
+/* SMARTPHONES 2D RÉALISTES — RAIL TITANE FIN, ZÉRO OMBRE GRISE, ZÉRO 3D     */
 /* ========================================================================= */
 .phone-frame {
   container-type: inline-size;
-  border-radius: 13cqw;
-  padding: 2.8cqw;
-  background: #0f172a;
-  border: 1.5px solid rgba(148, 163, 184, 0.32);
-  box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.26);
+  border-radius: 13.5cqw;
+  padding: 2.2cqw;
+  background: linear-gradient(155deg, #334155 0%, #0f172a 48%, #1e293b 100%);
+  border: 1.5px solid #475569;
+  box-shadow: none;
   position: relative;
 }
 
 .phone-screen {
   position: relative;
-  border-radius: 10.5cqw;
+  border-radius: 11.2cqw;
   overflow: hidden;
-  aspect-ratio: 9 / 19.2;
+  aspect-ratio: 9 / 19.3;
   background: #ffffff;
   color: #0f172a;
 }
@@ -212,6 +212,60 @@
 
 .phone-slide-in {
   animation: phoneSlideInRight 0.65s var(--ease-nomax) both;
+}
+
+@keyframes phoneFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes phoneFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 7px, 0);
+  }
+}
+
+.phone-float-a {
+  animation: phoneFloatA 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.phone-float-b {
+  animation: phoneFloatB 6.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes phoneRouteFlow {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+
+.phone-route-dash {
+  animation: phoneRouteFlow 1.8s linear infinite;
+}
+
+@keyframes phoneMapCourierGlide {
+  0%,
+  100% {
+    transform: translate3d(-18px, -12px, 0);
+  }
+  50% {
+    transform: translate3d(24px, 12px, 0);
+  }
+}
+
+.phone-map-courier {
+  animation: phoneMapCourierGlide 4.8s ease-in-out infinite;
 }
 
 /* ========================================================================= */
@@ -284,6 +338,10 @@
   .nomax-hero-enter-delay-3,
   .nomax-scroll-reveal,
   .phone-slide-in,
+  .phone-float-a,
+  .phone-float-b,
+  .phone-route-dash,
+  .phone-map-courier,
   .topic-drawer,
   .step-progress-bar {
     animation: none !important;

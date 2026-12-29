@@ -2,7 +2,7 @@
   <rect width="64" height="64" rx="14" fill="#FFFFFF"/>
   <polygon points="36,10 56,21 36,32 16,21" fill="#F6642E"/>
   <polygon points="16,21 36,32 36,54 16,43" fill="#F05A28"/>
-  <polygon points="36,32 56,21 56,43 36,54" fill="#1B1512"/>
+  <polygon points="36,32 56,21 56,43 36,54" fill="#0F172A"/>
   <polygon points="23.2,17 29.2,13.7 49.2,24.7 43.2,28" fill="#0D7D7C"/>
   <polygon points="43.2,28 49.2,24.7 49.2,34.8 43.2,38.1" fill="#0D7D7C"/>
   <path d="M7 28L23 36" stroke="#F05A28" stroke-width="3" stroke-linecap="round"/>

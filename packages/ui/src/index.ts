@@ -25,7 +25,12 @@ export { Countdown, type CountdownProps } from './components/Countdown';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState';
 export { Logo, type LogoProps, type LogoSize, type LogoTone } from './components/Logo';
 export { ParcelCube3D, type ParcelCube3DProps } from './components/ParcelCube3D';
-export { PhoneDuo, type PhoneDuoProps } from './components/PhoneDuo';
+export {
+  PhoneDuo,
+  RealisticPhoneFrame,
+  type PhoneDuoProps,
+  type RealisticPhoneFrameProps,
+} from './components/PhoneDuo';
 export {
   ABIDJAN_COMMUNE_COORDS,
   MapPinPicker,

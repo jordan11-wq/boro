@@ -6,7 +6,7 @@ import { DriverSignupForm } from '@/components/DriverSignupForm';
 import { SITE_LINKS } from '@/lib/links';
 
 export const metadata: Metadata = {
-  title: 'Devenir livreur partenaire – FastLivrô Abidjan',
+  title: 'Devenir livreur partenaire | FastLivrô Abidjan',
   description:
     'Rejoignez FastLivrô Livreur à Abidjan : des courses de colis tous les jours sans chercher de client, prix connu d’avance et retrait chaque jour sur Wave.',
 };
@@ -113,7 +113,14 @@ export default function BecomeDriverPage() {
           <h2 className="text-2xl font-extrabold text-ink-950">Comment démarrer en 4 étapes</h2>
           <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, index) => (
-              <li key={step} className="nomax-card-lift rounded-2xl bg-[#FAF8F5] p-4">
+              <li
+                key={step}
+                className="nomax-card-lift rounded-2xl border p-4"
+                style={{
+                  borderColor: 'var(--border)',
+                  backgroundColor: 'var(--surface-muted)',
+                }}
+              >
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 font-mono text-sm font-bold text-white">
                   {index + 1}
                 </span>

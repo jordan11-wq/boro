@@ -14,7 +14,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'FastLivrô – Livraison de colis à la demande à Abidjan',
+  title: 'FastLivrô | Livraison de colis à la demande à Abidjan',
   description:
     'FastLivrô relie expéditeurs et livreurs en temps réel sur les 21 communes du Grand Abidjan. Prix fixe en FCFA affiché avant validation, suivi GPS en direct et preuve de remise.',
 };

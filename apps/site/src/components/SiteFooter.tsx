@@ -91,7 +91,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} FastLivrô Côte d&apos;Ivoire — 100 % livraison de colis.</p>
+          <p>© {new Date().getFullYear()} FastLivrô Côte d&apos;Ivoire. 100 % livraison de colis.</p>
           <p>Abidjan, Côte d&apos;Ivoire · Mentions &amp; politique de confidentialité disponibles dans l&apos;application.</p>
         </div>
       </footer>

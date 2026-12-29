@@ -88,7 +88,7 @@ const HOW_IT_WORKS = [
     step: '01',
     title: 'Indiquez le départ et l’arrivée',
     description:
-      'Posez vos points sur la carte d’Abidjan avec un repère clair (pharmacie, carrefour, portail) et le numéro +225 du contact.',
+      'Posez vos points sur la carte d’Abidjan avec un repère clair comme une pharmacie, un carrefour ou un portail, et le numéro +225 du contact.',
     meta: 'Adapté aux rues sans nom',
     icon: MapPin,
   },
@@ -96,7 +96,7 @@ const HOW_IT_WORKS = [
     step: '02',
     title: 'Voyez votre prix fixe et commandez',
     description:
-      'Choisissez votre véhicule dès 1 000 FCFA (5 km inclus en moto). Votre commande est envoyée aux livreurs indépendants les plus proches.',
+      'Choisissez votre véhicule dès 1 000 FCFA avec 5 km inclus en moto. Votre commande est envoyée aux livreurs indépendants les plus proches.',
     meta: 'Tarif affiché avant validation',
     icon: MotoIcon,
   },
@@ -307,7 +307,7 @@ export function ClientHeroLanding() {
             <div className="boro-hero-rise-3 client-muted-text mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold text-ink-600 sm:text-sm">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-[#1D4ED8]" />
-                <span>Moto 1 000 FCFA (5 km inclus)</span>
+                <span>Moto dès 1 000 FCFA, 5 km inclus</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Wallet className="h-4 w-4 text-[#F05A28]" />
@@ -404,7 +404,7 @@ export function ClientHeroLanding() {
                     Estimez votre prix avant de commander
                   </h2>
                   <p className="client-muted-text mt-1 text-sm text-ink-500">
-                    Moto dès 1 000 FCFA (5 km inclus, puis 50 FCFA/km · −20 % au-delà de 20 km).
+                    Moto dès 1 000 FCFA avec 5 km inclus, puis 50 FCFA/km et −20 % au-delà de 20 km.
                   </p>
                 </div>
                 <StatusBadge label="Prix fixe garanti" tone="success" />
@@ -475,7 +475,7 @@ export function ClientHeroLanding() {
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="client-muted-text text-xs font-bold uppercase tracking-wide text-ink-500">
-                        3. Frais de priorité (optionnel)
+                        3. Frais de priorité au choix
                       </p>
                       <span className="rounded-pill bg-status-success-bg px-2.5 py-0.5 text-[11px] font-bold text-status-success-fg">
                         100 % pour le livreur
@@ -547,7 +547,7 @@ export function ClientHeroLanding() {
             <div className="space-y-2">
               <Logo size="sm" inverted />
               <p className="text-xs text-white/60">
-                Plateforme 100 % livraison de colis à Abidjan (Côte d&apos;Ivoire).
+                Plateforme 100 % livraison de colis à Abidjan, Côte d&apos;Ivoire.
               </p>
             </div>
 
@@ -572,7 +572,7 @@ export function ClientHeroLanding() {
 
           <div className="mx-auto mt-6 flex max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-white/50">
             <p>© {new Date().getFullYear()} FastLivrô Côte d&apos;Ivoire. Tous droits réservés.</p>
-            <p>100 % livraison de colis à Abidjan (+225)</p>
+            <p>100 % livraison de colis à Abidjan · +225</p>
           </div>
         </footer>
       </div>

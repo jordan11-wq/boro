@@ -68,7 +68,7 @@ const STORIES: Record<
         step: '01',
         badge: 'Ramassage en 4 min',
         title: 'Votre livreur FastLivrô récupère le colis devant chez vous',
-        detail: 'Prix fixe affiché avant validation (1 100 FCFA) et photo de prise en charge.',
+        detail: 'Prix fixe affiché avant validation dès 1 000 FCFA et photo de prise en charge.',
         imageSrc: '/images/story-expediteur.jpg',
         imageAlt: 'Client remettant un colis à un livreur FastLivrô à Cocody, Abidjan',
         accent: 'blue',
@@ -126,7 +126,7 @@ const STORIES: Record<
       {
         step: '01',
         badge: 'Gain net transparent',
-        title: 'Gain net affiché (1 700 FCFA) avant même d’accepter la course',
+        title: 'Gain net affiché avant même d’accepter la course',
         detail: 'Distance routière réelle, commune d’arrivée et type de véhicule visibles aussitôt.',
         imageSrc: '/images/story-route-closeup.jpg',
         imageAlt: 'Livreur FastLivrô consultant son itinéraire GPS sur sa moto à Abidjan',

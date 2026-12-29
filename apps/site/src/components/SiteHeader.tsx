@@ -153,7 +153,7 @@ export function SiteHeader() {
                 className="inline-flex min-h-[44px] items-center justify-center rounded-xl px-3 text-xs font-bold text-white"
                 style={{ backgroundColor: 'var(--role-b)' }}
               >
-                App Livreur
+                Espace Livreur
               </a>
             </div>
           </nav>

@@ -30,7 +30,7 @@ export default function DriverCodPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['wallet', activeDriverId] });
       void queryClient.invalidateQueries({ queryKey: ['driver', activeDriverId] });
-      setMessage('Reversement COD enregistré via Wave ! Votre plafond est libéré.');
+      setMessage('Reversement enregistré via Wave ! Votre plafond est libéré.');
     },
   });
 
@@ -42,7 +42,7 @@ export default function DriverCodPage() {
   return (
     <DriverWebShell
       active="encaissements"
-      pageTitle="Encaissements dus (COD)"
+      pageTitle="Encaissements à reverser"
       pageSubtitle="Les montants encaissés pour les vendeurs sont suivis séparément, ajoutés à votre solde dû à FastLivrô, puis reversés au vendeur (moins frais d'encaissement) le jour même ou à J+1."
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -89,7 +89,7 @@ export default function DriverCodPage() {
         </Card>
 
         <Card padding="lg" className="space-y-3">
-          <h2 className="text-base font-extrabold text-ink-950">Détail par course COD</h2>
+          <h2 className="text-base font-extrabold text-ink-950">Détail par livraison</h2>
           {codOrders.length === 0 ? (
             <p className="text-sm text-ink-500">Aucune course avec encaissement enregistrée.</p>
           ) : (

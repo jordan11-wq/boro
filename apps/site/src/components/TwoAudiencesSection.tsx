@@ -16,7 +16,7 @@ const AUDIENCES = [
     benefits: [
       'Prix fixe calculé sur la distance réelle avant de valider',
       '6 types de véhicules : moto, tricycle, voiture, bâchée, fourgonnette et camion',
-      'Encaissement à la livraison (COD) suivi pour vos ventes WhatsApp & TikTok',
+      'Paiement à la livraison suivi pour vos ventes WhatsApp et TikTok',
       'Preuve photo au ramassage, photo à la remise et code PIN destinataire',
     ],
     ctaLabel: 'Envoyer un colis',
@@ -34,7 +34,7 @@ const AUDIENCES = [
     badgeText: 'Gain net affiché · Pass jour 0 % dès 1 000 F',
     benefits: [
       'Gain net affiché sur chaque proposition avant d’accepter',
-      'Au choix chaque jour : commission plafonnée (10 à 15 %) ou abonnement journalier 0 %',
+      'Au choix chaque jour : commission de 10 à 15 % ou abonnement journalier à 0 %',
       '100 % des frais de priorité, bonus pluie et pourboires pour vous',
       'Retrait de votre portefeuille vers Wave, Orange Money, MTN MoMo ou Moov',
     ],

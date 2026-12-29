@@ -7,14 +7,14 @@ import { useState } from 'react';
 const FAQ_ITEMS = [
   {
     q: 'Comment est calculé le prix d’une livraison FastLivrô ?',
-    a: `Le prix est fixe et affiché avant de valider : dès ${formatFcfa(DEFAULT_PRICING.moto.baseFcfa)} en moto (${DEFAULT_PRICING.moto.includedKm} km inclus), puis ${formatFcfa(DEFAULT_PRICING.moto.perKmFcfa)} par km supplémentaire arrondi à la centaine supérieure. Aucune négociation au téléphone.`,
+    a: `Le prix est fixe et affiché avant de valider : dès ${formatFcfa(DEFAULT_PRICING.moto.baseFcfa)} en moto avec ${DEFAULT_PRICING.moto.includedKm} km inclus, puis ${formatFcfa(DEFAULT_PRICING.moto.perKmFcfa)} par km supplémentaire. Aucune négociation au téléphone.`,
   },
   {
     q: 'Quels moyens de paiement sont acceptés à Abidjan ?',
-    a: 'Wave, Orange Money, MTN MoMo, Moov Money, espèces (au départ ou à la livraison) et portefeuille prépayé FastLivrô.',
+    a: 'Wave, Orange Money, MTN MoMo, Moov Money, espèces au départ ou à la livraison et portefeuille prépayé FastLivrô.',
   },
   {
-    q: 'Comment fonctionne l’encaissement à la livraison (COD) pour les vendeurs ?',
+    q: 'Comment fonctionne le paiement à la livraison pour les vendeurs ?',
     a: 'Vous indiquez le montant de votre article à encaisser. Le livreur FastLivrô récupère l’argent auprès de votre client à la remise du colis et le reversement est déclenché sous 24 h sur votre Wave ou Orange Money.',
   },
   {

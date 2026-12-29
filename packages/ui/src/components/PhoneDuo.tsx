@@ -231,6 +231,30 @@ function LiveAbidjanMiniMap({ variant }: { variant: 'client' | 'driver' }) {
   );
 }
 
+function PhoneBrandLogo() {
+  return (
+    <span className="inline-flex items-center gap-[1.5cqw]">
+      <svg
+        viewBox="0 0 64 64"
+        fill="none"
+        aria-hidden="true"
+        className="h-[5.4cqw] w-[5.4cqw] shrink-0"
+      >
+        <rect x="4" y="21" width="10" height="4" rx="2" fill="#F05A28" />
+        <rect x="7" y="29" width="7" height="4" rx="2" fill="#F05A28" opacity="0.82" />
+        <polygon points="36,10 56,21 36,32 16,21" fill="#FF7A45" />
+        <polygon points="16,21 36,32 36,54 16,43" fill="#F05A28" />
+        <polygon points="36,32 56,21 56,43 36,54" fill="#0F172A" />
+        <polygon points="29,14 43,22 39,24.4 25,16.4" fill="#0D7D7C" />
+        <polygon points="39,24.4 43,22 43,35 39,37.2" fill="#0D7D7C" />
+      </svg>
+      <span className="text-[4.2cqw] font-extrabold tracking-tight text-[#0F172A]">
+        Fast<span className="text-[#F05A28]">Livrô</span>
+      </span>
+    </span>
+  );
+}
+
 function SenderScreen({
   scenario,
   totalFcfa,
@@ -246,10 +270,8 @@ function SenderScreen({
         <PhoneStatusBar />
         <div className="space-y-[3cqw] px-[5cqw] pt-[1.8cqw]">
           <div className="flex items-center justify-between">
-            <span className="rounded-full bg-[#1D4ED8] px-[3cqw] py-[1cqw] text-[3.1cqw] font-bold uppercase tracking-wider text-white">
-              App Client
-            </span>
-            <span className="font-mono text-[3.2cqw] font-bold text-[#475569]">
+            <PhoneBrandLogo />
+            <span className="font-mono text-[3.1cqw] font-bold text-[#475569]">
               {kmLabel} · ~{scenario.etaMin} min
             </span>
           </div>
@@ -337,9 +359,7 @@ function DriverScreen({
         <PhoneStatusBar />
         <div className="space-y-[3cqw] px-[5cqw] pt-[1.8cqw]">
           <div className="flex items-center justify-between">
-            <span className="rounded-full bg-[#F05A28] px-[3cqw] py-[1cqw] text-[3.1cqw] font-bold uppercase tracking-wider text-white">
-              App Livreur
-            </span>
+            <PhoneBrandLogo />
             <span className="inline-flex items-center gap-[1.2cqw] text-[3.1cqw] font-bold text-emerald-600">
               <span className="h-[2cqw] w-[2cqw] rounded-full bg-emerald-500" />
               En ligne

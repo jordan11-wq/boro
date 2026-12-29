@@ -38,7 +38,7 @@ const TOPICS: readonly TopicItem[] = [
     icon: MapPin,
     paragraphs: [
       'FastLivrô dessert l’ensemble du Grand Abidjan : Abobo, Adjamé, Alépé, Anyama, Attécoubé, Azaguié, Bingerville, Bonoua, Brofodoumé, Cocody, Dabou, Grand-Bassam, Jacqueville, Koumassi, Marcory, N’Dotré, Plateau, Port-Bouët, Songon, Treichville et Yopougon.',
-      'Pour chaque arrêt, placez le point sur la carte et ajoutez un repère clair (pharmacie, carrefour, portail, couleur d’immeuble) ainsi que le numéro +225 du contact.',
+      'Pour chaque arrêt, placez le point sur la carte et ajoutez un repère clair comme une pharmacie, un carrefour ou un portail, avec le numéro +225 du contact.',
     ],
   },
   {
@@ -54,29 +54,29 @@ const TOPICS: readonly TopicItem[] = [
       const m = VEHICLE_META[vt];
       const v = DEFAULT_VEHICLE_TYPES[vt];
       const p = DEFAULT_PRICING[vt];
-      return `${m.label} (max ${m.maxWeightKg} kg · ${v.lengthCm}×${v.widthCm}×${v.heightCm} cm) : dès ${formatFcfa(p.baseFcfa)} (${p.includedKm} km inclus), puis ${formatFcfa(p.perKmFcfa)}/km`;
+      return `${m.label} · max ${m.maxWeightKg} kg · ${v.lengthCm}×${v.widthCm}×${v.heightCm} cm : dès ${formatFcfa(p.baseFcfa)} avec ${p.includedKm} km inclus, puis ${formatFcfa(p.perKmFcfa)}/km`;
     }),
   },
   {
     id: 'vendeurs',
     anchor: 'vendeurs',
-    title: 'Vendeurs en ligne (COD)',
-    summary: 'Encaissement auprès du client et suivi transparent du reversement.',
+    title: 'Vendeurs & boutiques',
+    summary: 'Encaissement auprès de votre client et reversement rapide.',
     icon: Store,
     paragraphs: [
-      'Vous vendez sur WhatsApp, Facebook ou TikTok ? Activez l’option Encaissement vendeur : le livreur collecte le montant de votre marchandise auprès de votre client.',
-      'Les frais d’encaissement sont de 200 F jusqu’à 20 000 F encaissés, puis +1 % sur la part au-delà. Le montant collecté est suivi séparément et reversé sur votre compte.',
+      'Vous vendez sur WhatsApp, Facebook ou TikTok ? Activez le paiement à la livraison : le livreur encaisse le montant de votre article auprès de votre client.',
+      'Les frais d’encaissement sont de 200 F jusqu’à 20 000 F encaissés, puis 1 % sur la part au-delà. Le montant collecté est suivi séparément et reversé sur votre compte.',
     ],
   },
   {
     id: 'securite',
     anchor: 'securite',
     title: 'Preuves & assurance colis',
-    summary: 'Photo obligatoire, code PIN destinataire et assurance optionnelle.',
+    summary: 'Photo obligatoire, code PIN destinataire et assurance au choix.',
     icon: ShieldCheck,
     paragraphs: [
-      'Chaque livraison inclut une photo au ramassage, une photo à la remise et un code PIN à 4 chiffres transmis au destinataire. En cas de destinataire injoignable après 2 tentatives tracées, le colis retourne à l’expéditeur.',
-      'Une assurance colis (1 % de la valeur déclarée, minimum 200 F) est proposée en option et devient obligatoire au-delà de 100 000 F déclarés, avec retour le jour même avant 20 h si non livré.',
+      'Chaque livraison inclut une photo au ramassage, une photo à la remise et un code PIN à 4 chiffres transmis au destinataire. Si le destinataire est injoignable après 2 tentatives, le colis retourne à l’expéditeur.',
+      'Une assurance colis à 1 % de la valeur déclarée, minimum 200 F, est proposée au choix et devient obligatoire au-delà de 100 000 F déclarés, avec retour le jour même avant 20 h si non livré.',
     ],
   },
   {
@@ -86,7 +86,7 @@ const TOPICS: readonly TopicItem[] = [
     summary: 'Wave, Orange Money, MTN MoMo, Moov Money et espèces.',
     icon: Wallet,
     paragraphs: [
-      'Réglez directement par Mobile Money ou en espèces au ramassage ou à la livraison. Le prix affiché au client avant validation est le prix final (hors attente prolongée au-delà de 10 min gratuites ou arrêt ajouté en cours de route).',
+      'Réglez directement par Mobile Money ou en espèces au ramassage ou à la livraison. Le prix affiché avant validation est le prix final, sauf attente prolongée au-delà de 10 min gratuites ou arrêt ajouté en cours de route.',
     ],
   },
   {
@@ -96,8 +96,8 @@ const TOPICS: readonly TopicItem[] = [
     summary: 'Annulations, nuit, pluie, multi-arrêts et facturation.',
     icon: HelpCircle,
     paragraphs: [
-      'Annulation gratuite tant qu’aucun livreur n’a accepté ; après acceptation, des frais compensatoires (300 F véhicules légers / 1 000 F gros véhicules) sont reversés au livreur.',
-      'Vous pouvez ajouter jusqu’à 4 arrêts supplémentaires (+300 F par arrêt). Entre 22 h et 6 h, une majoration de nuit de +20 % s’applique. En cas de forte pluie sur une zone activée, un bonus pluie de +200 F (100 % livreur) s’affiche avant validation.',
+      'L’annulation est gratuite tant qu’aucun livreur n’a accepté. Après acceptation, des frais de 300 F pour les véhicules légers ou 1 000 F pour les gros véhicules sont reversés au livreur.',
+      'Vous pouvez ajouter jusqu’à 4 arrêts supplémentaires à 300 F par arrêt. Entre 22 h et 6 h, une majoration de nuit de 20 % s’applique. En cas de forte pluie sur une zone activée, un bonus pluie de 200 F entièrement reversé au livreur s’affiche avant validation.',
     ],
   },
 ];

@@ -83,7 +83,7 @@ export function SiteFooter() {
                   rel="noreferrer"
                   className="transition hover:text-[#FF8659]"
                 >
-                  Support WhatsApp (+225)
+                  Support WhatsApp
                 </a>
               </li>
             </ul>

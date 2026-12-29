@@ -12,11 +12,13 @@ describe('@boro/site', () => {
     expect(screen.getByText(/Que voulez-vous savoir \?/i)).toBeInTheDocument();
     expect(screen.getByText(/Estimer le prix en FCFA/i)).toBeInTheDocument();
 
-    // Ouvre le sujet Vendeurs en ligne (COD)
-    const vendorsBtn = screen.getByRole('button', { name: /Vendeurs en ligne \(COD\)/i });
+    // Ouvre le sujet Vendeurs & boutiques
+    const vendorsBtn = screen.getByRole('button', { name: /Vendeurs & boutiques/i });
     fireEvent.click(vendorsBtn);
     expect(vendorsBtn).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(/Vous vendez sur WhatsApp, Facebook ou TikTok/i)).toBeInTheDocument();
+    expect(screen.queryByText(/^App Client$/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^App Livreur$/i)).not.toBeInTheDocument();
   });
 
   it('validates driver pre-signup phone in +225 format on /devenir-livreur', () => {

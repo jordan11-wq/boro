@@ -30,8 +30,8 @@ const SENDER_PLANS: ReadonlyArray<{
     perks: [
       '5 km inclus dès le forfait de départ',
       'Calcul exact par la route réelle',
-      'Suivi GPS + photo & code PIN inclus',
-      'Option encaissement vendeur (COD)',
+      'Suivi GPS, photo et code PIN inclus',
+      'Paiement à la livraison disponible pour vos ventes',
     ],
   },
   {
@@ -49,7 +49,7 @@ const SENDER_PLANS: ReadonlyArray<{
     audience: 'Meubles, électroménager et gros colis jusqu’à 1 500 kg.',
     perks: [
       '5 km inclus au forfait de base',
-      'Option manutention (+2 000 F par aide)',
+      'Aide au chargement disponible à 2 000 F par aide',
       'Idéal magasins & livraisons volumineuses',
       'Facturation transparente avant départ',
     ],
@@ -61,7 +61,7 @@ const DRIVER_PLANS = [
     id: 'commission',
     name: 'Mode Commission',
     priceLabel: '10 % à 15 %',
-    priceSub: 'par course (plafonné)',
+    priceSub: 'par course, sans surprise',
     audience: 'Idéal si vous effectuez quelques courses par jour sans engagement.',
     recommended: false,
     perks: [
@@ -75,7 +75,7 @@ const DRIVER_PLANS = [
     id: 'abonnement',
     name: 'Abonnement journalier 0 %',
     priceLabel: formatFcfa(DEFAULT_VEHICLE_TYPES.moto.dailySubscriptionFcfa),
-    priceSub: 'par jour (moto · 0 h à 23 h 59)',
+    priceSub: 'par jour en moto · 0 h à 23 h 59',
     audience: 'Idéal dès 6 à 8 courses par jour : gardez 100 % de vos courses.',
     recommended: true,
     perks: [
@@ -108,7 +108,7 @@ export function PricingSection() {
             </h2>
             <p className="mt-3 text-base" style={{ color: 'var(--text-secondary)' }}>
               Pour les expéditeurs : paiement uniquement à la course avec prix fixe garanti. Pour les
-              livreurs : choix chaque jour entre commission plafonnée (10–15 %) ou abonnement journalier 0 %.
+              livreurs : choix chaque jour entre commission de 10 à 15 % ou abonnement journalier 0 %.
             </p>
           </div>
 
@@ -277,9 +277,9 @@ export function PricingSection() {
             automatiquement sur chaque kilomètre au-delà de 20 km.
           </p>
           <p>
-            <strong style={{ color: 'var(--text)' }}>Non inclus par défaut :</strong> arrêts
-            supplémentaires (+300 F), attente au-delà de 10 min gratuites, course de nuit 22 h–6 h
-            (+20 %), assurance colis.
+            <strong style={{ color: 'var(--text)' }}>En supplément si besoin :</strong> arrêts
+            supplémentaires à 300 F, attente au-delà de 10 min gratuites, course de nuit 22 h à 6 h
+            majorée de 20 %, assurance colis.
           </p>
         </div>
 

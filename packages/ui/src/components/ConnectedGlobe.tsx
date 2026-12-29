@@ -128,50 +128,32 @@ function buildFibonacciLandDots(totalSamples = 8000): LandDot[] {
   return dots;
 }
 
-// 36 pastilles sur terre bien réparties (18 Rôle A Expéditeurs, 18 Rôle B Livreurs)
-// pour garantir en permanence 8 à 10 connexions actives visibles sur l'hémisphère avant.
+// 24 pastilles sur terre bien espacées (12 Rôle A Expéditeurs, 12 Rôle B Livreurs)
 const PIN_COORDS: ReadonlyArray<{ lat: number; lon: number; role: 'A' | 'B' }> = [
-  // Afrique de l'Ouest & Centrale (cœur FastLivrô)
   { lat: 5.36, lon: -4.01, role: 'A' }, // Abidjan
   { lat: 6.82, lon: -5.28, role: 'B' }, // Yamoussoukro
-  { lat: 7.69, lon: -5.03, role: 'A' }, // Bouaké
   { lat: 14.69, lon: -17.44, role: 'B' }, // Dakar
-  { lat: 12.64, lon: -8.0, role: 'A' }, // Bamako
-  { lat: 12.37, lon: -1.52, role: 'B' }, // Ouagadougou
   { lat: 5.6, lon: -0.18, role: 'B' }, // Accra
-  { lat: 6.13, lon: 1.22, role: 'A' }, // Lomé
-  { lat: 6.37, lon: 2.39, role: 'B' }, // Cotonou
   { lat: 6.52, lon: 3.38, role: 'A' }, // Lagos
-  { lat: 4.05, lon: 9.7, role: 'B' }, // Douala
-  { lat: -4.44, lon: 15.27, role: 'A' }, // Kinshasa
-  // Afrique du Nord, Est & Australe
+  { lat: 12.37, lon: -1.52, role: 'A' }, // Ouagadougou
+  { lat: 3.85, lon: 11.5, role: 'B' }, // Yaoundé
   { lat: 33.57, lon: -7.59, role: 'A' }, // Casablanca
-  { lat: 36.8, lon: 10.18, role: 'B' }, // Tunis
   { lat: 30.04, lon: 31.24, role: 'B' }, // Le Caire
   { lat: -1.29, lon: 36.82, role: 'A' }, // Nairobi
   { lat: -26.2, lon: 28.05, role: 'B' }, // Johannesburg
-  { lat: -33.92, lon: 18.42, role: 'A' }, // Le Cap
-  // Europe & Méditerranée
+  { lat: -4.44, lon: 15.27, role: 'A' }, // Kinshasa
   { lat: 48.86, lon: 2.35, role: 'A' }, // Paris
-  { lat: 51.5, lon: -0.12, role: 'B' }, // Londres
   { lat: 40.42, lon: -3.7, role: 'B' }, // Madrid
-  { lat: 52.52, lon: 13.4, role: 'A' }, // Berlin
-  { lat: 41.9, lon: 12.5, role: 'B' }, // Rome
-  { lat: 41.01, lon: 28.97, role: 'A' }, // Istanbul
-  // Amériques
+  { lat: 52.52, lon: 13.4, role: 'B' }, // Berlin
+  { lat: 41.9, lon: 12.5, role: 'A' }, // Rome
   { lat: 40.71, lon: -74.0, role: 'A' }, // New York
-  { lat: 43.65, lon: -79.38, role: 'B' }, // Toronto
   { lat: 25.76, lon: -80.19, role: 'B' }, // Miami
-  { lat: 19.43, lon: -99.13, role: 'A' }, // Mexico
-  { lat: 4.71, lon: -74.07, role: 'B' }, // Bogotá
   { lat: -23.55, lon: -46.63, role: 'A' }, // São Paulo
-  { lat: -34.6, lon: -58.38, role: 'B' }, // Buenos Aires
-  // Moyen-Orient, Asie & Océanie
+  { lat: 4.71, lon: -74.07, role: 'B' }, // Bogotá
   { lat: 25.2, lon: 55.27, role: 'A' }, // Dubaï
   { lat: 19.07, lon: 72.88, role: 'B' }, // Mumbai
-  { lat: 13.75, lon: 100.5, role: 'A' }, // Bangkok
-  { lat: 35.68, lon: 139.65, role: 'B' }, // Tokyo
-  { lat: -33.87, lon: 151.21, role: 'A' }, // Sydney
+  { lat: 35.68, lon: 139.65, role: 'A' }, // Tokyo
+  { lat: -33.87, lon: 151.21, role: 'B' }, // Sydney
 ];
 
 function rotatePoint(p: Vec3, cosY: number, sinY: number, cosTilt: number, sinTilt: number): Vec3 {
@@ -250,7 +232,7 @@ export function ConnectedGlobe() {
         const pb = pins[b]!;
         const dot = Math.max(-1, Math.min(1, pa.x * pb.x + pa.y * pb.y + pa.z * pb.z));
         const angle = Math.acos(dot);
-        if (angle > 0.06 && angle < 1.55) {
+        if (angle > 0.08 && angle < 1.05) {
           candidatePairs.push({ a, b, dist: angle });
         }
       }
@@ -263,7 +245,7 @@ export function ConnectedGlobe() {
     const cosTilt = Math.cos(tiltRad);
     const sinTilt = Math.sin(tiltRad);
 
-    let angleY = 0.08;
+    let angleY = 0.14;
     let width = 0;
     let height = 0;
     let dpr = 1;
@@ -284,17 +266,7 @@ export function ConnectedGlobe() {
         if (used.has(key)) continue;
         const ra = rotatePoint(pins[pair.a]!, cosY, sinY, cosTilt, sinTilt);
         const rb = rotatePoint(pins[pair.b]!, cosY, sinY, cosTilt, sinTilt);
-        if (ra.z > 0.04 && rb.z > 0.04) {
-          pairCursor = (pairCursor + step + 1) % candidatePairs.length;
-          return { a: pair.a, b: pair.b };
-        }
-      }
-      // Second pass allowing reuse of a visible pair if needed
-      for (let step = 0; step < candidatePairs.length; step += 1) {
-        const pair = candidatePairs[(pairCursor + step) % candidatePairs.length]!;
-        const ra = rotatePoint(pins[pair.a]!, cosY, sinY, cosTilt, sinTilt);
-        const rb = rotatePoint(pins[pair.b]!, cosY, sinY, cosTilt, sinTilt);
-        if (ra.z > 0 && rb.z > 0) {
+        if (ra.z > 0.12 && rb.z > 0.12) {
           pairCursor = (pairCursor + step + 1) % candidatePairs.length;
           return { a: pair.a, b: pair.b };
         }
@@ -307,13 +279,13 @@ export function ConnectedGlobe() {
     const initCosY = Math.cos(angleY);
     const initSinY = Math.sin(angleY);
     const initUsed = new Set<string>();
-    for (let i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 8; i += 1) {
       const p = pickVisiblePair(initCosY, initSinY, initUsed);
       initUsed.add(`${p.a}-${p.b}`);
       connections.push({
         aIdx: p.a,
         bIdx: p.b,
-        age: (i / 10) * 11,
+        age: (i / 8) * 11,
         duration: 11,
       });
     }
@@ -353,22 +325,29 @@ export function ConnectedGlobe() {
       if (!dotsCtx) return;
       dotsCtx.clearRect(0, 0, width, height);
 
-      // Halo radial doux sur le bord du globe (sans cercle plat autour des téléphones)
+      // Halo radial sur le bord du globe
       const haloGrad = dotsCtx.createRadialGradient(
         cx,
         cy,
-        radius * 0.62,
+        radius * 0.65,
         cx,
         cy,
-        radius * 1.14,
+        radius * 1.16,
       );
       haloGrad.addColorStop(0, 'transparent');
-      haloGrad.addColorStop(0.75, palette.halo);
+      haloGrad.addColorStop(0.76, palette.halo);
       haloGrad.addColorStop(1, 'transparent');
       dotsCtx.fillStyle = haloGrad;
       dotsCtx.beginPath();
-      dotsCtx.arc(cx, cy, radius * 1.14, 0, Math.PI * 2);
+      dotsCtx.arc(cx, cy, radius * 1.16, 0, Math.PI * 2);
       dotsCtx.fill();
+
+      // Contour très fin de la sphère pour souligner le volume sur fond blanc
+      dotsCtx.strokeStyle = `rgba(${palette.dotRgb}, 0.14)`;
+      dotsCtx.lineWidth = 1;
+      dotsCtx.beginPath();
+      dotsCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      dotsCtx.stroke();
 
       const buckets: Array<Array<[number, number, number]>> = [[], [], [], [], [], []];
       const opacities = [0.16, 0.28, 0.42, 0.56, 0.7, 0.84];
@@ -396,20 +375,20 @@ export function ConnectedGlobe() {
         dotsCtx.fill();
       }
 
-      // Effacement doux sous la zone de texte (transition 40 px)
+      // Effacement doux de 78 % sous la zone de texte (transition 40 px)
       dotsCtx.save();
       dotsCtx.globalCompositeOperation = 'destination-out';
       if (width >= 1024) {
-        const edge = width * 0.47;
-        const mask = dotsCtx.createLinearGradient(edge - 44, 0, edge, 0);
-        mask.addColorStop(0, 'rgba(0,0,0,0.68)');
+        const edge = width * 0.49;
+        const mask = dotsCtx.createLinearGradient(edge - 40, 0, edge, 0);
+        mask.addColorStop(0, 'rgba(0,0,0,0.78)');
         mask.addColorStop(1, 'rgba(0,0,0,0)');
         dotsCtx.fillStyle = mask;
         dotsCtx.fillRect(0, 0, edge, height);
       } else {
-        const bottom = height * 0.48;
-        const mask = dotsCtx.createLinearGradient(0, bottom - 44, 0, bottom);
-        mask.addColorStop(0, 'rgba(0,0,0,0.68)');
+        const bottom = height * 0.52;
+        const mask = dotsCtx.createLinearGradient(0, bottom - 40, 0, bottom);
+        mask.addColorStop(0, 'rgba(0,0,0,0.78)');
         mask.addColorStop(1, 'rgba(0,0,0,0)');
         dotsCtx.fillStyle = mask;
         dotsCtx.fillRect(0, 0, width, bottom);
@@ -427,24 +406,24 @@ export function ConnectedGlobe() {
         const pb = pins[conn.bIdx]!;
         const ra = rotatePoint(pa, cosY, sinY, cosTilt, sinTilt);
         const rb = rotatePoint(pb, cosY, sinY, cosTilt, sinTilt);
-        if (ra.z < -0.1 && rb.z < -0.1) continue;
+        if (ra.z < -0.15 && rb.z < -0.15) continue;
 
         const age = conn.age;
-        const growPhase = Math.min(1, age / 2.0);
+        const growPhase = Math.min(1, age / 2.2);
         const fadeAlpha = age > 10.2 ? Math.max(0, 1 - (age - 10.2) / 0.8) : 1;
         const halfProgress = easeOutCubic(growPhase) * 0.5;
-        const lift = 0.2;
-        const steps = 24;
+        const lift = 0.16;
+        const steps = 22;
 
         const midPt = slerpVec3(pa, pb, 0.5, lift);
         const midRot = rotatePoint(midPt, cosY, sinY, cosTilt, sinTilt);
         const midSx = cx + midRot.x * radius;
         const midSy = cy + midRot.y * radius;
-        const lineTextFade = 1 - getTextFadeFactor(midSx, midSy) * 0.52;
-        const baseAlpha = fadeAlpha * lineTextFade * 0.96;
+        const lineTextFade = 1 - getTextFadeFactor(midSx, midSy) * 0.72;
+        const baseAlpha = fadeAlpha * lineTextFade * 0.94;
 
         if (baseAlpha > 0.02 && halfProgress > 0.01) {
-          fxCtx.lineWidth = 2.15;
+          fxCtx.lineWidth = 1.75;
           fxCtx.lineCap = 'round';
 
           fxCtx.strokeStyle = palette.roleA;
@@ -485,37 +464,28 @@ export function ConnectedGlobe() {
           fxCtx.stroke();
         }
 
-        // Onde de rencontre bien visible au point de jonction
-        if (age >= 2.0 && age <= 3.1 && midRot.z > 0) {
-          const waveT = (age - 2.0) / 1.1;
-          const waveR = 4 + easeOutCubic(waveT) * 20;
+        if (age >= 2.2 && age <= 3.1 && midRot.z > 0) {
+          const waveT = (age - 2.2) / 0.9;
+          const waveR = 3 + easeOutCubic(waveT) * 17;
           fxCtx.beginPath();
           fxCtx.arc(midSx, midSy, waveR, 0, Math.PI * 2);
           fxCtx.strokeStyle = palette.roleB;
-          fxCtx.lineWidth = 2;
-          fxCtx.globalAlpha = (1 - waveT) * lineTextFade * 0.9;
+          fxCtx.lineWidth = 1.5;
+          fxCtx.globalAlpha = (1 - waveT) * lineTextFade * 0.85;
           fxCtx.stroke();
         }
 
-        // Colis lumineux en déplacement aller-retour sur l'arc
-        if (age >= 2.8 && age <= 10.2) {
-          const travel = (age - 2.8) / 7.4;
+        if (age >= 3.1 && age <= 10.2) {
+          const travel = (age - 3.1) / 7.1;
           const posT = travel <= 0.5 ? travel * 2 : (1 - travel) * 2;
           const dotPt = rotatePoint(slerpVec3(pa, pb, posT, lift), cosY, sinY, cosTilt, sinTilt);
           if (dotPt.z > 0) {
             const dx = cx + dotPt.x * radius;
             const dy = cy + dotPt.y * radius;
-            const dotColor = posT < 0.5 ? palette.roleA : palette.roleB;
-            fxCtx.globalAlpha = fadeAlpha * lineTextFade * 0.28;
-            fxCtx.fillStyle = dotColor;
-            fxCtx.beginPath();
-            fxCtx.arc(dx, dy, 7.5, 0, Math.PI * 2);
-            fxCtx.fill();
-
             fxCtx.globalAlpha = fadeAlpha * lineTextFade;
-            fxCtx.fillStyle = dotColor;
+            fxCtx.fillStyle = posT < 0.5 ? palette.roleA : palette.roleB;
             fxCtx.beginPath();
-            fxCtx.arc(dx, dy, 3.6, 0, Math.PI * 2);
+            fxCtx.arc(dx, dy, 3.2, 0, Math.PI * 2);
             fxCtx.fill();
           }
         }
@@ -524,20 +494,20 @@ export function ConnectedGlobe() {
       for (let i = 0; i < pins.length; i += 1) {
         const pin = pins[i]!;
         const r = rotatePoint(pin, cosY, sinY, cosTilt, sinTilt);
-        if (r.z <= 0.04) continue;
+        if (r.z <= 0.05) continue;
         const sx = cx + r.x * radius;
         const sy = cy + r.y * radius;
-        const pinR = 5.2 + r.z * 4.6;
+        const pinR = 4.8 + r.z * 4.6;
         const textFade = getTextFadeFactor(sx, sy);
-        const pinAlpha = (1 - textFade * 0.58) * Math.min(1, r.z * 2.6);
-        if (pinAlpha <= 0.05) continue;
+        const pinAlpha = (1 - textFade * 0.88) * Math.min(1, r.z * 2.4);
+        if (pinAlpha <= 0.04) continue;
 
         const color = pin.role === 'A' ? palette.roleA : palette.roleB;
         fxCtx.save();
         fxCtx.globalAlpha = pinAlpha;
         fxCtx.fillStyle = palette.surface;
         fxCtx.strokeStyle = color;
-        fxCtx.lineWidth = 1.9;
+        fxCtx.lineWidth = 1.6;
         fxCtx.beginPath();
         fxCtx.arc(sx, sy, pinR, 0, Math.PI * 2);
         fxCtx.fill();
@@ -584,10 +554,7 @@ export function ConnectedGlobe() {
         for (let i = 0; i < connections.length; i += 1) {
           const c = connections[i]!;
           c.age += dt;
-          const ra = rotatePoint(pins[c.aIdx]!, cosY, sinY, cosTilt, sinTilt);
-          const rb = rotatePoint(pins[c.bIdx]!, cosY, sinY, cosTilt, sinTilt);
-          const bothHidden = ra.z < -0.05 && rb.z < -0.05;
-          if (c.age >= c.duration || bothHidden) {
+          if (c.age >= c.duration) {
             used.delete(`${c.aIdx}-${c.bIdx}`);
             const next = pickVisiblePair(cosY, sinY, used);
             used.add(`${next.a}-${next.b}`);

@@ -26,25 +26,25 @@ export interface VehicleIllustrationProps {
 }
 
 /**
- * Visuels 3D studio compressés des 5 véhicules FastLivrô (servis en statique depuis /vehicles/*.jpg).
+ * Visuels studio compressés des 6 véhicules FastLivrô (servis en statique depuis /vehicles/*.jpg).
+ * En mode sombre bleu nuit, un badge clair automatique garantit une lisibilité parfaite.
  */
 export function VehicleIllustration({ type, className }: VehicleIllustrationProps) {
   const src = VEHICLE_SRC[type] ?? VEHICLE_SRC.camion;
 
   return (
-    <img
-      src={src}
-      alt={VEHICLE_ALT[type] ?? 'Véhicule FastLivrô'}
-      width={240}
-      height={198}
-      aria-hidden="true"
-      draggable={false}
-      loading="lazy"
-      decoding="async"
-      className={cn(
-        'h-14 w-20 shrink-0 select-none object-contain mix-blend-multiply',
-        className,
-      )}
-    />
+    <span className={cn('vehicle-illustration-wrap h-14 w-20 shrink-0', className)}>
+      <img
+        src={src}
+        alt={VEHICLE_ALT[type] ?? 'Véhicule FastLivrô'}
+        width={240}
+        height={198}
+        aria-hidden="true"
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full select-none object-contain mix-blend-multiply"
+      />
+    </span>
   );
 }

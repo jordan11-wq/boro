@@ -297,25 +297,43 @@
 }
 
 /* ========================================================================= */
-/* SMARTPHONES 2D RÉALISTES — RAIL TITANE FIN, ZÉRO OMBRE GRISE, ZÉRO 3D     */
+/* SMARTPHONES RÉALISTES — COQUE FINE MÉTALLIQUE DROITE, ZÉRO OVALE, ZÉRO 3D */
 /* ========================================================================= */
-.phone-frame {
+.phone-host {
   container-type: inline-size;
-  border-radius: 13.5cqw;
-  padding: 2.2cqw;
-  background: linear-gradient(155deg, #334155 0%, #0f172a 48%, #1e293b 100%);
-  border: 1.5px solid #475569;
+  position: relative;
+}
+
+.phone-frame {
+  border-radius: 34px;
+  padding: 6px;
+  background: linear-gradient(160deg, #475569 0%, #1e293b 38%, #0f172a 100%);
+  border: 1.5px solid #64748b;
   box-shadow: none;
   position: relative;
 }
 
 .phone-screen {
   position: relative;
-  border-radius: 11.2cqw;
+  border-radius: 28px;
   overflow: hidden;
-  aspect-ratio: 9 / 19.3;
+  aspect-ratio: 9 / 17.5;
   background: #ffffff;
   color: #0f172a;
+  border: 2px solid #090d16;
+}
+
+.vehicle-illustration-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .vehicle-illustration-wrap {
+  background-color: #f8fafc;
+  padding: 4px 6px;
 }
 
 @keyframes phoneSlideInRight {

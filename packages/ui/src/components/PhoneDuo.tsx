@@ -243,7 +243,7 @@ export interface PhoneDuoProps {
  * - Coque titane argentée réaliste, barre d'état 9:41, écran blanc lisible, reflet diagonal
  * - Perspective 1500 px, suit la souris (-11° ± 9° Y, 4° ± 6° X) ou balancement doux 9 s
  * - Toutes les 6 s : les deux écrans glissent ensemble vers un autre trajet réel d'Abidjan
- * - 2 colis Nomax 3D CSS (devant en bas à gauche, derrière en haut à droite).
+ * - 2 colis FastLivrô 3D CSS (devant en bas à gauche, derrière en haut à droite).
  */
 export function PhoneDuo({ paused = false, showParcels = true }: PhoneDuoProps) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);

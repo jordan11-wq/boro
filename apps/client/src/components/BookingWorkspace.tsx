@@ -60,7 +60,7 @@ import {
 const FEATURED_VEHICLES: readonly VehicleType[] = VEHICLE_TYPES;
 
 /**
- * Espace de commande client Nomax inspiré directement de Lalamove :
+ * Espace de commande client FastLivrô inspiré directement de Lalamove :
  * - Panneau gauche : Itinéraire multi-arrêts (max. 5), Type de véhicule + panneau Détails & dimensions,
  *   Heure de ramassage (Maintenant / Plus tard), Services supplémentaires, Pied fixe avec prix immédiat
  * - Panneau droit : Grande carte interactive d'Abidjan avec badge de zone « Abidjan »

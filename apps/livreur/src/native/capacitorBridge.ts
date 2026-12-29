@@ -102,7 +102,7 @@ export async function startBackgroundGpsWatcher(
   if (Capacitor.isNativePlatform()) {
     const watcherId = await BackgroundGeolocation.addWatcher(
       {
-        backgroundTitle: 'Nomax Livreur est En ligne',
+        backgroundTitle: 'FastLivrô Livreur est En ligne',
         backgroundMessage:
           'GPS actif en arrière-plan pour recevoir les courses proches à Abidjan.',
         requestPermissions: true,

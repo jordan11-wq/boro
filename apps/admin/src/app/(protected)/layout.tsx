@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 export const dynamic = 'force-dynamic';
 
 /**
- * Garde serveur Node.js du back-office Nomax Admin (refus par défaut) :
+ * Garde serveur Node.js du back-office FastLivrô Admin (refus par défaut) :
  * - Vérifie la session distante via supabase.auth.getUser() (cookies httpOnly)
  * - Vérifie role === 'admin' dans public.profiles avant de servir toute route admin
  * - Compatible Vercel Services (Node.js runtime, sans Edge Function)

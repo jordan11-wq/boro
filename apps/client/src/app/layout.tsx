@@ -13,7 +13,7 @@ import { ClientProviders } from '@/providers/ClientProviders';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Nomax – Livraison de colis à la demande à Abidjan',
+  title: 'FastLivrô – Livraison de colis à la demande à Abidjan',
   description:
     'Commandez un livreur en moto ou véhicule à Abidjan, prix fixe avant validation et suivi GPS en direct.',
 };

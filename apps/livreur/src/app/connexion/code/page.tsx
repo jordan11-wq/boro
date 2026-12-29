@@ -150,7 +150,7 @@ function DriverOtpContent() {
           </p>
         </div>
 
-        <p className="text-xs text-ink-500">Sécurité SMS · Nomax Livreur</p>
+        <p className="text-xs text-ink-500">Sécurité SMS · FastLivrô Livreur</p>
       </section>
 
       <section className="hidden lg:block">

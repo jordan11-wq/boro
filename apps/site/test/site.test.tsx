@@ -5,10 +5,10 @@ import BecomeDriverPage from '../src/app/devenir-livreur/page';
 import HomePage from '../src/app/page';
 
 describe('@boro/site', () => {
-  it('renders Nomax connected landing page with 3-part hero, interactive topics, and FCFA estimator', () => {
+  it('renders FastLivrô connected landing page with 3-part hero, interactive topics, and FCFA estimator', () => {
     render(<HomePage />);
     expect(screen.getByText(/Les expéditeurs cherchent des livreurs\./i)).toBeInTheDocument();
-    expect(screen.getByText(/Nomax les relie en temps réel\./i)).toBeInTheDocument();
+    expect(screen.getByText(/FastLivrô les relie en temps réel\./i)).toBeInTheDocument();
     expect(screen.getByText(/Que voulez-vous savoir \?/i)).toBeInTheDocument();
     expect(screen.getByText(/Estimer le prix en FCFA/i)).toBeInTheDocument();
 

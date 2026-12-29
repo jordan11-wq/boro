@@ -57,7 +57,7 @@ export interface AdminShellProps {
 }
 
 /**
- * Gabarit Centre de pilotage Nomax Admin :
+ * Gabarit Centre de pilotage FastLivrô Admin :
  * sidebar blanche épurée (actif orange doux), top bar Sync temps réel + UTC+0 Abidjan.
  */
 export function AdminShell({
@@ -149,10 +149,10 @@ export function AdminShell({
     },
   });
 
-  const adminName = session?.user.fullName?.trim() || 'Administrateur Nomax';
+  const adminName = session?.user.fullName?.trim() || 'Administrateur FastLivrô';
   const adminRoleLabel =
     (session?.user.staffPermission && PERMISSION_LABELS[session.user.staffPermission]) ||
-    'Équipe Nomax';
+    'Équipe FastLivrô';
   const adminInitials =
     adminName
       .split(/\s+/)

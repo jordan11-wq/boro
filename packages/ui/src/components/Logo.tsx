@@ -15,9 +15,9 @@ export interface LogoProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const ICON_DIMENSIONS: Record<LogoSize, { width: number; height: number }> = {
-  sm: { width: 44, height: 32 },
-  md: { width: 56, height: 40 },
-  lg: { width: 74, height: 54 },
+  sm: { width: 32, height: 32 },
+  md: { width: 40, height: 40 },
+  lg: { width: 52, height: 52 },
 };
 
 const WORDMARK_CLASSES: Record<LogoSize, string> = {
@@ -27,10 +27,10 @@ const WORDMARK_CLASSES: Record<LogoSize, string> = {
 };
 
 /**
- * Logo officiel Nomax — moto de livraison réaliste en vectoriel 2D plat (zéro 3D) :
- * - Vraie moto de livraison (phare, guidon, réservoir, moteur, pot, vraies roues)
- * - Livreur avec casque intégral + top-case colis orange à l'arrière + filets de vitesse
- * - Typographie italique grasse « NOMAX »
+ * Logo officiel FastLivrô (Proposition 1) :
+ * - Cube colis isométrique minimaliste en vectoriel plat (orange corail + encre sombre + ruban turquoise)
+ * - 2 traits de vitesse en découpe nette sur la face gauche
+ * - Typographie géométrique moderne « FastLivrô » adaptée clair & sombre.
  */
 export function Logo({
   size = 'md',
@@ -45,11 +45,16 @@ export function Logo({
   const resolvedTone: LogoTone = tone ?? (inverted ? 'dark' : 'light');
   const dims = ICON_DIMENSIONS[size];
 
-  const primaryColor = resolvedTone === 'light' ? '#1B2A4E' : '#FFFFFF';
-  const accentColor = resolvedTone === 'hero' ? '#FFFFFF' : '#F2541B';
-  const rimColor = resolvedTone === 'hero' ? '#FFFFFF' : '#F2541B';
-  const cutoutColor =
-    resolvedTone === 'light' ? '#FFFFFF' : resolvedTone === 'hero' ? '#F2541B' : '#141822';
+  const topOrange = resolvedTone === 'hero' ? '#FFFFFF' : '#F6642E';
+  const leftOrange = resolvedTone === 'hero' ? '#FFE4D9' : '#F05A28';
+  const rightFace = resolvedTone === 'light' ? '#1B1512' : resolvedTone === 'hero' ? '#1B1512' : '#2C211C';
+  const tapeColor = resolvedTone === 'light' ? '#0D7D7C' : '#2DD4BF';
+  const speedNotchBg =
+    resolvedTone === 'light'
+      ? 'var(--surface, #FFFFFF)'
+      : resolvedTone === 'hero'
+        ? '#F05A28'
+        : '#16100D';
 
   return (
     <div
@@ -58,198 +63,55 @@ export function Logo({
         stacked ? 'flex-col items-center gap-1.5 text-center' : 'items-center gap-2.5',
         className,
       )}
-      aria-label={subtitle ? `Nomax ${subtitle}` : 'Nomax'}
+      aria-label={subtitle ? `FastLivrô ${subtitle}` : 'FastLivrô'}
       {...rest}
     >
       <svg
         width={dims.width}
         height={dims.height}
-        viewBox="0 0 88 64"
+        viewBox="0 0 64 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="shrink-0"
       >
-        {/* Filets de vitesse derrière le top-case */}
+        {/* Face supérieure du colis */}
+        <polygon points="36,8 58,20 36,32 14,20" fill={topOrange} />
+
+        {/* Face gauche du colis */}
+        <polygon points="14,20 36,32 36,56 14,44" fill={leftOrange} />
+
+        {/* Face droite (encre profonde) */}
+        <polygon points="36,32 58,20 58,44 36,56" fill={rightFace} />
+
+        {/* Ruban adhésif turquoise sur le dessus et rabattu sur le côté droit */}
+        <polygon points="22,15.6 28.6,12 50.6,24 44,27.6" fill={tapeColor} />
+        <polygon points="44,27.6 50.6,24 50.6,35 44,38.6" fill={tapeColor} />
+
+        {/* 2 filets de vitesse dynamiques sur la gauche */}
         <path
-          d="M3 22H10.5M1 26H9.5M4 30H10.5"
-          stroke={accentColor}
-          strokeWidth="2"
+          d="M5 27.5L23.5 36.8"
+          stroke={leftOrange}
+          strokeWidth="3.2"
           strokeLinecap="round"
         />
-
-        {/* Top-case colis à l'arrière de la moto */}
-        <g transform="translate(20.5 24) rotate(-8)">
-          <rect
-            x="-8.5"
-            y="-7.5"
-            width="17"
-            height="14.5"
-            rx="2.2"
-            fill={accentColor}
-            stroke={primaryColor}
-            strokeWidth="1.6"
-          />
-          <path d="M-8.2 -2.6H8.2" stroke={cutoutColor} strokeWidth="1.8" />
-        </g>
-
-        {/* Porte-bagages + carénage arrière + bavette */}
         <path
-          d="M14 33.5L27 34.5L38 40L29 41.2L15 37.2Z"
-          fill={accentColor}
-          stroke={primaryColor}
-          strokeWidth="1.6"
-          strokeLinejoin="round"
+          d="M14 31.8L25 37.3"
+          stroke={speedNotchBg}
+          strokeWidth="2.8"
+          strokeLinecap="round"
         />
         <path
-          d="M16.5 38L13 45.5"
-          stroke={primaryColor}
+          d="M9 36L19.5 41.2"
+          stroke={leftOrange}
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M14 38.5L21 42"
+          stroke={speedNotchBg}
           strokeWidth="2.4"
           strokeLinecap="round"
-        />
-
-        {/* Roue arrière réaliste (pneu + jante + moyeu) */}
-        <circle cx="25.5" cy="50" r="10.2" stroke={primaryColor} strokeWidth="3.6" />
-        <circle cx="25.5" cy="50" r="6.4" stroke={rimColor} strokeWidth="2.2" />
-        <circle cx="25.5" cy="50" r="2.2" fill={primaryColor} />
-        <path
-          d="M25.5 43.8V47.8M20.2 53L23.5 51.1M30.8 53L27.5 51.1"
-          stroke={rimColor}
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-
-        {/* Roue avant réaliste (pneu + jante + moyeu) */}
-        <circle cx="69.5" cy="50" r="10.2" stroke={primaryColor} strokeWidth="3.6" />
-        <circle cx="69.5" cy="50" r="6.4" stroke={rimColor} strokeWidth="2.2" />
-        <circle cx="69.5" cy="50" r="2.2" fill={primaryColor} />
-        <path
-          d="M69.5 43.8V47.8M64.2 53L67.5 51.1M74.8 53L71.5 51.1"
-          stroke={rimColor}
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-
-        {/* Amortisseur arrière & cadre inférieur + bloc moteur */}
-        <path
-          d="M32 39.5L28 48.5"
-          stroke={primaryColor}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M35 45.5H56.5C58 45.5 59.5 43.5 60 40.5L56.5 35H43L37 41.5Z"
-          fill={cutoutColor}
-          stroke={primaryColor}
-          strokeWidth="2.2"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M47 38.5H55M46.5 41.5H54.5"
-          stroke={primaryColor}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <circle cx="48.5" cy="48.5" r="3.4" fill={cutoutColor} stroke={primaryColor} strokeWidth="2" />
-
-        {/* Pot d'échappement réaliste */}
-        <path
-          d="M42.5 51.5L25.5 45.2"
-          stroke={primaryColor}
-          strokeWidth="4.6"
-          strokeLinecap="round"
-        />
-        <path
-          d="M41.5 51L27 45.8"
-          stroke={cutoutColor}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-
-        {/* Réservoir sculpté + carénage latéral */}
-        <path
-          d="M43 34.5C45 29.2 51 27.5 57.5 29.5L63.5 36.2L57.5 39.2L44.5 37.5Z"
-          fill={accentColor}
-          stroke={primaryColor}
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-
-        {/* Garde-boue avant + fourche télescopique */}
-        <path
-          d="M60.5 41.5C63.5 37.2 71.5 36.5 76.5 40.2"
-          stroke={accentColor}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M60.2 25.5L69.5 50"
-          stroke={primaryColor}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M60.2 25.5L69.5 50"
-          stroke={cutoutColor}
-          strokeWidth="1"
-          strokeLinecap="round"
-        />
-
-        {/* Phare avant + saute-vent + rétroviseur */}
-        <path
-          d="M62 24.5L68 27.2L67 33L61.5 31.2Z"
-          fill={accentColor}
-          stroke={primaryColor}
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M66.2 27.6L67.6 31.8"
-          stroke={cutoutColor}
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        <path
-          d="M58.5 24.8L57.5 19.2"
-          stroke={primaryColor}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <ellipse cx="57" cy="18.2" rx="2.3" ry="1.5" fill={primaryColor} />
-
-        {/* Casque intégral du livreur */}
-        <circle cx="46.5" cy="11.5" r="6.3" fill={primaryColor} />
-        <path
-          d="M48 9.2H52.5C52.6 10.6 52.3 12 51.6 13.1H48.6L48 9.2Z"
-          fill={cutoutColor}
-        />
-
-        {/* Blouson, bras sur le guidon et jambe sur le repose-pied */}
-        <path
-          d="M41.5 18.8C36.8 19.8 33.8 25.2 33.8 32.5L44.2 33.2L46.8 23.2L41.5 18.8Z"
-          fill={primaryColor}
-        />
-        <path
-          d="M44.5 21.8L50.8 26.2L59.2 25.8"
-          stroke={primaryColor}
-          strokeWidth="4.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M36 33.5L47.5 37.8L44 48.5L48.5 49.5"
-          stroke={primaryColor}
-          strokeWidth="4.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M36 33.5L47.5 37.8L44 48.5"
-          stroke={cutoutColor}
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.45"
         />
       </svg>
 
@@ -261,23 +123,25 @@ export function Logo({
         >
           <span
             className={cn(
-              'font-extrabold uppercase italic tracking-[-0.02em] leading-none',
-              resolvedTone === 'light' ? 'text-[#1B2A4E]' : 'text-white',
+              'font-extrabold tracking-[-0.03em] leading-none',
               WORDMARK_CLASSES[size],
             )}
+            style={{
+              color: resolvedTone === 'light' ? 'var(--text, #1B1512)' : '#FFFFFF',
+            }}
           >
-            Nomax
+            FastLivrô
           </span>
           {subtitle && (
             <span
               className={cn(
                 stacked
-                  ? 'text-[10px] font-extrabold uppercase italic tracking-[0.26em] text-brand-500'
+                  ? 'text-[10px] font-extrabold uppercase tracking-[0.22em] text-brand-500'
                   : 'rounded-pill px-2.5 py-0.5 text-xs font-semibold',
                 !stacked &&
                   (resolvedTone === 'light'
-                    ? 'bg-surface-muted text-ink-700 border border-surface-border'
-                    : 'bg-white/10 text-brand-300 border border-white/15'),
+                    ? 'border border-surface-border bg-surface-muted text-ink-700'
+                    : 'border border-white/15 bg-white/10 text-brand-300'),
               )}
             >
               {subtitle}

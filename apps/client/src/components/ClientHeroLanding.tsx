@@ -280,7 +280,7 @@ export function ClientHeroLanding() {
             </h1>
 
             <p className="boro-hero-rise-2 mt-4 max-w-lg text-sm font-medium leading-relaxed text-ink-600 sm:text-lg">
-              Les expéditeurs cherchent des livreurs, les livreurs cherchent des colis — Nomax les
+              Les expéditeurs cherchent des livreurs, les livreurs cherchent des colis — FastLivrô les
               relie en temps réel à prix fixe dès 1 000 FCFA avec suivi GPS et code PIN.
             </p>
 
@@ -322,7 +322,7 @@ export function ClientHeroLanding() {
       <div className="mx-auto max-w-[1320px] px-3 sm:px-6">
         {/* BARRE REPÈRES CLÉS RÉELS */}
         <section
-          aria-label="Repères Nomax Abidjan"
+          aria-label="Repères FastLivrô Abidjan"
           className="relative z-20 -mt-9 rounded-2xl border border-[#E5E0D8] bg-white px-4 py-4 text-ink-950 shadow-elevated sm:px-10 sm:py-5"
         >
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#ECE7E0]">
@@ -350,7 +350,7 @@ export function ClientHeroLanding() {
         <section className="mx-auto max-w-[1160px] py-10 sm:py-16">
           <FadeInView className="mx-auto max-w-2xl text-center">
             <h2 className="text-2xl font-extrabold tracking-tight text-[#1B2A4E] sm:text-4xl">
-              Comment envoyer un colis avec Nomax
+              Comment envoyer un colis avec FastLivrô
             </h2>
             <p className="mt-2 text-sm text-ink-500 sm:text-base">
               Trois étapes simples pour expédier un colis partout à Abidjan, sans négociation.
@@ -567,7 +567,7 @@ export function ClientHeroLanding() {
           </div>
 
           <div className="mx-auto mt-6 flex max-w-[1160px] flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-white/50">
-            <p>© {new Date().getFullYear()} Nomax Côte d&apos;Ivoire — Tous droits réservés.</p>
+            <p>© {new Date().getFullYear()} FastLivrô Côte d&apos;Ivoire — Tous droits réservés.</p>
             <p>100 % livraison de colis · Abidjan (+225)</p>
           </div>
         </footer>

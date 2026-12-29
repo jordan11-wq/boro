@@ -46,7 +46,7 @@ function DriverCourseEndContent() {
             <PriceTag amountFcfa={driverEarning} showSign size="xl" accent />
           </div>
           <p className="mt-2 text-xs text-ink-500">
-            Commission Nomax : {formatFcfa(commission)}
+            Commission FastLivrô : {formatFcfa(commission)}
             {order?.tipFcfa ? ` · Pourboire client : +${formatFcfa(order.tipFcfa)}` : ''}
           </p>
         </Card>

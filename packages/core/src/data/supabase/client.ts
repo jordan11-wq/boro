@@ -208,7 +208,7 @@ export function createSupabaseDataClient(
         kind: 'pickup',
         commune: 'Abidjan',
         landmarkText: 'Point de ramassage',
-        contactName: clientNames.get(row.client_id) ?? 'Client Nomax',
+        contactName: clientNames.get(row.client_id) ?? 'Client FastLivrô',
         contactPhone: '+2250700000000',
         point: DEFAULT_ABIDJAN_POINT,
       };
@@ -325,7 +325,7 @@ export function createSupabaseDataClient(
         }
         if (role === 'admin' && profile.role !== 'admin') {
           await supabase.auth.signOut();
-          throw new Error('Accès réservé aux administrateurs Nomax.');
+          throw new Error('Accès réservé aux administrateurs FastLivrô.');
         }
         return { user: mapProfile(profile) };
       },
@@ -406,7 +406,7 @@ export function createSupabaseDataClient(
           id: String(d.public_ref ?? token),
           publicRef: String(d.public_ref ?? token),
           clientId: '',
-          clientName: 'Expéditeur Nomax',
+          clientName: 'Expéditeur FastLivrô',
           driverId: d.driver_first_name ? 'assigned' : null,
           driverName: d.driver_first_name ? String(d.driver_first_name) : null,
           driverPlate: d.driver_plate ? String(d.driver_plate) : null,
@@ -639,7 +639,7 @@ export function createSupabaseDataClient(
             order_id: row.id,
             sender_id: userRes.user.id,
             sender_role: input.senderRole,
-            sender_name: input.senderName.trim() || 'Client Nomax',
+            sender_name: input.senderName.trim() || 'Client FastLivrô',
             body: input.text.trim(),
           })
           .select('*')
@@ -730,7 +730,7 @@ export function createSupabaseDataClient(
           orderId: data.order_id,
           orderRef: orderRow.public_ref,
           reporterId: data.reporter_id,
-          reporterName: 'Client Nomax',
+          reporterName: 'Client FastLivrô',
           category: data.category,
           description: data.description,
           status: data.status,
@@ -760,7 +760,7 @@ export function createSupabaseDataClient(
           const p = profileMap.get(d.id);
           return {
             id: d.id,
-            fullName: p?.full_name ?? 'Livreur Nomax',
+            fullName: p?.full_name ?? 'Livreur FastLivrô',
             phone: p?.phone ?? d.momo_number,
             status: d.status,
             vehicleType: d.vehicle_type,
@@ -1061,7 +1061,7 @@ export function createSupabaseDataClient(
           orderId: r.order_id,
           orderRef: r.order_id,
           reporterId: r.reporter_id,
-          reporterName: 'Utilisateur Nomax',
+          reporterName: 'Utilisateur FastLivrô',
           category: r.category,
           description: r.description,
           status: r.status,

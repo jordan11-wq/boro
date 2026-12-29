@@ -37,7 +37,7 @@ const TOPICS: readonly TopicItem[] = [
     summary: 'Les 21 communes du Grand Abidjan, même sans nom de rue.',
     icon: MapPin,
     paragraphs: [
-      'Nomax dessert l’ensemble du Grand Abidjan : Abobo, Adjamé, Alépé, Anyama, Attécoubé, Azaguié, Bingerville, Bonoua, Brofodoumé, Cocody, Dabou, Grand-Bassam, Jacqueville, Koumassi, Marcory, N’Dotré, Plateau, Port-Bouët, Songon, Treichville et Yopougon.',
+      'FastLivrô dessert l’ensemble du Grand Abidjan : Abobo, Adjamé, Alépé, Anyama, Attécoubé, Azaguié, Bingerville, Bonoua, Brofodoumé, Cocody, Dabou, Grand-Bassam, Jacqueville, Koumassi, Marcory, N’Dotré, Plateau, Port-Bouët, Songon, Treichville et Yopougon.',
       'Pour chaque arrêt, placez le point sur la carte et ajoutez un repère clair (pharmacie, carrefour, portail, couleur d’immeuble) ainsi que le numéro +225 du contact.',
     ],
   },
@@ -161,7 +161,7 @@ export function TopicsGridSection() {
             Que voulez-vous savoir ?
           </h2>
           <p className="mt-3 text-base" style={{ color: 'var(--text-secondary)' }}>
-            Cliquez sur un sujet pour afficher immédiatement les règles exactes appliquées sur Nomax.
+            Cliquez sur un sujet pour afficher immédiatement les règles exactes appliquées sur FastLivrô.
           </p>
         </div>
 

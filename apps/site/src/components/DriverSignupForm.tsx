@@ -55,7 +55,7 @@ export function DriverSignupForm() {
 
   const whatsappDirectUrl = submittedPhone
     ? `https://wa.me/2250779528330?text=${encodeURIComponent(
-        `Bonjour Nomax, je m'appelle ${fullName.trim()} (${submittedPhone}), je roule en ${VEHICLE_META[vehicle].label} sur ${commune} et je souhaite activer mon compte livreur.`,
+        `Bonjour FastLivrô, je m'appelle ${fullName.trim()} (${submittedPhone}), je roule en ${VEHICLE_META[vehicle].label} sur ${commune} et je souhaite activer mon compte livreur.`,
       )}`
     : SITE_LINKS.whatsappDriverUrl;
 
@@ -124,7 +124,7 @@ export function DriverSignupForm() {
       <Card variant="elevated" padding="lg" className="border-ink-200 bg-white">
         <h2 className="text-xl font-extrabold text-ink-950">Pré-inscription livreur</h2>
         <p className="mt-1 text-sm text-ink-600">
-          Laissez vos coordonnées ou démarrez directement votre dossier dans Nomax Livreur.
+          Laissez vos coordonnées ou démarrez directement votre dossier dans FastLivrô Livreur.
         </p>
 
         {submittedPhone ? (
@@ -144,7 +144,7 @@ export function DriverSignupForm() {
                 href={SITE_LINKS.driverAppUrl}
                 className="inline-flex min-h-[56px] flex-1 items-center justify-center rounded-xl bg-brand-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-600"
               >
-                Ouvrir Nomax Livreur
+                Ouvrir FastLivrô Livreur
               </a>
               <a
                 href={whatsappDirectUrl}

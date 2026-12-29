@@ -57,7 +57,7 @@ export interface MapViewProps {
 }
 
 /**
- * Carte interactive Nomax Abidjan :
+ * Carte interactive FastLivrô Abidjan :
  * 1. Charge Google Maps (`@vis.gl/react-google-maps`) si `NEXT_PUBLIC_GOOGLE_MAPS_KEY` (ou `apiKey`) est définie.
  * 2. Sinon charge le moteur vectoriel réel MapLibre GL (compatible Mapbox GL, OpenFreeMap Liberty
  *    ou Mapbox Streets via `NEXT_PUBLIC_MAPBOX_TOKEN`, tracé routier réel Abidjan et vue satellite).

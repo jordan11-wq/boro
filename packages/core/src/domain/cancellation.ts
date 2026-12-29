@@ -2,7 +2,7 @@ import type { OrderStatus } from './status';
 import { VEHICLE_META, isVehicleType } from './vehicles';
 
 /**
- * Règles d'annulation Nomax (parité avec `cancel_order_v2` en SQL) :
+ * Règles d'annulation FastLivrô (parité avec `cancel_order_v2` en SQL) :
  * - Client avant acceptation livreur (`en_attente`) : gratuite (0 FCFA).
  * - Client après acceptation (`livreur_trouve` / `arrive_ramassage`) :
  *   300 FCFA (moto/tricycle/voiture) ou 1 000 FCFA (bâchée/fourgonnette/camion), reversés au livreur.

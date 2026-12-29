@@ -21,7 +21,7 @@ export function SiteFooter() {
           <div className="space-y-3 md:col-span-2">
             <Logo size="md" inverted />
             <p className="max-w-md text-sm text-[#C5B4A9]">
-              Nomax est une plateforme 100 % livraison de colis à la demande en Côte d&apos;Ivoire.
+              FastLivrô est une plateforme 100 % livraison de colis à la demande en Côte d&apos;Ivoire.
               21 communes du Grand Abidjan, prix fixe affiché avant validation et paiement Wave,
               Orange Money, MTN MoMo, Moov Money ou espèces.
             </p>
@@ -63,12 +63,12 @@ export function SiteFooter() {
             <ul className="space-y-2 text-[#C5B4A9]">
               <li>
                 <a href={SITE_LINKS.clientOrderUrl} className="transition hover:text-[#FF8659]">
-                  Ouvrir Nomax Client
+                  Ouvrir FastLivrô Client
                 </a>
               </li>
               <li>
                 <a href={SITE_LINKS.driverAppUrl} className="transition hover:text-[#FF8659]">
-                  Ouvrir Nomax Livreur
+                  Ouvrir FastLivrô Livreur
                 </a>
               </li>
               <li>
@@ -91,7 +91,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#9E8C81]">
-          <p>© {new Date().getFullYear()} Nomax Côte d&apos;Ivoire — 100 % livraison de colis.</p>
+          <p>© {new Date().getFullYear()} FastLivrô Côte d&apos;Ivoire — 100 % livraison de colis.</p>
           <p>Abidjan, Côte d&apos;Ivoire · Mentions &amp; politique de confidentialité disponibles dans l&apos;application.</p>
         </div>
       </footer>

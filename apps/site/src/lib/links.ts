@@ -23,7 +23,7 @@ export const SITE_LINKS = {
   playStoreDriverUrl:
     process.env.NEXT_PUBLIC_PLAY_STORE_DRIVER_URL?.trim() || `${DRIVER_BASE}/inscription`,
   whatsappOrderUrl:
-    'https://wa.me/2250779528330?text=Bonjour%20Nomax%2C%20je%20souhaite%20envoyer%20un%20colis%20%C3%A0%20Abidjan.',
+    'https://wa.me/2250779528330?text=Bonjour%20FastLivr%C3%B4%2C%20je%20souhaite%20envoyer%20un%20colis%20%C3%A0%20Abidjan.',
   whatsappDriverUrl:
-    'https://wa.me/2250779528330?text=Bonjour%20Nomax%2C%20je%20souhaite%20devenir%20livreur%20partenaire%20%C3%A0%20Abidjan.',
+    'https://wa.me/2250779528330?text=Bonjour%20FastLivr%C3%B4%2C%20je%20souhaite%20devenir%20livreur%20partenaire%20%C3%A0%20Abidjan.',
 } as const;

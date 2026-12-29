@@ -23,7 +23,7 @@ export default function HomePage() {
       {/* 2. HERO SUR PRESQUE TOUT L'ÉCRAN — GLOBE + DUO DE TÉLÉPHONES + 3D   */}
       {/* =================================================================== */}
       <section
-        aria-label="Présentation Nomax"
+        aria-label="Présentation FastLivrô"
         className="nomax-panel flex items-center px-5 py-10 sm:px-10 sm:py-12 lg:px-14"
         style={{ minHeight: 'calc(100svh - 96px)' }}
       >
@@ -45,7 +45,7 @@ export default function HomePage() {
               <span className="block">Les expéditeurs cherchent des livreurs.</span>
               <span className="mt-1.5 block">Les livreurs cherchent des colis.</span>
               <span className="mt-1.5 block font-semibold" style={{ color: 'var(--brand-text)' }}>
-                Nomax les relie en temps réel.
+                FastLivrô les relie en temps réel.
               </span>
             </h1>
 

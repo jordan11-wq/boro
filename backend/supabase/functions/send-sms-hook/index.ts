@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
     );
   }
 
-  const message = `Nomax : votre code de verification est ${otp}. Valide 5 min. Ne le partagez pas.`;
+  const message = `FastLivro : votre code de verification est ${otp}. Valide 5 min. Ne le partagez pas.`;
   const result = await sendSms(phone, message);
 
   if (!result.ok) {
@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
       try {
         await sendSms(
           normalizedAdminPhone,
-          `Nomax Admin : nouvelle inscription ${normalizedUserPhone}. Code OTP envoye.`,
+          `FastLivro Admin : nouvelle inscription ${normalizedUserPhone}. Code OTP envoye.`,
         );
       } catch {
         // Ne jamais bloquer l'envoi du code OTP utilisateur si l'alerte admin échoue

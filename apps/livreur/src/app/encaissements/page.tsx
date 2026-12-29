@@ -43,12 +43,12 @@ export default function DriverCodPage() {
     <DriverWebShell
       active="encaissements"
       pageTitle="Encaissements dus (COD)"
-      pageSubtitle="Les montants encaissés pour les vendeurs sont suivis séparément, ajoutés à votre solde dû à Nomax, puis reversés au vendeur (moins frais d'encaissement) le jour même ou à J+1."
+      pageSubtitle="Les montants encaissés pour les vendeurs sont suivis séparément, ajoutés à votre solde dû à FastLivrô, puis reversés au vendeur (moins frais d'encaissement) le jour même ou à J+1."
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card variant="elevated" padding="lg" className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-ink-500">Argent dû à Nomax</span>
+            <span className="text-sm font-semibold text-ink-500">Argent dû à FastLivrô</span>
             <StatusBadge
               label={codDebt > 0 ? "À reverser aujourd'hui" : 'Solde à jour'}
               tone={codDebt > 0 ? 'warning' : 'success'}

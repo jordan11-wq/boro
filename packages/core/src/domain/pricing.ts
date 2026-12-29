@@ -2,7 +2,7 @@ import { assertFcfaInteger, formatFcfa } from './money';
 import type { VehicleType } from './vehicles';
 
 /**
- * Moteur unique de calcul des tarifs, suppléments et commissions Nomax (FCFA entier).
+ * Moteur unique de calcul des tarifs, suppléments et commissions FastLivrô (FCFA entier).
  * En parité exacte avec la fonction SQL `public.compute_quote` (migration 0021).
  *
  * IMPORTANT : les valeurs ci-dessous sont uniquement des valeurs de départ (seed / repli tests).

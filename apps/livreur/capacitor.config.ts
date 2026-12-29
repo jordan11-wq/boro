@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'ci.boro.livreur',
-  appName: 'Nomax Livreur',
+  appName: 'FastLivrô Livreur',
   webDir: 'out',
   server: {
     androidScheme: 'https',

@@ -19,7 +19,7 @@ export function useClientSession() {
 }
 
 export function getClientInitials(profile: ProfileRecord | null | undefined): string {
-  const name = profile?.fullName?.trim() || 'Nomax';
+  const name = profile?.fullName?.trim() || 'FastLivrô';
   const parts = name.split(/\s+/).filter(Boolean);
   return parts
     .slice(0, 2)

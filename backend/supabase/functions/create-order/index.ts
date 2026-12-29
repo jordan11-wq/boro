@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     if (recipientStop?.contactPhone && deliveryCode) {
       void sendSms(
         recipientStop.contactPhone,
-        `Nomax : votre colis #${publicRef} arrive bientot. Code de remise : ${deliveryCode}.`,
+        `FastLivrô : votre colis #${publicRef} arrive bientot. Code de remise : ${deliveryCode}.`,
       );
     }
 

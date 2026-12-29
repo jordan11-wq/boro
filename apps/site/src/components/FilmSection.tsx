@@ -35,7 +35,7 @@ const TABS: ReadonlyArray<{
  * - Lueur de marque sur dégradé très foncé, sol en perspective 420 px / 68° / 88 px (5 s)
  * - 2 onglets (un par public avec durée réelle)
  * - Écran 16:9 incliné 24° / 78 % qui se redresse au défilement
- * - Animation SVG interactive où Expéditeur et Livreur se rejoignent autour du logo Nomax (sans lecture auto avec son).
+ * - Animation SVG interactive où Expéditeur et Livreur se rejoignent autour du logo FastLivrô (sans lecture auto avec son).
  */
 export function FilmSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -98,7 +98,7 @@ export function FilmSection() {
     <section
       ref={sectionRef}
       id="apercu"
-      aria-label="Présentation animée Nomax"
+      aria-label="Présentation animée FastLivrô"
       className={`nomax-panel nomax-scroll-reveal relative overflow-hidden px-4 py-14 text-white sm:px-8 sm:py-20 ${!inView ? 'is-paused-anim' : ''}`}
       style={{
         background:
@@ -155,12 +155,12 @@ export function FilmSection() {
 
         {/* Écran 16:9 qui se redresse au défilement */}
         <div className="film-screen-stage relative mx-auto mt-10 aspect-video w-full max-w-4xl overflow-hidden rounded-[14px] border border-white/15 bg-[#1B120E] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.8)]">
-          {/* Scène SVG interactive : A (Expéditeur) et B (Livreur) se rejoignent autour du logo Nomax */}
+          {/* Scène SVG interactive : A (Expéditeur) et B (Livreur) se rejoignent autour du logo FastLivrô */}
           <svg
             viewBox="0 0 960 540"
             className="h-full w-full"
             role="img"
-            aria-label={`Animation Nomax pour ${currentTab.label}`}
+            aria-label={`Animation FastLivrô pour ${currentTab.label}`}
           >
             <defs>
               <radialGradient id="nomaxCenterGlow" cx="50%" cy="50%" r="48%">
@@ -201,7 +201,7 @@ export function FilmSection() {
               strokeDashoffset={100 - half * 100}
             />
 
-            {/* Arc actif Rôle B (Orange Nomax) vers le centre */}
+            {/* Arc actif Rôle B (Orange FastLivrô) vers le centre */}
             <path
               d="M 810 260 Q 645 140 480 260"
               fill="none"
@@ -245,7 +245,7 @@ export function FilmSection() {
               </text>
             </g>
 
-            {/* Centre : Logo Nomax + onde de rencontre */}
+            {/* Centre : Logo FastLivrô + onde de rencontre */}
             <g transform="translate(480, 260)">
               {met && (
                 <circle
@@ -263,15 +263,15 @@ export function FilmSection() {
                 strokeWidth="2.5"
               />
               <text
-                y="6"
+                y="5"
                 textAnchor="middle"
                 fill="#FFFFFF"
-                fontSize="18"
+                fontSize="13"
                 fontWeight="800"
-                letterSpacing="2"
+                letterSpacing="0.8"
                 fontFamily="JetBrains Mono, monospace"
               >
-                NOMAX
+                FastLivrô
               </text>
             </g>
 

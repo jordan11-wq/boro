@@ -89,12 +89,12 @@ describe('@boro/ui', () => {
         </AppShell>,
       );
 
-      expect(screen.getByLabelText('Nomax Livreur')).toBeInTheDocument();
+      expect(screen.getByLabelText('FastLivrô Livreur')).toBeInTheDocument();
       expect(screen.getByText('Contenu')).toBeInTheDocument();
       expect(screen.getByText('Pied')).toBeInTheDocument();
 
       rerender(<Logo showWordmark={false} />);
-      expect(screen.queryByText('Nomax')).not.toBeInTheDocument();
+      expect(screen.queryByText('FastLivrô')).not.toBeInTheDocument();
     });
   });
 

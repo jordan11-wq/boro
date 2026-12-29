@@ -5,7 +5,7 @@ export interface MotoIconProps extends SVGProps<SVGSVGElement> {
 }
 
 /**
- * Icône moto de livraison Nomax (remplace les icônes de vélo partout dans l'interface).
+ * Icône moto de livraison FastLivrô (remplace les icônes de vélo partout dans l'interface).
  */
 export function MotoIcon({ size, className, ...rest }: MotoIconProps) {
   return (

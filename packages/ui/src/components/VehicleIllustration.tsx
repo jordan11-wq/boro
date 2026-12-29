@@ -3,12 +3,12 @@ import type { VehicleType } from '@boro/core';
 import { cn } from '../utils/cn';
 
 const VEHICLE_ALT: Record<VehicleType, string> = {
-  moto: 'Moto de livraison Nomax',
-  tricycle: 'Tricycle cargo Nomax',
-  voiture: 'Voiture de livraison Nomax',
-  bachee: 'Camionnette bâchée Nomax',
-  fourgonnette: 'Fourgonnette de livraison Nomax',
-  camion: 'Camion de livraison Nomax',
+  moto: 'Moto de livraison FastLivrô',
+  tricycle: 'Tricycle cargo FastLivrô',
+  voiture: 'Voiture de livraison FastLivrô',
+  bachee: 'Camionnette bâchée FastLivrô',
+  fourgonnette: 'Fourgonnette de livraison FastLivrô',
+  camion: 'Camion de livraison FastLivrô',
 };
 
 const VEHICLE_SRC: Record<VehicleType, string> = {
@@ -26,7 +26,7 @@ export interface VehicleIllustrationProps {
 }
 
 /**
- * Visuels 3D studio compressés des 5 véhicules Nomax (servis en statique depuis /vehicles/*.jpg).
+ * Visuels 3D studio compressés des 5 véhicules FastLivrô (servis en statique depuis /vehicles/*.jpg).
  */
 export function VehicleIllustration({ type, className }: VehicleIllustrationProps) {
   const src = VEHICLE_SRC[type] ?? VEHICLE_SRC.camion;
@@ -34,7 +34,7 @@ export function VehicleIllustration({ type, className }: VehicleIllustrationProp
   return (
     <img
       src={src}
-      alt={VEHICLE_ALT[type] ?? 'Véhicule Nomax'}
+      alt={VEHICLE_ALT[type] ?? 'Véhicule FastLivrô'}
       width={240}
       height={198}
       aria-hidden="true"

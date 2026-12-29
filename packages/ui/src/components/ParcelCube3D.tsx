@@ -11,9 +11,9 @@ export interface ParcelCube3DProps {
 }
 
 /**
- * Colis Nomax en 3D CSS pur :
+ * Colis FastLivrô en 3D CSS pur :
  * 3 couches indépendantes (perspective 900 px → flottement 6,5 s → rotation 18 s),
- * 6 faces, ruban adhésif dégradé, logo Nomax sur les 4 côtés et ombre synchronisée.
+ * 6 faces, ruban adhésif dégradé, logo FastLivrô sur les 4 côtés et ombre synchronisée.
  */
 export function ParcelCube3D({
   size = 64,
@@ -45,7 +45,7 @@ export function ParcelCube3D({
     width: '24%',
     transform: 'translateX(-50%)',
     background:
-      'linear-gradient(180deg, rgba(255,244,230,0.65) 0%, rgba(240,90,40,0.45) 52%, rgba(255,244,230,0.58) 100%)',
+      'linear-gradient(180deg, rgba(13,125,124,0.88) 0%, rgba(13,125,124,0.72) 52%, rgba(13,125,124,0.85) 100%)',
   };
 
   const sideFaces: Array<{ key: string; style: CSSProperties }> = [
@@ -111,8 +111,8 @@ export function ParcelCube3D({
           {sideFaces.map((f) => (
             <div key={f.key} style={f.style}>
               <span style={tape} />
-              <span className="relative z-10 rounded bg-[#1B1512]/85 px-1.5 py-0.5 font-mono text-[8px] font-extrabold tracking-widest text-white">
-                NOMAX
+              <span className="relative z-10 rounded bg-[#1B1512]/88 px-1 py-0.5 font-mono text-[7px] font-extrabold tracking-wide text-white">
+                FastLivrô
               </span>
             </div>
           ))}

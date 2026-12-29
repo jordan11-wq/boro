@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (!profile || profile.role !== 'admin') {
-      return jsonResponse({ error: 'Accès réservé aux administrateurs Nomax.' }, 403, req);
+      return jsonResponse({ error: 'Accès réservé aux administrateurs FastLivrô.' }, 403, req);
     }
 
     const parsed = adminActionBodySchema.safeParse(await parseJsonBody(req));
@@ -126,7 +126,7 @@ Deno.serve(async (req) => {
         status: 'livreur_trouve',
         actor_id: user.id,
         actor_role: 'admin',
-        note: 'Attribution manuelle par le dispatch Nomax',
+        note: 'Attribution manuelle par le dispatch FastLivrô',
       });
 
       return jsonResponse({ order: data }, 200, req);

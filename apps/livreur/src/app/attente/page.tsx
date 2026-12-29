@@ -27,7 +27,7 @@ export default function DriverPendingValidationPage() {
     <DriverWebShell
       active="dossier"
       pageTitle="Statut de validation KYC"
-      pageSubtitle={`Dossier de ${driver?.fullName ?? 'Livreur Nomax'} · Bureau d'Abidjan.`}
+      pageSubtitle={`Dossier de ${driver?.fullName ?? 'Livreur FastLivrô'} · Bureau d'Abidjan.`}
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card variant="elevated" padding="lg" className="flex flex-col items-center text-center">

@@ -1,5 +1,5 @@
 /**
- * Définition unique des types de véhicules Nomax et de leurs capacités (seed de départ).
+ * Définition unique des types de véhicules FastLivrô et de leurs capacités (seed de départ).
  * En production, la liste complète et les caractéristiques proviennent de `public.vehicle_types`.
  */
 export const VEHICLE_TYPES = [
